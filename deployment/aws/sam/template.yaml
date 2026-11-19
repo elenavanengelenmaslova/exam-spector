@@ -1,0 +1,165 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: QuestionDoctor - a second opinion on exam questions (Stage 1, no pipelines)
+
+Parameters:
+  BedrockReviewModelId:
+    Type: String
+    Default: "eu.amazon.nova-pro-v1:0"
+    Description: Bedrock model ID used for review prompts. Server-owned; callers never choose a model.
+  AiReviewEnabled:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Master kill switch for Bedrock-backed review.
+  ExpensiveModelEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Gate for premium/expensive models.
+  LogRetentionDays:
+    Type: Number
+    Default: 7
+    Description: CloudWatch log retention for the review function.
+  ThrottleRateLimit:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    Description: Steady-state requests/sec for API Gateway throttling (was UsagePlan RateLimit).
+  ThrottleBurstLimit:
+    Type: Number
+    Default: 20
+    MinValue: 1
+    Description: Burst capacity for API Gateway token-bucket throttling (was UsagePlan BurstLimit).
+
+Globals:
+  Function:
+    Runtime: java25
+    Architectures:
+      - arm64
+    MemorySize: 1024
+    Timeout: 60
+    Environment:
+      Variables:
+        JAVA_TOOL_OPTIONS: "-XX:+TieredCompilation -XX:TieredStopAtLevel=1"
+
+Resources:
+  # ─── Review API (REST, protected by IAM / SigV4) ─────────────────────
+  QuestionDoctorApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: prod
+      EndpointConfiguration:
+        Type: REGIONAL
+      Auth:
+        DefaultAuthorizer: AWS_IAM
+      MethodSettings:
+        - HttpMethod: "*"
+          ResourcePath: "/*"
+          ThrottlingRateLimit: !Ref ThrottleRateLimit
+          ThrottlingBurstLimit: !Ref ThrottleBurstLimit
+
+  # ─── Uniform error shape for edge-enforced responses (403/413/429) ───
+  # API Gateway produces 403/413/429 before the Lambda runs. These Gateway
+  # Responses re-template the default bodies into the same {"error": "<message>"}
+  # JSON contract the Lambda uses, with Content-Type: application/json (R9.1, R1.6).
+  MissingAuthTokenGatewayResponse:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref QuestionDoctorApi
+      ResponseType: MISSING_AUTHENTICATION_TOKEN
+      StatusCode: "403"
+      ResponseParameters:
+        gatewayresponse.header.Content-Type: "'application/json'"
+      ResponseTemplates:
+        application/json: '{"error":"The request was not authorized."}'
+
+  UnauthorizedGatewayResponse:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref QuestionDoctorApi
+      ResponseType: UNAUTHORIZED
+      StatusCode: "403"
+      ResponseParameters:
+        gatewayresponse.header.Content-Type: "'application/json'"
+      ResponseTemplates:
+        application/json: '{"error":"The request was not authorized."}'
+
+  RequestTooLargeGatewayResponse:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref QuestionDoctorApi
+      ResponseType: REQUEST_TOO_LARGE
+      StatusCode: "413"
+      ResponseParameters:
+        gatewayresponse.header.Content-Type: "'application/json'"
+      ResponseTemplates:
+        application/json: '{"error":"The request body is too large."}'
+
+  ThrottledGatewayResponse:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref QuestionDoctorApi
+      ResponseType: THROTTLED
+      StatusCode: "429"
+      ResponseParameters:
+        gatewayresponse.header.Content-Type: "'application/json'"
+      ResponseTemplates:
+        application/json: '{"error":"The request rate limit was exceeded."}'
+
+  # ─── Review Lambda (ARM64 Graviton + SnapStart L1) ───────────────────
+  ReviewFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: questiondoctor-review
+      CodeUri: ../../../software/infra/aws/api/build/libs/questiondoctor-api.jar
+      Handler: nl.vintik.questiondoctor.infra.aws.api.handler.ReviewHandler::handleRequest
+      AutoPublishAlias: live
+      SnapStart:
+        # L1 optimization is the AWS default for Java SnapStart and is not set via CloudFormation.
+        ApplyOn: PublishedVersions
+      Environment:
+        Variables:
+          BEDROCK_REVIEW_MODEL_ID: !Ref BedrockReviewModelId
+          AI_REVIEW_ENABLED: !Ref AiReviewEnabled
+          EXPENSIVE_MODEL_ENABLED: !Ref ExpensiveModelEnabled
+      Policies:
+        # Least-privilege Bedrock invoke, scoped to the Nova Pro model family + this account's EU
+        # inference profiles. BedrockReviewModelId defaults to the cross-region inference profile
+        # "eu.amazon.nova-pro-v1:0": the "eu." prefix means Converse resolves the profile and routes
+        # the actual InvokeModel to a *member* region (eu-west-1 / eu-west-3 / eu-central-1), not just
+        # the stack region. So we grant invoke on BOTH the underlying foundation-model ARN AND the
+        # eu.* inference-profile ARN, with a region WILDCARD so every member region is covered. This
+        # is still scoped to the specific model family and this account's profiles — not bedrock:*,
+        # not Resource "*". (A foundation-model ARN must not carry the "eu." prefix; the profile ARN
+        # must — hence the model family is named explicitly rather than interpolating ${BedrockReviewModelId}.)
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource:
+                - "arn:aws:bedrock:*::foundation-model/amazon.nova-pro-v1*"
+                - !Sub "arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/eu.amazon.nova-pro-v1*"
+      Events:
+        Review:
+          Type: Api
+          Properties:
+            RestApiId: !Ref QuestionDoctorApi
+            Path: /v1/reviews
+            Method: post
+
+  ReviewFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/questiondoctor-review"
+      RetentionInDays: !Ref LogRetentionDays
+
+Outputs:
+  ApiBaseUrl:
+    Description: Base URL for the QuestionDoctor review API.
+    Value: !Sub "https://${QuestionDoctorApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+  ReviewEndpoint:
+    Description: >-
+      Full review endpoint. Authenticate with AWS IAM (SigV4): callers sign requests with their AWS
+      credentials and need execute-api:Invoke on this API's ARN.
+    Value: !Sub "https://${QuestionDoctorApi}.execute-api.${AWS::Region}.amazonaws.com/prod/v1/reviews"

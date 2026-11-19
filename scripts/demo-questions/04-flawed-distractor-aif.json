@@ -1,0 +1,30 @@
+{
+  "stem": "A research team has thousands of free-form employee comments and wants to determine recurring subjects before deciding which categories to track. Which language-processing task should it apply first?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Topic identification.",
+      "isCorrect": true,
+      "explanation": "Identifying topics reveals recurring subjects discussed in text."
+    },
+    {
+      "id": "b",
+      "text": "Grouping the comments to surface the recurring themes they contain.",
+      "isCorrect": false,
+      "explanation": "This option is deliberately flawed: it describes essentially the same outcome as topic identification in different words, so it overlaps the correct answer and makes the distinction unclear."
+    },
+    {
+      "id": "c",
+      "text": "Machine translation into a second language.",
+      "isCorrect": false,
+      "explanation": "Translation changes the language of text without determining its recurring themes."
+    },
+    {
+      "id": "d",
+      "text": "Text summarization of each individual comment.",
+      "isCorrect": false,
+      "explanation": "Summarization shortens individual texts rather than directly identifying a set of recurring subjects."
+    }
+  ]
+}

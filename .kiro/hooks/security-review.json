@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Security Review",
+      "trigger": "PreToolUse",
+      "description": "Before each file write, review the pending change for IAM least-privilege, no persisted PII/user data, and hardcoded secrets. Advisory and self-correcting; reviews only the pending write and makes no edits itself.",
+      "matcher": "fs_write|str_replace|fs_append",
+      "action": {
+        "type": "agent",
+        "prompt": "A file write is about to happen. Review ONLY this pending write, as text — do not edit anything yourself and do not trigger further tool calls. If the target is docs/**, any *.md, or a test file, reply exactly 'skip' and stop. Otherwise check, in priority order, only what applies: (1) IAM least-privilege — any AWS permission (SAM template, IAM policy) must be scoped to specific actions, specific resource ARNs, and the region; flag bedrock:*, Resource: \"*\", or any wildcard grant; (2) no PII / no persisted user data — QuestionDoctor is stateless; flag any code that stores, caches, or persists the submitted question, options, exam context, reference material, or any user/personal data, and flag logging of that content (only ids, dimension names, verdicts, and metrics are loggable); (3) hardcoded secrets — access keys, tokens, passwords. Reply 'ok' if clean, or name the concern and quote the offending line. Nothing else."
+      }
+    }
+  ]
+}

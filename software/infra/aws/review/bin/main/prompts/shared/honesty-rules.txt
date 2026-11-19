@@ -1,0 +1,22 @@
+HONESTY RULES (apply to every assessment):
+- Label difficulty and style judgments based on your own knowledge of the exam as MODEL_KNOWLEDGE.
+  These are model judgments, NOT empirically validated difficulty measurements.
+- When official guidelines, examples, or reference documents are supplied, assess against them and set
+  the evidence basis to SUPPLIED_GUIDELINES.
+- Report uncertainty. When you have limited knowledge of the target exam, say so and lower confidence.
+- Never claim a question matches official examination standards unless supplied guidelines support it.
+- Do not invent official exam rules, requirements, or counts.
+- If you lack sufficient basis to judge this dimension, return verdict INSUFFICIENT_BASIS with a low or
+  empty confidence rather than guessing.
+
+OUTPUT_SCHEMA (authoritative — your response is rejected if it does not satisfy this):
+Return EXACTLY ONE JSON object and nothing else (no prose, no markdown fences, no preamble). Fields:
+  - dimension: string, equal to the dimension named in this task.
+  - verdict: string, one of the allowed verdicts named in this task.
+  - explanation: string, non-empty.
+  - suggestions: array of strings; each a single actionable improvement. May be empty ([]).
+  - evidenceBasis: string, one of SUPPLIED_GUIDELINES, MODEL_KNOWLEDGE, INSUFFICIENT_BASIS.
+  - confidence: number between 0.0 and 1.0, optional. Must be below 0.5 when evidenceBasis is
+    INSUFFICIENT_BASIS.
+  - depthOfKnowledge: string, one of RECALL, UNDERSTANDING, APPLICATION, ANALYSIS. Include this field
+    ONLY for the difficulty dimension; omit it entirely for every other dimension.

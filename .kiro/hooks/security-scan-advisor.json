@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Security Scan Advisor",
+      "trigger": "PostFileSave",
+      "description": "When a security-surface file is saved (SAM template, Lambda handler, IAM, logging config), decide whether the change warrants a paid AWS Security Agent scan, explain the reasoning, and ASK for approval before any billable scan runs. Never runs a scan on its own.",
+      "matcher": "template\\.yaml$|.*[Hh]andler\\.kt$|.*infra/aws/api/.*\\.kt$",
+      "action": {
+        "type": "agent",
+        "prompt": "A security-surface file was just saved. Decide whether the change warrants a paid AWS Security Agent scan — do NOT run any scan yourself.\\n\\nThe AWS Security Agent Power bills the AWS account per scan, so a scan only runs with explicit user approval. Your job is to advise, not to spend.\\n\\nSteps:\\n1. Look at what actually changed in the saved file. A scan is warranted only if the change touches the real security surface: IAM permissions/policies in the SAM template, API auth or throttling, Lambda input handling or request-size limits, error responses that could leak internals, logging that could expose question content, or anything secret-like. A pure formatting, comment, or app-logic change that does not touch those is NOT worth a paid scan.\\n2. If it is NOT security-relevant, reply with one short line: 'No security-surface change — no scan recommended.' and stop.\\n3. If it IS security-relevant, do NOT run the scan. Instead: (a) state in one or two sentences WHY you think a scan is warranted (name the specific change, e.g. 'the Bedrock IAM statement's Resource was broadened'), (b) note that an AWS Security Agent scan bills the AWS account per run, and (c) ask the user to approve: 'Run an AWS Security Agent scan on <file/scope> now? (yes/no)'. Only if the user replies yes should the scan be invoked, and the user — not this hook — triggers it.\\n\\nKeep it short. Never invoke the AWS Security Agent Power from within this hook; it is advisory only."
+      }
+    }
+  ]
+}

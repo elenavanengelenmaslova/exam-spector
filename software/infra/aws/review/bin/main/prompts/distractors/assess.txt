@@ -1,0 +1,20 @@
+Assess the ANSWER AND DISTRACTOR QUALITY of this question.
+
+Decide whether the distractors are plausible for the intended level, and whether the correct answer is
+obvious only because the other options are unrealistic. Flag artificially complicated distractors.
+
+Allowed verdicts: PASS, CONCERNS, FAIL, INSUFFICIENT_BASIS.
+
+Question format: {{FORMAT}}
+
+Question stem:
+<<<BEGIN STEM>>>
+{{STEM}}
+<<<END STEM>>>
+
+Options:
+<<<BEGIN OPTIONS>>>
+{{OPTIONS}}
+<<<END OPTIONS>>>
+
+{{SHARED_RULES}}

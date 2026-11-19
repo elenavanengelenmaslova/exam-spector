@@ -1,0 +1,20 @@
+Assess the CLARITY AND AMBIGUITY of this question.
+
+Decide whether the stem is unambiguous, well scoped, and free of unintended clues (grammatical cues,
+option length tells, absolute-word giveaways).
+
+Allowed verdicts: PASS, CONCERNS, FAIL, INSUFFICIENT_BASIS.
+
+Question format: {{FORMAT}}
+
+Question stem:
+<<<BEGIN STEM>>>
+{{STEM}}
+<<<END STEM>>>
+
+Options:
+<<<BEGIN OPTIONS>>>
+{{OPTIONS}}
+<<<END OPTIONS>>>
+
+{{SHARED_RULES}}

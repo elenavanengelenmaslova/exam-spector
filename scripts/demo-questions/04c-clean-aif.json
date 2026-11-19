@@ -1,0 +1,30 @@
+{
+  "stem": "A research team has thousands of free-form employee comments and wants to determine recurring subjects before deciding which categories to track. Which language-processing task should it apply first?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Topic modeling to discover recurring themes across the comments.",
+      "isCorrect": true,
+      "explanation": "Topic modeling groups unlabeled text by latent themes, revealing recurring subjects before categories are defined."
+    },
+    {
+      "id": "b",
+      "text": "Sentiment analysis to label each comment as positive, negative, or neutral.",
+      "isCorrect": false,
+      "explanation": "Sentiment analysis measures tone, not the subjects that recur across the comments."
+    },
+    {
+      "id": "c",
+      "text": "Text classification into an already defined list of categories.",
+      "isCorrect": false,
+      "explanation": "Classification needs categories up front, but the team wants to discover them first."
+    },
+    {
+      "id": "d",
+      "text": "Named-entity recognition to extract people, organizations, and locations.",
+      "isCorrect": false,
+      "explanation": "NER extracts named entities, not the broader recurring subjects the team wants to surface."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "stem": "A retailer trains an ML system using historical purchases. Which component contains the learned relationships used to predict a customer's next purchase?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "The trained model.",
+      "isCorrect": true,
+      "explanation": "The trained model represents the relationships discovered from historical purchases and can use them to predict outcomes for new customers."
+    },
+    {
+      "id": "b",
+      "text": "The office coffee machine.",
+      "isCorrect": false,
+      "explanation": "This is a deliberately implausible joke distractor with no relationship to machine learning."
+    },
+    {
+      "id": "c",
+      "text": "A paper notebook on the data scientist's desk.",
+      "isCorrect": false,
+      "explanation": "This is a deliberately implausible joke distractor; a paper notebook does not hold learned model relationships."
+    },
+    {
+      "id": "d",
+      "text": "The company's parking lot.",
+      "isCorrect": false,
+      "explanation": "This is a deliberately implausible joke distractor unrelated to the question."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "stem": "A retailer trains an ML system using historical purchases. Which component contains the learned relationships used to predict a customer's next purchase?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "The historical training dataset.",
+      "isCorrect": false,
+      "explanation": "The historical dataset supplies examples for learning. The resulting trained model represents the relationships learned from those examples."
+    },
+    {
+      "id": "b",
+      "text": "The target labels.",
+      "isCorrect": false,
+      "explanation": "Target labels give the known outcomes in examples used for supervised learning. They are not the resulting model used to make predictions."
+    },
+    {
+      "id": "c",
+      "text": "The learning algorithm.",
+      "isCorrect": false,
+      "explanation": "The algorithm defines how the system learns patterns from data. The trained model contains the relationships that the learning process produced."
+    },
+    {
+      "id": "d",
+      "text": "The trained model.",
+      "isCorrect": true,
+      "explanation": "The trained model represents the relationships discovered from historical purchases and can use them to predict outcomes for new customers."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified AI Practitioner",
+    "examCode": "AIF-C01",
+    "targetDifficulty": "FOUNDATIONAL",
+    "objective": "Describe the fundamental components of a machine learning workflow, including the distinction between the training data, the learning algorithm, and the trained model that holds the learned relationships.",
+    "styleGuidelines": "Scenario-based single-answer question with one clearly best answer. Distractors should be other genuine ML-workflow components that are plausible but do not hold the learned relationships.",
+    "referenceMaterial": [
+      "A trained model is the output of running a learning algorithm over training data; it encodes the relationships learned from that data and is what is used for inference.",
+      "The training dataset and target labels are inputs to training, and the learning algorithm is the procedure that produces the model, but none of these is itself the artifact that holds the learned relationships."
+    ]
+  }
+}

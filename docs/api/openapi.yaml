@@ -1,0 +1,369 @@
+openapi: 3.0.3
+info:
+  title: QuestionDoctor Review API
+  description: >-
+    Submit a multiple-choice exam question for a structured, multi-dimensional
+    quality review. The service is stateless: the request carries the question
+    and optional target-exam context, and the response is a serialized
+    ReviewReport. Submitted content is never persisted and is treated as the
+    caller's private, untrusted data.
+  version: "1.0.0"
+  license:
+    name: MIT
+
+servers:
+  - url: https://{host}/{stage}
+    description: Stage 1 API Gateway deployment
+    variables:
+      host:
+        default: example.execute-api.eu-west-1.amazonaws.com
+        description: The API Gateway host for the deployment.
+      stage:
+        default: prod
+        description: The API Gateway stage name.
+
+tags:
+  - name: review
+    description: Question review operations.
+
+paths:
+  /v1/reviews:
+    post:
+      tags:
+        - review
+      operationId: reviewQuestion
+      summary: Review a question
+      description: >-
+        Validates the submitted question, maps it onto the domain model, runs
+        the multi-dimensional review via Amazon Bedrock, and returns the
+        structured ReviewReport. The server owns all AI parameters (model,
+        token limits, prompt, active dimensions); any such values supplied in
+        the request are ignored and never echoed back.
+      security:
+        - apiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewRequest"
+      responses:
+        "200":
+          description: >-
+            The question was reviewed successfully. The body is a ReviewReport
+            with one independent assessment per applicable dimension.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewReport"
+        "400":
+          description: >-
+            The request body could not be parsed as JSON, or failed server-side
+            validation (invalid or missing format, stem, options, correct-answer
+            count, or exam-context field). The error message names the specific
+            field or rule that failed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "403":
+          description: The request did not carry a valid API key and was not authorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "413":
+          description: >-
+            The request body exceeded the configured maximum size of 256 KB and
+            was rejected before any review.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "415":
+          description: >-
+            The Content-Type media type was not application/json, so the body
+            was not processed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "429":
+          description: The configured request rate was exceeded; no review was attempted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "500":
+          description: >-
+            An internal fault prevented the review from completing (including a
+            serialization failure). No partial report is returned and no
+            internal detail is exposed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "503":
+          description: >-
+            The AI review feature is disabled by the operator kill switch
+            (AI_REVIEW_ENABLED). No call to Bedrock is made.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: API key issued to the caller, sent in the x-api-key header.
+
+  schemas:
+    ReviewRequest:
+      type: object
+      description: >-
+        The question submitted for review, plus optional target-exam context.
+      required:
+        - stem
+        - options
+        - format
+      additionalProperties: false
+      properties:
+        stem:
+          type: string
+          description: The question stem. 1 to 4000 characters after trimming.
+          minLength: 1
+          maxLength: 4000
+          example: "Which AWS service provides a managed NoSQL key-value database?"
+        options:
+          type: array
+          description: The answer options. At least 2 and at most 10 entries.
+          minItems: 2
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/AnswerOption"
+        format:
+          type: string
+          description: >-
+            The question format. SINGLE_ANSWER requires exactly one correct
+            option; MULTIPLE_ANSWER requires between two and three correct
+            options inclusive.
+          enum:
+            - SINGLE_ANSWER
+            - MULTIPLE_ANSWER
+        examContext:
+          allOf:
+            - $ref: "#/components/schemas/ExamContext"
+          description: Optional target-exam metadata. Omit when not applicable.
+
+    AnswerOption:
+      type: object
+      description: One answer choice with its correctness flag and optional explanation.
+      required:
+        - id
+        - text
+        - isCorrect
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          description: >-
+            Option identifier, unique within the request after trimming
+            (compared case-sensitively). 1 to 64 characters.
+          minLength: 1
+          maxLength: 64
+          example: "A"
+        text:
+          type: string
+          description: Option text. 1 to 2000 characters after trimming.
+          minLength: 1
+          maxLength: 2000
+          example: "Amazon DynamoDB"
+        isCorrect:
+          type: boolean
+          description: Whether this option is marked as a correct answer.
+        explanation:
+          type: string
+          description: >-
+            Optional per-option explanation. When supplied, 1 to 2000
+            characters.
+          minLength: 1
+          maxLength: 2000
+
+    ExamContext:
+      type: object
+      description: >-
+        Optional target-exam metadata. Every field is optional; supplying none
+        is equivalent to omitting the exam context, in which case the
+        objective-alignment and reference-support dimensions are skipped.
+      additionalProperties: false
+      properties:
+        examName:
+          type: string
+          description: Exam name, e.g. "AWS Certified AI Practitioner". 1 to 200 characters after trimming.
+          minLength: 1
+          maxLength: 200
+        examCode:
+          type: string
+          description: Exam code, e.g. "AIF-C01". 1 to 50 characters after trimming.
+          minLength: 1
+          maxLength: 50
+        targetDifficulty:
+          $ref: "#/components/schemas/DifficultyLevel"
+        objective:
+          type: string
+          description: Exam domain, skill, or learning objective. 1 to 2000 characters after trimming.
+          minLength: 1
+          maxLength: 2000
+        styleGuidelines:
+          type: string
+          description: Expected question style or examination guidelines (free text). 1 to 10000 characters after trimming.
+          minLength: 1
+          maxLength: 10000
+        referenceMaterial:
+          type: array
+          description: >-
+            Supporting documentation, reference examples, or assessment rubrics.
+            1 to 20 entries, each 1 to 20000 characters after trimming.
+          minItems: 1
+          maxItems: 20
+          items:
+            type: string
+            minLength: 1
+            maxLength: 20000
+
+    ReviewReport:
+      type: object
+      description: The full review result — one independent assessment per applicable dimension.
+      required:
+        - assessments
+      properties:
+        assessments:
+          type: array
+          description: The independent per-dimension assessments.
+          items:
+            $ref: "#/components/schemas/Assessment"
+
+    Assessment:
+      type: object
+      description: >-
+        One dimension's independent result. Assessments are independent: one
+        dimension's fields never depend on whether another dimension is present.
+      required:
+        - dimension
+        - verdict
+        - explanation
+        - suggestions
+        - evidenceBasis
+      properties:
+        dimension:
+          $ref: "#/components/schemas/ReviewDimension"
+        verdict:
+          $ref: "#/components/schemas/Verdict"
+        explanation:
+          type: string
+          description: Human-readable explanation of the verdict.
+        suggestions:
+          type: array
+          description: Actionable improvement suggestions.
+          items:
+            $ref: "#/components/schemas/Suggestion"
+        evidenceBasis:
+          $ref: "#/components/schemas/EvidenceBasis"
+        confidence:
+          type: number
+          format: double
+          description: >-
+            Optional model-estimated confidence. Present only where meaningful;
+            omitted (not null) otherwise. An INSUFFICIENT_BASIS assessment is
+            never high-confidence.
+          minimum: 0.0
+          maximum: 1.0
+        depthOfKnowledge:
+          allOf:
+            - $ref: "#/components/schemas/DepthOfKnowledge"
+          description: >-
+            Model-judged depth of knowledge; set only for the
+            DIFFICULTY_APPROPRIATENESS dimension, otherwise omitted.
+
+    Suggestion:
+      type: object
+      description: An actionable improvement suggestion.
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: The suggestion text.
+
+    ReviewDimension:
+      type: string
+      description: >-
+        The review dimension. The first five always run; the last two run only
+        when the exam context supplies the relevant material.
+      enum:
+        - FACTUAL_CORRECTNESS
+        - CLARITY_AND_AMBIGUITY
+        - ANSWER_AND_DISTRACTOR_QUALITY
+        - DIFFICULTY_APPROPRIATENESS
+        - EXAM_STYLE_ALIGNMENT
+        - LEARNING_OBJECTIVE_ALIGNMENT
+        - REFERENCE_MATERIAL_SUPPORT
+
+    Verdict:
+      type: string
+      description: >-
+        Per-dimension outcome. Quality dimensions use PASS / CONCERNS / FAIL;
+        difficulty uses TOO_EASY / APPROPRIATE / TOO_DIFFICULT;
+        INSUFFICIENT_BASIS is the fail-safe when a review cannot be made.
+      enum:
+        - PASS
+        - CONCERNS
+        - FAIL
+        - TOO_EASY
+        - APPROPRIATE
+        - TOO_DIFFICULT
+        - INSUFFICIENT_BASIS
+
+    EvidenceBasis:
+      type: string
+      description: Where a judgment came from.
+      enum:
+        - SUPPLIED_GUIDELINES
+        - MODEL_KNOWLEDGE
+        - INSUFFICIENT_BASIS
+
+    DifficultyLevel:
+      type: string
+      description: Target difficulty level of the intended exam.
+      enum:
+        - FOUNDATIONAL
+        - ASSOCIATE
+        - PROFESSIONAL
+        - EXPERT
+
+    DepthOfKnowledge:
+      type: string
+      description: Depth of knowledge a question demands to answer correctly.
+      enum:
+        - RECALL
+        - UNDERSTANDING
+        - APPLICATION
+        - ANALYSIS
+
+    Error_Response:
+      type: object
+      description: >-
+        The uniform error envelope returned on any failure. Exactly one
+        top-level field, carrying a human-readable message free of internal
+        detail.
+      required:
+        - error
+      additionalProperties: false
+      properties:
+        error:
+          type: string
+          description: Human-readable error message.
+          minLength: 1

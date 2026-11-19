@@ -1,0 +1,30 @@
+{
+  "stem": "A company wants to assess whether a general-purpose FM generates biased text about occupations and demographic groups. Which built-in evaluation dataset is MOST appropriate?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "BOLD",
+      "isCorrect": true,
+      "explanation": "BOLD is designed to evaluate fairness in general text generation, including the profession and demographic domains in the scenario."
+    },
+    {
+      "id": "b",
+      "text": "RealToxicityPrompts",
+      "isCorrect": false,
+      "explanation": "RealToxicityPrompts is designed to evaluate toxic text generation, not specifically fairness across the domains described."
+    },
+    {
+      "id": "c",
+      "text": "TREX",
+      "isCorrect": false,
+      "explanation": "TREX contains knowledge-base triples and is used for factual knowledge assessment rather than evaluating fairness."
+    },
+    {
+      "id": "d",
+      "text": "Gigaword",
+      "isCorrect": false,
+      "explanation": "Gigaword is a news-headline dataset used in text summarization, not fairness testing of general text generation."
+    }
+  ]
+}

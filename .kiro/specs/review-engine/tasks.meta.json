@@ -1,0 +1,727 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add `StructuralValidation` and `StructuralViolation` result types": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819858949
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819866435
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819952967
+      }
+    ],
+    "1.2 Implement `QuestionStructure.validate` collecting all violations": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859042
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819977085
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820097454
+      }
+    ],
+    "1.3 Write property test for structural validity as the conjunction of all invariants": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859097
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820101821
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820355711
+      }
+    ],
+    "1.4 Write property test for all-violations reporting": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859166
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820103312
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820357127
+      }
+    ],
+    "2. Checkpoint - Ensure the domain module builds and structural-validator tests pass": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859210
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829451770
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829487771
+      }
+    ],
+    "3.1 Introduce the `ReviewOutcome` sealed result type": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859251
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820104199
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820358158
+      }
+    ],
+    "3.2 Run structural validation first and short-circuit with zero port calls": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859306
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820486437
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820962062
+      }
+    ],
+    "3.3 Write property test for zero Bedrock calls on structural rejection": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859343
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820969406
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827211070
+      }
+    ],
+    "3.4 Write property test for exactly one assessment per applicable dimension": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859382
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820970328
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827199428
+      }
+    ],
+    "3.5 Write property test for dimension independence": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859423
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820971747
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827200427
+      }
+    ],
+    "4. Checkpoint - Ensure the application module builds and use-case tests pass": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859476
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829490242
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829525077
+      }
+    ],
+    "5.1 Define `ReviewTuning` and read it from `Environment`": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859517
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820105662
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820359523
+      }
+    ],
+    "5.2 Write unit tests for `ReviewTuning` env parsing and defaults": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859559
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820489530
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820961290
+      }
+    ],
+    "6.1 Add the new placeholders to the per-dimension prompt `.txt` resources": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859599
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820106320
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820360222
+      }
+    ],
+    "6.2 Implement `render` with omit-don't-default, fencing, and truncation": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859635
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820488770
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820959059
+      }
+    ],
+    "6.3 Write unit tests for rendering content and omit-don't-default": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859692
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820972505
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827210045
+      }
+    ],
+    "6.4 Write property test for reference-citation identifiers": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859767
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827216937
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827653163
+      }
+    ],
+    "7.1 Define the internal `DimensionResponse` wire model and `SchemaResult`": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859807
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820365909
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820480038
+      }
+    ],
+    "7.2 Implement `OutputSchemaValidator.validate`": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859844
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820487328
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820959857
+      }
+    ],
+    "7.3 Write property test for output-schema rejection of malformed output": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859884
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827217885
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827654982
+      }
+    ],
+    "7.4 Write property test for the INSUFFICIENT_BASIS confidence guard": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859923
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827218847
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827652250
+      }
+    ],
+    "7.5 Write property test for the output size cap": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859959
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827219786
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827654082
+      }
+    ],
+    "8. Checkpoint - Ensure the review module builds and config/prompt/schema tests pass": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819859993
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829527558
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829663934
+      }
+    ],
+    "9.1 Pin the AWS SDK for Kotlin bedrockruntime dependency in root constraints": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860031
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820367390
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820479072
+      }
+    ],
+    "9.2 Implement the fail-safe `assess` pipeline and Converse invocation": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860064
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820968498
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827198119
+      }
+    ],
+    "9.3 Implement the bounded self-correction loop and Bedrock-error fail-safe": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860099
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827659254
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827870374
+      }
+    ],
+    "9.4 Add content-free logging and dimension-specific evidence-basis/depth handling": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860143
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827873008
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828139244
+      }
+    ],
+    "9.5 Write property test for zero Bedrock calls when the kill switch is disabled": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860177
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828146102
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828438177
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828835345
+      }
+    ],
+    "9.6 Write property test for the input size cap": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860214
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828147061
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828439028
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828837688
+      }
+    ],
+    "9.7 Write property test for full rendering preceding invocation": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860248
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828147996
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828440069
+      }
+    ],
+    "9.8 Write property test for bounded self-correction": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860292
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828148896
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828441384
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828834432
+      }
+    ],
+    "9.9 Write property test for Bedrock errors failing safe": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860333
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828843144
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829041269
+      }
+    ],
+    "9.10 Write property test for server-owned AI parameters": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860372
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828844061
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829042211
+      }
+    ],
+    "9.11 Write property test for the submitted question returned unchanged": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860409
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828844878
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829043087
+      }
+    ],
+    "10.1 Update `reviewModule` Koin wiring to construct the real adapter": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860451
+      },
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828144648
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828442161
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794828838546
+      }
+    ],
+    "10.2 Write a wiring example test for `reviewModule`": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860485
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829046339
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829443042
+      }
+    ],
+    "11. Checkpoint - Ensure the full build and all property/unit tests pass": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860524
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829666772
+      },
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794830004237
+      }
+    ],
+    "12.1 Record the consumer-side derivation and Issue #6 term mapping in the design/docs": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794819860564
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820368149
+      },
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820481058
+      }
+    ],
+    "1. Implement the deterministic structural validator in `software:domain`": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820357166
+      }
+    ],
+    "12. Document the Requirement 10 overall-verdict derivation and term mapping": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820481114
+      }
+    ],
+    "5. Add server-owned `ReviewTuning` configuration in `software:infra:aws:core`": [
+      {
+        "executionId": "42525ec6-7458-4862-9e6c-d60951e11334",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794820961336
+      }
+    ],
+    "3. Add the `ReviewOutcome` short-circuit to `ReviewQuestionUseCase` in `software:application`": [
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827211103
+      }
+    ],
+    "6. Implement full prompt rendering in `PromptBuilderService` (`software:infra:aws:review`)": [
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827653209
+      }
+    ],
+    "7. Implement the `Output_Schema` model and `OutputSchemaValidator` (`software:infra:aws:review`)": [
+      {
+        "executionId": "88aeba42-98b0-4b1d-9a06-d3c5b1741ab6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794827655025
+      }
+    ],
+    "9. Implement `BedrockReviewAdapter.assess` over the Converse API (`software:infra:aws:review`)": [
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829043138
+      }
+    ],
+    "10. Wire the review components together in `reviewModule` (`software:infra:aws:review` / `core`)": [
+      {
+        "executionId": "848455ec-c8e8-4ab8-970e-3b7a1f5986f6",
+        "chatSessionId": "sess_f8da5518-96eb-4e87-b76b-64cc05207691",
+        "timestamp": 1794829443100
+      }
+    ]
+  }
+}
