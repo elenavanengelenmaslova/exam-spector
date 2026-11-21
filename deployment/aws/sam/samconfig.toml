@@ -1,7 +1,7 @@
 version = 0.1
 
 [default.global.parameters]
-stack_name = "question-doctor"
+stack_name = "exam-spector"
 
 [default.build.parameters]
 cached = true

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# deploy.sh — Build and deploy the QuestionDoctor backend to AWS (Stage 1, no pipeline).
+# deploy.sh — Build and deploy the ExamSpector backend to AWS (Stage 1, no pipeline).
 # Run from the project root: ./deploy.sh
 #
 # Prerequisites:
@@ -17,6 +17,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SAM_DIR="${SCRIPT_DIR}/deployment/aws/sam"
 REGION="eu-west-1"
+STACK_NAME="exam-spector"   # the only stack this script ever targets
 
 SKIP_BUILD=false
 AUTO_APPROVE=false
@@ -32,10 +33,10 @@ for arg in "$@"; do
 done
 
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "  QuestionDoctor Deploy (Stage 1, manual)"
+echo "  ExamSpector Deploy"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-# Step 1: Build the Lambda fat JAR (shadowJar → questiondoctor-api.jar, the CodeUri in template.yaml)
+# Step 1: Build the Lambda fat JAR (shadowJar → examspector-api.jar, the CodeUri in template.yaml)
 if [ "$SKIP_BUILD" = false ]; then
   echo ""
   echo "▶ Building the review Lambda JAR..."
@@ -43,21 +44,21 @@ if [ "$SKIP_BUILD" = false ]; then
   ./gradlew clean :software:infra:aws:api:shadowJar --no-build-cache
   echo ""
   echo "  Review JAR:"
-  ls -lh software/infra/aws/api/build/libs/questiondoctor-api.jar
+  ls -lh software/infra/aws/api/build/libs/examspector-api.jar
 else
   echo ""
   echo "▶ Skipping build (--skip-build)"
 fi
 
 # Step 2: SAM deploy
-# The function is a PREBUILT fat JAR (shadowJar → questiondoctor-api.jar, the CodeUri in
+# The function is a PREBUILT fat JAR (shadowJar → examspector-api.jar, the CodeUri in
 # template.yaml), so we do NOT run `sam build` — SAM's Java build workflow expects a
 # build.gradle/pom.xml manifest next to the CodeUri and fails on a bare JAR. `sam deploy`
 # packages and uploads the prebuilt JAR directly from the template.
 cd "$SAM_DIR"
 echo ""
 echo "▶ sam deploy (region: ${REGION})..."
-DEPLOY_ARGS=(--template-file template.yaml)
+DEPLOY_ARGS=(--template-file template.yaml --stack-name "$STACK_NAME")
 if [ "$GUIDED" = true ]; then
   DEPLOY_ARGS+=(--guided)
 elif [ "$AUTO_APPROVE" = true ]; then
@@ -68,11 +69,6 @@ sam deploy "${DEPLOY_ARGS[@]}"
 # Step 3: Show stack outputs (API base URL + review endpoint)
 echo ""
 echo "▶ Deployment outputs:"
-STACK_NAME=$(python3 -c "
-import tomllib
-cfg = tomllib.load(open('samconfig.toml', 'rb'))
-print(cfg['default']['global']['parameters']['stack_name'])
-")
 aws cloudformation describe-stacks \
   --stack-name "$STACK_NAME" \
   --query 'Stacks[0].Outputs[*].[OutputKey,OutputValue]' \

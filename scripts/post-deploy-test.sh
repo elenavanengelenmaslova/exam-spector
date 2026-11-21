@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# QuestionDoctor — IAM/SigV4 post-deploy smoke test
+# ExamSpector — IAM/SigV4 post-deploy smoke test
 #
 # Proves a deployed review API works end to end under AWS_IAM authorization:
 #   1. a SigV4-signed POST to /v1/reviews returns HTTP 200 with a well-formed ReviewReport
@@ -12,7 +12,7 @@ set -euo pipefail
 # Usage:
 #   scripts/post-deploy-test.sh [API_BASE_URL]
 #   API_URL=https://... scripts/post-deploy-test.sh
-#   AWS_PROFILE=default STACK_NAME=question-doctor ./scripts/post-deploy-test.sh
+#   AWS_PROFILE=default STACK_NAME=exam-spector ./scripts/post-deploy-test.sh
 #   scripts/post-deploy-test.sh --profile <name> [API_BASE_URL]
 #
 # API base URL resolution (first match wins):
@@ -33,7 +33,7 @@ set -euo pipefail
 # environment with up to WARMUP_ATTEMPTS signed hits (default 3, WARMUP_DELAY_SECS apart,
 # default 2s). The warmup never fails the script: the assertions remain the source of truth.
 #
-# Overridable env vars: STACK_NAME (default question-doctor), AWS_REGION (default eu-west-1),
+# Overridable env vars: STACK_NAME (default exam-spector), AWS_REGION (default eu-west-1),
 # API_URL / API_BASE_URL, WARMUP_ATTEMPTS (default 3), WARMUP_DELAY_SECS (default 2).
 #
 # Exit codes: 0 all assertions passed; 1 a failed assertion; 2 a configuration problem.
@@ -42,7 +42,7 @@ set -euo pipefail
 # bodies. On failure it prints only the HTTP status and a short, bounded excerpt for debugging.
 
 AWS_REGION="${AWS_REGION:-eu-west-1}"
-STACK_NAME="${STACK_NAME:-question-doctor}"
+STACK_NAME="${STACK_NAME:-exam-spector}"
 REVIEW_PATH="/v1/reviews"
 EXCERPT_MAX=300
 WARMUP_ATTEMPTS="${WARMUP_ATTEMPTS:-3}"

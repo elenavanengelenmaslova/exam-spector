@@ -5,7 +5,7 @@ plugins {
 }
 
 allprojects {
-    group = "nl.vintik.questiondoctor"
+    group = "nl.vintik.examspector"
     version = "0.1.0-SNAPSHOT"
 
     repositories {
@@ -18,9 +18,14 @@ allprojects {
 dependencies {
     kover(project(":software:domain"))
     kover(project(":software:application"))
+    kover(project(":software:agent:domain"))
+    kover(project(":software:agent:application"))
     kover(project(":software:infra:aws:core"))
     kover(project(":software:infra:aws:api"))
     kover(project(":software:infra:aws:review"))
+    kover(project(":software:infra:aws:agent-tools"))
+    kover(project(":software:infra:aws:agent-store"))
+    kover(project(":software:infra:aws:agent-orchestrator"))
 }
 
 kover {
@@ -32,8 +37,8 @@ kover {
                         // Entry points
                         "*ApplicationKt",
                         // DI wiring — thin Koin modules, covered via integration tests
-                        "nl.vintik.questiondoctor.infra.aws.core.KoinModulesKt*",
-                        "nl.vintik.questiondoctor.infra.aws.api.ApiKoinModulesKt*",
+                        "nl.vintik.examspector.infra.aws.core.KoinModulesKt*",
+                        "nl.vintik.examspector.infra.aws.api.ApiKoinModulesKt*",
                     )
                     // kotlinx.serialization generates constructor/companion bytecode we do not test
                     annotatedBy("kotlinx.serialization.Serializable")
@@ -55,6 +60,15 @@ kover {
     }
 }
 
+// testLocal: every local, deterministic, zero-cost test (unit, path, property, configuration-contract,
+// architecture, wiring) across all modules. It runs each module's `test` task, which excludes the
+// `remote-eval` tag, so it makes no Bedrock/AgentCore/AWS call.
+tasks.register("testLocal") {
+    group = "verification"
+    description = "Runs all local deterministic zero-cost tests in every module (no model or AWS calls)."
+    dependsOn(subprojects.map { "${it.path}:test" })
+}
+
 subprojects {
     apply(plugin = "org.jetbrains.kotlin.jvm")
     apply(plugin = "org.jetbrains.kotlinx.kover")
@@ -73,7 +87,11 @@ subprojects {
     }
 
     tasks.withType<Test> {
-        useJUnitPlatform()
+        useJUnitPlatform {
+            // Remote evals (real Bedrock/AgentCore, real cost) are tagged and never run in the
+            // normal build. They get dedicated tasks in Feature 3.
+            excludeTags("remote-eval")
+        }
     }
 
     dependencies {
@@ -98,7 +116,7 @@ subprojects {
 
             // AWS SDK for Kotlin (NOT the Java SDK). Bedrock Runtime hosts the Converse API the
             // review adapter calls; all AWS SDK usage is confined to software:infra:aws:*.
-            val awsSdkKotlinVersion = "1.6.92"
+            val awsSdkKotlinVersion = "1.9.38"
             "implementation"("aws.sdk.kotlin:bedrockruntime:$awsSdkKotlinVersion") {
                 because("Current stable AWS SDK for Kotlin release; Converse API for the Bedrock review adapter")
             }
@@ -107,6 +125,15 @@ subprojects {
             // does NOT provide org.crac, and ReviewPriming registers a CRaC resource via
             // org.crac.Core at init, so the API must be on the runtimeClasspath and in the shadowJar
             // (a compileOnly scope caused NoClassDefFoundError: org/crac/Core at SnapStart publish).
+            "implementation"("aws.sdk.kotlin:dynamodb:$awsSdkKotlinVersion") {
+                because("Inspection_Store adapter (software:infra:aws:agent-store); same SDK release train as bedrockruntime")
+            }
+            "implementation"("aws.sdk.kotlin:lambda:$awsSdkKotlinVersion") {
+                because("Async runner invocation (InvocationType=Event) from software:infra:aws:agent-orchestrator; same SDK release train as bedrockruntime")
+            }
+            "implementation"("aws.sdk.kotlin:bedrockagentcore:$awsSdkKotlinVersion") {
+                because("InvokeHarness for the inspection runner (software:infra:aws:agent-orchestrator); same SDK release train as bedrockruntime")
+            }
             "implementation"("org.crac:crac:1.5.0")
             "testImplementation"("org.crac:crac:1.5.0")
 

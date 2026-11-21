@@ -1,0 +1,448 @@
+package nl.vintik.examspector.infra.aws.agentorchestrator.contract
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * Configuration-contract test (task 10.4, Requirements 8.7-8.18, 8.23, 8.24): the IAM boundary of the stack.
+ *
+ * Every IAM statement in the template is collected (role inline policies, managed policies, SAM function
+ * `Policies`, the KMS key policy, and role trust policies) and checked against the design's IAM table. The
+ * expected owners and resources are stated here independently of the template, so a drift in either direction
+ * fails. Runs on every build; no model, no AWS.
+ *
+ * Notes on interpretation:
+ * - A Wildcard_Grant is an Allow whose Action is exactly `*` or ends in `:*`, or whose Resource is exactly `*`.
+ *   Partial wildcards inside an ARN or an action (such as `kms:Encrypt` plus a trailing star, or a log-group
+ *   ARN ending in a star) are not.
+ * - In a KMS key policy `Resource: "*"` is the only legal value (it means "this key"), so it is not counted as
+ *   a resource wildcard there. The Action wildcard still is, and the allow-list below holds exactly one entry.
+ */
+class IamContractTest {
+
+    private val template: Map<String, Any?> by lazy { SamTemplate.load() }
+
+    @Test
+    fun `the real template satisfies the whole IAM contract`() {
+        assertEquals(emptyList(), violations(template))
+    }
+
+    @Test
+    fun `the wildcard allow-list is exactly the KMS key policy AccountRoot statement`() {
+        assertEquals(setOf("StackKmsKey/AccountRoot"), ALLOWED_WILDCARDS)
+        val found = collect(template).filter { isWildcardGrant(it) }.map { it.id }.toSet()
+        assertEquals(ALLOWED_WILDCARDS, found, "the template's wildcard grants must equal the allow-list exactly")
+    }
+
+    @Test
+    fun `no statement anywhere matches InvokeAgentRuntimeCommand`() {
+        assertEquals(emptyList(), collect(template).filter { grantsRuntimeCommand(it) }.map { it.id })
+    }
+
+    @Test
+    fun `harness execution role trust names only the agentcore service with SourceAccount and SourceArn`() {
+        val trust = collect(template).filter { it.owner == "HarnessExecutionRole" && it.kind == Kind.TRUST }
+        assertEquals(1, trust.size)
+        assertEquals(listOf("bedrock-agentcore.amazonaws.com"), principalServices(trust.single()))
+        assertTrue(trust.single().conditionKeys.containsAll(listOf("aws:SourceAccount", "aws:SourceArn")))
+    }
+
+    @Test
+    fun `harness execution role invokes only the AgentModelId model and only the gateway`() {
+        assertEquals(emptyList(), harnessModelViolations(template))
+        assertEquals(setOf("bedrock-agentcore:invokegateway"), actionsOf(template, "HarnessExecutionRole", "bedrock-agentcore:"))
+    }
+
+    @Test
+    fun `only the runner role holds InvokeHarness, on the harness and endpoint only`() {
+        val stmts = collect(template).filter { it.allow && it.actions.any { a -> a.equals("bedrock-agentcore:InvokeHarness", true) } }
+        assertEquals(setOf("InspectionRunnerFunctionRole"), stmts.map { it.owner }.toSet())
+        assertEquals(setOf("ExamSpectorHarness.Arn", "ExamSpectorHarnessEndpoint.Arn"), stmts.flatMap { it.resources }.toSet())
+    }
+
+    @Test
+    fun `tool roles follow the design IAM table`() {
+        assertEquals(emptyList(), toolRoleViolations(template))
+    }
+
+    @Test
+    fun `the four tool lambda permissions are restricted to the gateway`() {
+        assertEquals(emptyList(), permissionViolations(template))
+    }
+
+    @Test
+    fun `every kms statement in a role policy is conditioned on kms ViaService`() {
+        assertEquals(emptyList(), kmsViolations(template))
+    }
+
+    @Test
+    fun `no agent-reachable role holds a table write action`() {
+        val reachable = TOOL_ROLES.values + setOf("HarnessExecutionRole", "GatewayRole")
+        reachable.forEach { role ->
+            val writes = ownerActions(template, role).filter { a ->
+                a.startsWith("dynamodb:") && WRITE_PREFIXES.any { a.removePrefix("dynamodb:").startsWith(it) }
+            }
+            assertEquals(emptyList(), writes, "$role must not hold a table write")
+            assertEquals(emptyList(), ownerActions(template, role).filter { it.startsWith("dynamodb:") && role != TOOL_ROLES["fetch_reference_chunk"] }, "$role must hold no table action")
+        }
+    }
+
+    @Test
+    fun `fetch role holds GetItem only and review validate revalidate hold no table action`() {
+        assertEquals(setOf("dynamodb:getitem"), ownerActions(template, "FetchReferenceChunkFunctionRole").filter { it.startsWith("dynamodb:") }.toSet())
+        listOf("review_question", "validate_question_structure", "revalidate_corrected_question").forEach {
+            assertEquals(emptySet(), ownerActions(template, TOOL_ROLES.getValue(it)).filter { a -> a.startsWith("dynamodb:") }.toSet())
+        }
+    }
+
+    @Test
+    fun `no statement grants Query, Scan, aws-marketplace or a service wildcard`() {
+        val forbidden = collect(template).filter { it.allow && it.kind != Kind.TRUST }.flatMap { s ->
+            s.actions.map { it.lowercase() }.filter {
+                it == "dynamodb:query" || it == "dynamodb:scan" || it.startsWith("aws-marketplace:") || it == "*" || (it.endsWith(":*") && s.kind != Kind.KEY)
+            }.map { "${s.id}: $it" }
+        }
+        assertEquals(emptyList(), forbidden)
+    }
+
+    @Test
+    fun `runner holds GetItem and UpdateItem only on the table`() {
+        val ddb = ownerActions(template, "InspectionRunnerFunctionRole").filter { it.startsWith("dynamodb:") }.toSet()
+        assertEquals(setOf("dynamodb:getitem", "dynamodb:updateitem"), ddb)
+    }
+
+    @Test
+    fun `negative control - a Query on a tool role is detected`() {
+        val t = mutate { addStatement(it, "FetchReferenceChunkFunctionRole", "dynamodb:Query", "InspectionsTable.Arn") }
+        assertTrue(violations(t).any { "fetch_reference_chunk" in it })
+    }
+
+    // ── negative controls: each doctored template must be detected, the control itself must be clean ──
+
+    @Test
+    fun `control - the undoctored copy has no violations`() {
+        assertEquals(emptyList(), violations(mutate { }))
+    }
+
+    @Test
+    fun `negative control - the command-execution action is detected`() {
+        val t = mutate { addStatement(it, "HarnessExecutionRole", "bedrock-agentcore:InvokeAgentRuntimeCommand", "ExamSpectorHarness.Arn") }
+        assertTrue(violations(t).any { "InvokeAgentRuntimeCommand" in it })
+    }
+
+    @Test
+    fun `negative control - bedrock-agentcore star is detected`() {
+        val t = mutate { addStatement(it, "FetchReferenceChunkFunctionRole", "bedrock-agentcore:*", "ToolGateway.GatewayArn") }
+        val v = violations(t)
+        assertTrue(v.any { "InvokeAgentRuntimeCommand" in it }, "pattern must be seen as matching the command action")
+        assertTrue(v.any { "wildcard" in it })
+    }
+
+    @Test
+    fun `negative control - a command-matching action pattern is detected`() {
+        val t = mutate { addStatement(it, "InspectionRunnerFunctionRole", "bedrock-agentcore:InvokeAgentRuntime*", "ExamSpectorHarness.Arn") }
+        assertTrue(violations(t).any { "InvokeAgentRuntimeCommand" in it })
+    }
+
+    @Test
+    fun `negative control - Resource star is detected`() {
+        val t = mutate { addStatement(it, "GatewayRole", "lambda:InvokeFunction", "*") }
+        assertTrue(violations(t).any { "wildcard" in it })
+    }
+
+    @Test
+    fun `negative control - trust without SourceArn is detected`() {
+        val t = mutate { root ->
+            @Suppress("UNCHECKED_CAST")
+            val cond = trustStatement(root, "HarnessExecutionRole")["Condition"] as MutableMap<String, Any?>
+            @Suppress("UNCHECKED_CAST")
+            (cond["ArnLike"] as MutableMap<String, Any?>).remove("aws:SourceArn")
+        }
+        assertTrue(violations(t).any { "SourceArn" in it })
+    }
+
+    @Test
+    fun `negative control - a second tool role with PutItem is detected`() {
+        val t = mutate { addStatement(it, "ReviewQuestionFunctionRole", "dynamodb:PutItem", "InspectionsTable.Arn") }
+        val v = violations(t)
+        assertTrue(v.any { "write" in it })
+        assertTrue(v.any { "DynamoDB" in it })
+    }
+
+    @Test
+    fun `negative control - a kms statement without ViaService is detected`() {
+        val t = mutate { addStatement(it, "InspectionRunnerFunctionRole", "kms:Decrypt", "StackKmsKey.Arn") }
+        assertTrue(violations(t).any { "ViaService" in it })
+    }
+
+    @Test
+    fun `negative control - an extra wildcard in the key policy is detected`() {
+        val t = mutate { root ->
+            @Suppress("UNCHECKED_CAST")
+            val key = SamTemplate.properties(root, "StackKmsKey")["KeyPolicy"] as Map<String, Any?>
+            @Suppress("UNCHECKED_CAST")
+            (key["Statement"] as MutableList<Any?>) += mutableMapOf<String, Any?>(
+                "Sid" to "Extra", "Effect" to "Allow", "Principal" to mutableMapOf("AWS" to "arn:x"),
+                "Action" to "kms:*", "Resource" to "*",
+            )
+        }
+        assertTrue(violations(t).any { "wildcard" in it })
+    }
+
+    // ── model ────────────────────────────────────────────────────────────────────────────────────
+
+    private enum class Kind { POLICY, TRUST, KEY }
+
+    private class Stmt(
+        val owner: String,
+        val kind: Kind,
+        val sid: String?,
+        val raw: Map<String, Any?>,
+    ) {
+        val id: String get() = if (kind == Kind.KEY) "$owner/$sid" else "$owner${if (sid != null) "/$sid" else ""}"
+        val allow: Boolean = raw["Effect"]?.toString() == "Allow"
+        val actions: List<String> = flat(raw["Action"])
+        val hasNotAction: Boolean = raw.containsKey("NotAction") || raw.containsKey("NotResource")
+        val resources: List<String> = flat(raw["Resource"])
+        val principal: Any? = raw["Principal"]
+        val conditionKeys: List<String> =
+            (raw["Condition"] as? Map<*, *>)?.values?.flatMap { (it as? Map<*, *>)?.keys.orEmpty().map(Any?::toString) }.orEmpty()
+    }
+
+    private companion object {
+        const val RUNTIME_COMMAND = "bedrock-agentcore:invokeagentruntimecommand"
+        val ALLOWED_WILDCARDS = setOf("StackKmsKey/AccountRoot")
+
+        val TOOL_ROLES = mapOf(
+            "review_question" to "ReviewQuestionFunctionRole",
+            "validate_question_structure" to "ValidateQuestionStructureFunctionRole",
+            "fetch_reference_chunk" to "FetchReferenceChunkFunctionRole",
+            "revalidate_corrected_question" to "RevalidateCorrectedQuestionFunctionRole",
+        )
+        val TOOL_FUNCTIONS = listOf(
+            "ReviewQuestionFunction", "ValidateQuestionStructureFunction", "FetchReferenceChunkFunction",
+            "RevalidateCorrectedQuestionFunction",
+        )
+        val BEDROCK_INVOKE_OWNERS = setOf("ReviewFunction", "ReviewQuestionFunctionRole", "RevalidateCorrectedQuestionFunctionRole", "HarnessExecutionRole")
+        val AGENTCORE_OWNERS = mapOf(
+            "InspectionRunnerFunctionRole" to setOf("bedrock-agentcore:invokeharness", "bedrock-agentcore:invokeagentruntime"),
+            "HarnessExecutionRole" to setOf("bedrock-agentcore:invokegateway"),
+        )
+        val WRITE_PREFIXES = listOf("put", "update", "delete", "batchwrite", "transactwrite")
+
+        fun flat(x: Any?): List<String> = when (x) {
+            null -> emptyList()
+            is Map<*, *> -> x.values.flatMap(::flat)
+            is Iterable<*> -> x.flatMap(::flat)
+            else -> listOf(x.toString())
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        fun statementsOf(doc: Any?): List<Map<String, Any?>> =
+            ((doc as? Map<String, Any?>)?.get("Statement") as? List<Map<String, Any?>>).orEmpty()
+
+        @Suppress("UNCHECKED_CAST")
+        fun collect(template: Map<String, Any?>): List<Stmt> = buildList {
+            SamTemplate.resources(template).forEach { (id, res) ->
+                val props = res["Properties"] as? Map<String, Any?> ?: return@forEach
+                when (res["Type"]) {
+                    "AWS::IAM::Role" -> {
+                        statementsOf(props["AssumeRolePolicyDocument"]).forEach { add(Stmt(id, Kind.TRUST, it["Sid"]?.toString(), it)) }
+                        (props["Policies"] as? List<Map<String, Any?>>).orEmpty().forEach { p ->
+                            statementsOf(p["PolicyDocument"]).forEach { add(Stmt(id, Kind.POLICY, it["Sid"]?.toString(), it)) }
+                        }
+                    }
+                    "AWS::IAM::ManagedPolicy" ->
+                        statementsOf(props["PolicyDocument"]).forEach { add(Stmt(id, Kind.POLICY, it["Sid"]?.toString(), it)) }
+                    "AWS::Serverless::Function" ->
+                        (props["Policies"] as? List<Any?>).orEmpty().forEach { p ->
+                            val doc = p as? Map<String, Any?>
+                            check(doc != null && doc.containsKey("Statement")) { "$id: unsupported SAM Policies entry; inline Statement required" }
+                            statementsOf(doc).forEach { add(Stmt(id, Kind.POLICY, it["Sid"]?.toString(), it)) }
+                        }
+                    "AWS::KMS::Key" ->
+                        statementsOf(props["KeyPolicy"]).forEach { add(Stmt(id, Kind.KEY, it["Sid"]?.toString(), it)) }
+                }
+            }
+        }
+
+        fun isWildAction(s: Stmt) = s.actions.any { it == "*" || it.endsWith(":*") }
+        fun isWildcardGrant(s: Stmt): Boolean =
+            s.allow && (isWildAction(s) || (s.kind != Kind.KEY && s.resources.contains("*")))
+
+        fun grantsRuntimeCommand(s: Stmt): Boolean = s.allow && s.actions.any { a ->
+            if ('*' in a || '?' in a) {
+                val regex = a.lowercase().split("*").joinToString(".*") { part -> part.split("?").joinToString(".") { Regex.escape(it) } }
+                Regex(regex).matches(RUNTIME_COMMAND)
+            } else a.equals(RUNTIME_COMMAND, ignoreCase = true)
+        }
+
+        fun principalServices(s: Stmt): List<String> = flat((s.principal as? Map<*, *>)?.get("Service"))
+
+        fun actionsOf(template: Map<String, Any?>, owner: String, prefix: String): Set<String> =
+            collect(template).filter { it.owner == owner && it.kind == Kind.POLICY && it.allow }
+                .flatMap { it.actions }.map { it.lowercase() }.filter { it.startsWith(prefix) }.toSet()
+
+        fun ownerActions(template: Map<String, Any?>, owner: String): Set<String> =
+            collect(template).filter { it.owner == owner && it.kind == Kind.POLICY && it.allow }
+                .flatMap { it.actions }.map { it.lowercase() }.toSet()
+
+        fun harnessModelViolations(template: Map<String, Any?>): List<String> {
+            val problems = mutableListOf<String>()
+            val model = collect(template).filter {
+                it.owner == "HarnessExecutionRole" && it.kind == Kind.POLICY && it.allow &&
+                    it.actions.any { a -> a.lowercase().startsWith("bedrock:") }
+            }
+            if (model.isEmpty()) return listOf("harness role has no model invoke statement")
+            val allowed = setOf("bedrock:invokemodel", "bedrock:invokemodelwithresponsestream")
+            model.forEach { s ->
+                if (!s.actions.all { it.lowercase() in allowed }) problems += "${s.id}: model actions beyond invoke"
+                val flat = s.resources
+                if (flat.any { it == "*" }) problems += "${s.id}: model resource wildcard"
+                if ("AgentModelId" !in flat) problems += "${s.id}: model resources do not derive from AgentModelId"
+                if (flat.filter { it.startsWith("arn:") }.any { !it.startsWith("arn:\${AWS::Partition}:bedrock:") }) {
+                    problems += "${s.id}: a model ARN is not a bedrock ARN"
+                }
+                if (flat.none { "inference-profile/\${AgentModelId}" in it }) problems += "${s.id}: no inference-profile ARN for AgentModelId"
+                if (flat.any { "nova" in it.lowercase() || "foundation-model/*" in it }) problems += "${s.id}: model ARN not scoped to AgentModelId"
+            }
+            return problems
+        }
+
+        fun toolRoleViolations(template: Map<String, Any?>): List<String> {
+            val problems = mutableListOf<String>()
+            val all = collect(template)
+            val roles = TOOL_ROLES.values.toSet()
+            // Bedrock invoke: only the two reviewing tool roles (plus the inherited function and the harness role).
+            // ApplyGuardrail is screening, not model invocation; its scoping is asserted in GuardrailContractTest.
+            val bedrockOwners = all.filter {
+                it.allow && it.actions.any { a -> a.lowercase().startsWith("bedrock:") && !a.equals("bedrock:ApplyGuardrail", true) }
+            }.map { it.owner }.toSet()
+            if (bedrockOwners != BEDROCK_INVOKE_OWNERS) problems += "Bedrock invoke owners are $bedrockOwners, expected $BEDROCK_INVOKE_OWNERS"
+            val toolBedrock = bedrockOwners.intersect(roles)
+            if (toolBedrock != setOf(TOOL_ROLES.getValue("review_question"), TOOL_ROLES.getValue("revalidate_corrected_question"))) {
+                problems += "only review_question and revalidate_corrected_question tool roles may invoke Bedrock, found $toolBedrock"
+            }
+            // DynamoDB per tool.
+            fun ddb(tool: String) = ownerActions(template, TOOL_ROLES.getValue(tool)).filter { it.startsWith("dynamodb:") }.toSet()
+            listOf("review_question", "validate_question_structure", "revalidate_corrected_question").forEach {
+                if (ddb(it).isNotEmpty()) problems += "$it role must have no DynamoDB access, has ${ddb(it)}"
+            }
+            if (ddb("fetch_reference_chunk") != setOf("dynamodb:getitem")) problems += "fetch_reference_chunk must be exactly dynamodb:GetItem"
+            val writers = TOOL_ROLES.filterValues { role ->
+                ownerActions(template, role).any { a -> a.startsWith("dynamodb:") && WRITE_PREFIXES.any { a.removePrefix("dynamodb:").startsWith(it) } }
+            }.keys
+            if (writers.isNotEmpty()) problems += "no tool role may hold a table write, found $writers"
+            // Gateway role.
+            val gw = all.filter { it.owner == "GatewayRole" && it.kind == Kind.POLICY }
+            if (gw.flatMap { it.actions }.toSet() != setOf("lambda:InvokeFunction")) problems += "GatewayRole must hold only lambda:InvokeFunction"
+            val expected = TOOL_FUNCTIONS.flatMap { listOf("${it}Aliaslive", "$it.Arn") }.toSet()
+            if (gw.flatMap { it.resources }.toSet() != expected) problems += "GatewayRole may invoke only the four tool functions (version and alias)"
+            // AgentCore actions only where expected.
+            val agentcore = all.filter { it.kind == Kind.POLICY && it.allow && it.actions.any { a -> a.lowercase().startsWith("bedrock-agentcore:") } }
+            agentcore.groupBy { it.owner }.forEach { (owner, ss) ->
+                val granted = ss.flatMap { it.actions }.map { it.lowercase() }.toSet()
+                val permitted = AGENTCORE_OWNERS[owner]
+                if (permitted == null) problems += "$owner must not contain bedrock-agentcore actions, has $granted"
+                else if (!permitted.containsAll(granted)) problems += "$owner has bedrock-agentcore actions beyond $permitted: $granted"
+            }
+            // InvokeHarness / InvokeGateway scoping.
+            val invokeHarness = all.filter { it.allow && it.actions.any { a -> a.equals("bedrock-agentcore:InvokeHarness", true) } }
+            if (invokeHarness.map { it.owner }.toSet() != setOf("InspectionRunnerFunctionRole")) problems += "only the runner role may hold InvokeHarness"
+            if (invokeHarness.flatMap { it.resources }.toSet() != setOf("ExamSpectorHarness.Arn", "ExamSpectorHarnessEndpoint.Arn")) {
+                problems += "InvokeHarness must be scoped to the harness and endpoint ARNs only"
+            }
+            val invokeGateway = all.filter { it.allow && it.actions.any { a -> a.equals("bedrock-agentcore:InvokeGateway", true) } }
+            if (invokeGateway.map { it.owner }.toSet() != setOf("HarnessExecutionRole")) problems += "only the harness role may hold InvokeGateway"
+            if (invokeGateway.flatMap { it.resources } != listOf("ToolGateway.GatewayArn")) problems += "InvokeGateway must be scoped to the Gateway ARN only"
+            return problems
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        fun permissionViolations(template: Map<String, Any?>): List<String> {
+            val perms = SamTemplate.resources(template).filter { it.value["Type"] == "AWS::Lambda::Permission" }
+            val problems = mutableListOf<String>()
+            val covered = mutableSetOf<String>()
+            perms.forEach { (id, res) ->
+                val p = res["Properties"] as Map<String, Any?>
+                if (p["Principal"]?.toString() != "bedrock-agentcore.amazonaws.com") problems += "$id: principal must be bedrock-agentcore.amazonaws.com"
+                if (p["Action"]?.toString() != "lambda:InvokeFunction") problems += "$id: action must be lambda:InvokeFunction"
+                if (p["SourceAccount"] == null) problems += "$id: SourceAccount missing"
+                if (flat(p["SourceArn"]) != listOf("ToolGateway.GatewayArn")) problems += "$id: SourceArn must be the Gateway ARN"
+                covered += flat(p["FunctionName"])
+            }
+            if (covered != TOOL_FUNCTIONS.map { "${it}Aliaslive" }.toSet() || perms.size != 4) {
+                problems += "lambda permissions must cover exactly the four tool function aliases, found $covered"
+            }
+            return problems
+        }
+
+        fun kmsViolations(template: Map<String, Any?>): List<String> =
+            collect(template).filter { it.kind == Kind.POLICY && it.allow && it.actions.any { a -> a.lowercase().startsWith("kms:") } }
+                .filter { "kms:ViaService" !in it.conditionKeys }
+                .map { "${it.id}: kms statement without kms:ViaService" }
+
+        fun violations(template: Map<String, Any?>): List<String> {
+            val problems = mutableListOf<String>()
+            val all = collect(template)
+            all.filter { it.hasNotAction && it.allow }.forEach { problems += "${it.id}: NotAction/NotResource grants are not allowed" }
+            all.filter { grantsRuntimeCommand(it) }.forEach { problems += "${it.id}: grants bedrock-agentcore:InvokeAgentRuntimeCommand (or a pattern matching it)" }
+            val wild = all.filter { isWildcardGrant(it) }.map { it.id }.toSet()
+            (wild - ALLOWED_WILDCARDS).forEach { problems += "$it: wildcard grant (Action '*' / 'service:*' or Resource '*')" }
+            (ALLOWED_WILDCARDS - wild).forEach { problems += "$it: allow-list entry no longer present; remove it from the allow-list" }
+            all.filter { it.id in ALLOWED_WILDCARDS }.forEach { s ->
+                if (s.kind != Kind.KEY || s.actions != listOf("kms:*") || s.resources != listOf("*")) problems += "${s.id}: allow-list entry changed shape"
+            }
+            all.filter { it.kind == Kind.KEY && it.id !in ALLOWED_WILDCARDS }.forEach { s ->
+                if (s.conditionKeys.isEmpty()) problems += "${s.id}: non-root key policy statement without a Condition"
+                if (flat((s.principal as? Map<*, *>)?.get("AWS")).contains("*") &&
+                    !s.conditionKeys.containsAll(listOf("kms:ViaService", "kms:CallerAccount"))
+                ) problems += "${s.id}: Principal '*' needs kms:ViaService and kms:CallerAccount"
+            }
+            // Trust: any role trusting AgentCore needs SourceAccount and SourceArn; no trust principal is '*'.
+            all.filter { it.kind == Kind.TRUST }.forEach { s ->
+                if (flat((s.principal as? Map<*, *>)?.values).contains("*")) problems += "${s.id}: trust principal '*'"
+                if ("bedrock-agentcore.amazonaws.com" in principalServices(s)) {
+                    if ("aws:SourceAccount" !in s.conditionKeys) problems += "${s.owner}: trust missing aws:SourceAccount"
+                    if ("aws:SourceArn" !in s.conditionKeys) problems += "${s.owner}: trust missing aws:SourceArn"
+                }
+            }
+            all.filter { it.owner == "HarnessExecutionRole" && it.kind == Kind.TRUST }.forEach { s ->
+                if (principalServices(s) != listOf("bedrock-agentcore.amazonaws.com")) problems += "HarnessExecutionRole: trust must name only bedrock-agentcore.amazonaws.com"
+            }
+            problems += harnessModelViolations(template)
+            problems += toolRoleViolations(template)
+            problems += permissionViolations(template)
+            problems += kmsViolations(template)
+            return problems
+        }
+
+        // ── doctoring helpers ──────────────────────────────────────────────────────────────────
+
+        fun deepCopy(x: Any?): Any? = when (x) {
+            is Map<*, *> -> LinkedHashMap<String, Any?>().also { m -> x.forEach { (k, v) -> m[k.toString()] = deepCopy(v) } }
+            is List<*> -> ArrayList<Any?>().also { l -> x.forEach { l += deepCopy(it) } }
+            else -> x
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        fun mutate(change: (MutableMap<String, Any?>) -> Unit): Map<String, Any?> =
+            (deepCopy(SamTemplate.load()) as MutableMap<String, Any?>).also(change)
+
+        @Suppress("UNCHECKED_CAST")
+        fun trustStatement(root: Map<String, Any?>, role: String): MutableMap<String, Any?> {
+            val doc = SamTemplate.properties(root, role)["AssumeRolePolicyDocument"] as Map<String, Any?>
+            return (doc["Statement"] as List<MutableMap<String, Any?>>).first()
+        }
+
+        @Suppress("UNCHECKED_CAST")
+        fun addStatement(root: Map<String, Any?>, role: String, action: String, resource: String) {
+            val policy = (SamTemplate.properties(root, role)["Policies"] as List<MutableMap<String, Any?>>).first()
+            val doc = policy["PolicyDocument"] as Map<String, Any?>
+            (doc["Statement"] as MutableList<Any?>) += mutableMapOf<String, Any?>(
+                "Sid" to "Doctored", "Effect" to "Allow", "Action" to action, "Resource" to resource,
+            )
+        }
+    }
+}

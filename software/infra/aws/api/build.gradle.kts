@@ -57,7 +57,7 @@ configurations.named("testRuntimeClasspath") {
 }
 
 tasks.shadowJar {
-    archiveBaseName.set("questiondoctor-api")
+    archiveBaseName.set("examspector-api")
     archiveClassifier.set("")
     archiveVersion.set("")
     mergeServiceFiles()

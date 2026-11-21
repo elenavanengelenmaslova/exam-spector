@@ -2,79 +2,134 @@
 inclusion: always
 ---
 
-# QuestionDoctor — Delivery Roadmap (Stages)
+# ExamSpector — Delivery Roadmap (Features)
 
-QuestionDoctor is built in three stages. Each stage is fully completed before the next begins,
-following the incremental style of [MockNest Serverless](../../../mocknest-serverless-recovered) and
-[Examspresso](../../../examspresso).
+ExamSpector is delivered as four features, built in order. Each feature ships implementation, tests
+and documentation together, and is fully completed before the next begins. The full task breakdown
+lives in `docs/delivery-plan.md`; the Kiro specs live in `.kiro/specs/` and their folder names carry
+the execution order (`01-` … `04-` are new work, `99-` is deferred, no prefix means inherited from
+QuestionDoctor and already complete).
 
-## Stage 1 — Serverless app + API (no pipelines)
+## Constraints carried through every feature
 
-**Goal:** a working, manually deployed serverless review service.
+- The agent is the **Amazon Bedrock AgentCore Managed Harness**. No Koog, no other agent framework,
+  no custom agent loop.
+- **No CI/CD pipelines.** Deployment is manual with AWS SAM from a developer machine.
+- **SAM-only IaC.** Not CDK, not Terraform.
+- No AWS deployment, paid service enablement, or costly remote evaluation batch without explicit
+  approval.
+- The original QuestionDoctor repository is never modified.
+- Agent modules stay additive and separable so they can later move into QuestionDoctor without
+  copying an application.
+- `POST /v1/reviews` keeps its contract and stays stateless.
 
-- Clean-architecture Kotlin multi-module app (domain / application / infra:aws:*)
-- REST API: submit a `QuestionUnderReview` + optional `ExamContext`, get a `ReviewReport`
-- All applicable review dimensions implemented with **Amazon Bedrock + structured review prompts**:
-  factual correctness, clarity/ambiguity, answer & distractor quality, difficulty appropriateness,
-  exam-style alignment, and (when supplied) learning-objective alignment and reference support
-- Structured JSON output with independent per-dimension assessments and an `EvidenceBasis` on each
-- **No CI/CD pipelines.** Deploy with AWS SAM from a developer machine (`sam build && sam deploy`).
-- Security policies from `security-policies.md` apply from day one (least-privilege IAM, no secrets
-  in the repo, scoped Bedrock access), even without pipelines.
+## Feature 1 — Foundation and Managed Harness
 
-Done when: the API can be deployed manually to AWS and returns well-formed, correctly-separated
-assessments for both the "exam context supplied" and "no context" cases.
+**Spec:** `.kiro/specs/01-foundation-and-harness/`
 
-## Stage 2 — Pipelines + agent-based policies
+**Goal:** establish the independent application and the managed agent boundary. No agent behaviour
+yet.
 
-**Goal:** automate delivery and deepen the evaluation.
+- Identity and attribution: rename project, packages, jar, stack and functions with no
+  `questiondoctor-*` collision; keep `LICENSE` (Apache 2.0); record derivation from QuestionDoctor;
+  provenance table marking each module *inherited* or *new*
+- Steering and Kiro configuration rewritten for ExamSpector
+- Repair domain model and the deterministic decision core as pure Kotlin (`ReviewScope`,
+  `RepairBudget`, `RepairDecision`, `EvidenceLedger`, `RevalidationGate`, `ApprovalGate`,
+  `FindingLedger`, `FinalVerdictPolicy`), specified by path tests
+- Tool surface: Kotlin tool Lambdas behind AgentCore Gateway; `review_question` and
+  `validate_question_structure` wrap inherited code unchanged
+- Harness, Gateway and Policy declared in SAM, with an explicit `allowedTools` allowlist, explicit
+  execution limits, policy in `ENFORCE`, and least-privilege IAM
+- Orchestrator Lambda: `POST /v1/inspections`, server-owned harness parameters
+- Configuration-contract tests and path tests; `testLocal` wired; zero model cost
+- Open investigations recorded in `docs/testing.md`: harness lifecycle hooks, offline Cedar/Dogwood
+  testing
+- Living article bootstrapped
 
-- Add GitHub Actions CI/CD with OIDC deployment (reusable build + deploy workflows), matching the
-  Examspresso / MockNest workflow layout under `.github/workflows/`
-- Add agent-based evaluation policies (e.g. Koog strategy graphs) layered on top of the Stage-1
-  structured prompts
-- Add optional **examination-specific evaluation rules** — pluggable rule sets per target exam that
-  refine difficulty and style assessment when an exam is recognised
-- Coverage gate (Kover + Codecov) enforced in CI
+Done when: `./gradlew build` and `testLocal` are green, `sam validate --lint` exits 0, and nothing
+is deployed.
 
-Done when: merges to main build, test, and deploy automatically, and exam-specific rules can be
-plugged in per exam.
+## Feature 2 — Investigative Review and Question Repair
 
-## Stage 3 — Public repo + result display + quality badges
+**Spec:** `.kiro/specs/02-investigative-review-and-repair/`
 
-**Goal:** make the project public and presentable.
+**Goal:** make the agent useful, with the gates live.
 
-- Make the repository public
-- Display the individual per-dimension assessments in a result view. The frontend stack is a **free
-  choice** here — this is the themed "Kiroween" surface, so pick whatever best serves the design.
-  React + TypeScript + Vite is a suggested default for Examspresso consistency, but not required; the
-  only hard rule is it is **not Kotlin**. Scope (web UI vs. rich API/report rendering) confirmed at
-  the start of Stage 3.
-- Add README quality badges modelled on
+- Reference chunks with caller-supplied ids; scope enforced in Kotlin, IAM and Cedar policy
+- Investigation flow: review, investigate disputed answers and ambiguous options, check reference
+  material, assess difficulty and style, flag insufficient or contradictory evidence
+- Complete repair proposal with the original preserved, a diff, change explanations, and evidence
+  citations filtered by the `EvidenceLedger`
+- Controlled revalidation with bounded retries; `FinalVerdictPolicy` computes the verdict
+- Suggest-only: no protected actions and no write tool for the agent (publish and approval removed)
+- Prompt-injection and exfiltration defence: runner-side Bedrock Guardrail screening of input and
+  output, in detect mode first; thresholds calibrated in Feature 4
+- Extended REST API and OpenAPI; asynchronous inspections (`202` plus status endpoint)
+
+Done when: the nine rules are each enforced by a mechanism the agent cannot talk its way past, and
+the path, property and contract tests pass.
+
+## Feature 3 — Testing and Evaluations
+
+**Spec:** `.kiro/specs/03-testing-and-evaluations/`
+
+**Goal:** measure quality across the six pillars, with policy compliance reported separately.
+
+- Versioned scenario fixtures and a thin Kotlin/JUnit submit-and-assert layer on **AgentCore
+  Evaluations**; the six Gradle tasks
+- Focused prompt evals; Kotlin code-based evaluators for every mandatory deterministic assertion
+- Full-flow on-demand and batch evals against the deployed harness
+- Adversarial suite ADV-001…ADV-006 with positive controls
+- LLM-judge calibration against a human-labelled set, with a judge model different from the agent
+- Model comparison (pillar P6) with the judge outside the compared set
+- Reports organised by the six pillars, agent and judge cost separate, estimates labelled
+
+Done when: every pillar has a real, measured report, and every failure observed is recorded in
+`docs/failure-log.md` before it is fixed.
+
+## Feature 4 — Deployment, Documentation and Demonstration
+
+**Spec:** `.kiro/specs/04-deployment-docs-and-demo/`
+
+**Goal:** deploy, prove real enforcement, and publish.
+
+- First deploy to eu-west-1, **on explicit approval only**
+- Run the adversarial suite against the live stack; confirm each block is an infrastructure
+  decision in policy telemetry, not a verbal refusal
+- Documentation aligned with the implementation: `architecture.md`, `testing.md`,
+  `agent-policies.md`, `evaluations.md`, `hackathon-submission.md`
+- Living article completed from measured results; prepared in the repo and published to AWS
+  Builder Center by hand, never automatically
+- Screenshots and optional recording; repository made **public under Apache 2.0** after the
+  pre-publication pass for account-specific values
+- README quality badges modelled on
   [MockNest Serverless](../../../mocknest-serverless/README.md), **except the OpenSSF badges**
-  (OpenSSF Scorecard and OpenSSF Best Practices).
-
-  > Interpretation of the "except hssf" instruction: the MockNest README carries OpenSSF Scorecard
-  > and OpenSSF Best Practices badges; Stage 3 intentionally omits those two and keeps the rest.
-  > Confirm this reading before implementing Stage 3 if "hssf" meant a different badge.
-
-  Badges to include (adapt URLs to the QuestionDoctor repo):
+  (OpenSSF Scorecard and OpenSSF Best Practices):
   - GitHub release
-  - Build status (GitHub Actions)
-  - Codecov coverage
-  - CodeQL
+  - Build status (GitHub Actions, only if a workflow exists)
+  - Codecov coverage (only if coverage reporting exists)
+  - CodeQL (only if a workflow exists)
   - OpenAPI validity
   - Kotlin version
   - JVM version
-  - License (MIT)
+  - License (**Apache 2.0**, not MIT)
 
-  Badges to omit at Stage 3: **OpenSSF Scorecard**, **OpenSSF Best Practices**.
+  Badges to omit: **OpenSSF Scorecard**, **OpenSSF Best Practices**.
 
-Done when: the repo is public, assessments are displayed, and the README carries the agreed badge set.
+Done when: the repo is public, every row of `docs/hackathon-requirements.md` maps to a real
+artefact, and the README carries the agreed badge set.
 
-## Open questions to resolve with the user
+## Deferred work
 
-- Stage 3 "display the individual ..." — the original requirement was truncated. Confirm whether this
-  is a web UI, a rendered report, or richer API output before building Stage 3.
-- Confirm the "except hssf" badge interpretation above.
-</text>
+**SSE response streaming** — `.kiro/specs/99-deferred-response-streaming-sse/`, not scheduled. The
+inspection endpoint ships as buffered JSON first; streaming is added afterwards using the
+`streaming-sse` / `streaming-core` libraries from `aws-lambda-streaming-jvm-runtime`, blocked on
+pinning the library version (D10). Conventions are recorded in `tech.md`. SnapStart priming is
+**not** deferred; it is inherited and preserved throughout.
+
+## Open decisions
+
+Tracked in `docs/delivery-plan.md` (D1–D10). Those still open change specs materially: persistence
+(D2), who approves (D3), the agent, judge and comparison models (D4, D8), local Cedar testing (D7),
+the streaming library version (D10), and repository visibility (D9).

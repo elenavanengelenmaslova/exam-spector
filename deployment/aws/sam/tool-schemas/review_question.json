@@ -1,0 +1,73 @@
+{
+  "name": "review_question",
+  "description": "Seven-dimension quality review of a multiple-choice question, with an optional exam context.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "stem": {
+        "type": "string"
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "isCorrect": {
+              "type": "boolean"
+            },
+            "explanation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "text",
+            "isCorrect"
+          ]
+        }
+      },
+      "format": {
+        "type": "string",
+        "description": "One of: MULTIPLE_CHOICE, MULTIPLE_RESPONSE"
+      },
+      "examContext": {
+        "type": "object",
+        "properties": {
+          "examName": {
+            "type": "string"
+          },
+          "examCode": {
+            "type": "string"
+          },
+          "targetDifficulty": {
+            "type": "string",
+            "description": "One of: FOUNDATIONAL, ASSOCIATE, PROFESSIONAL, EXPERT"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "styleGuidelines": {
+            "type": "string"
+          },
+          "referenceMaterial": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "required": [
+      "stem",
+      "options",
+      "format"
+    ]
+  }
+}

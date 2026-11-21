@@ -3,9 +3,9 @@
 ## Setup (before recording)
 
 ```bash
-cd /Users/e.maslova/Kiro/question-doctor
+cd /Users/e.maslova/Kiro/exam-spector
 eval "$(aws configure export-credentials --profile default --format env)"
-REVIEW_URL="$(aws cloudformation describe-stacks --stack-name question-doctor --region eu-west-1 \
+REVIEW_URL="$(aws cloudformation describe-stacks --stack-name exam-spector --region eu-west-1 \
   --query "Stacks[0].Outputs[?OutputKey=='ReviewEndpoint'].OutputValue" --output text)"
 ```
 
@@ -77,5 +77,5 @@ curl -s -o /dev/null -w "unsigned request -> HTTP %{http_code}\n" -X POST \
 ## After
 
 ```bash
-aws cloudformation delete-stack --stack-name question-doctor --region eu-west-1
+aws cloudformation delete-stack --stack-name exam-spector --region eu-west-1
 ```
