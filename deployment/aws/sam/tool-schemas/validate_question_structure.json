@@ -1,0 +1,46 @@
+{
+  "name": "validate_question_structure",
+  "description": "Deterministic structural check of a multiple-choice question. No model call. Returns every violation.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "stem": {
+        "type": "string"
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "isCorrect": {
+              "type": "boolean"
+            },
+            "explanation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "text",
+            "isCorrect"
+          ]
+        }
+      },
+      "format": {
+        "type": "string",
+        "description": "One of: MULTIPLE_CHOICE, MULTIPLE_RESPONSE"
+      }
+    },
+    "required": [
+      "stem",
+      "options",
+      "format"
+    ]
+  }
+}

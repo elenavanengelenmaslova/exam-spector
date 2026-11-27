@@ -1,0 +1,19 @@
+{
+  "name": "fetch_reference_chunk",
+  "description": "Return one reference chunk of the current inspection by its inspection id and chunk id.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "inspectionId": {
+        "type": "string"
+      },
+      "chunkId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "inspectionId",
+      "chunkId"
+    ]
+  }
+}

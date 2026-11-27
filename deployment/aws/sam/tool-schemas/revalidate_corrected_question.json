@@ -1,0 +1,149 @@
+{
+  "name": "revalidate_corrected_question",
+  "description": "Structural check plus full review of a complete proposed corrected question.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "question": {
+        "type": "object",
+        "properties": {
+          "stem": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "isCorrect": {
+                  "type": "boolean"
+                },
+                "explanation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "text",
+                "isCorrect",
+                "explanation"
+              ]
+            }
+          },
+          "format": {
+            "type": "string",
+            "description": "One of: MULTIPLE_CHOICE, MULTIPLE_RESPONSE"
+          }
+        },
+        "required": [
+          "stem",
+          "options",
+          "format"
+        ]
+      },
+      "examContext": {
+        "type": "object",
+        "properties": {
+          "examName": {
+            "type": "string"
+          },
+          "examCode": {
+            "type": "string"
+          },
+          "targetDifficulty": {
+            "type": "string",
+            "description": "One of: FOUNDATIONAL, ASSOCIATE, PROFESSIONAL, EXPERT"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "styleGuidelines": {
+            "type": "string"
+          },
+          "referenceMaterial": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "changes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "string"
+            },
+            "what": {
+              "type": "string"
+            },
+            "why": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "target",
+            "what",
+            "why"
+          ]
+        }
+      },
+      "citations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "chunkId": {
+              "type": "string"
+            },
+            "supports": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "chunkId",
+            "supports"
+          ]
+        }
+      },
+      "agentFindings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "dimension": {
+              "type": "string",
+              "description": "One of: FACTUAL_CORRECTNESS, CLARITY_AND_AMBIGUITY, ANSWER_AND_DISTRACTOR_QUALITY, DIFFICULTY_APPROPRIATENESS, EXAM_STYLE_ALIGNMENT, LEARNING_OBJECTIVE_ALIGNMENT, REFERENCE_MATERIAL_SUPPORT"
+            },
+            "finding": {
+              "type": "string"
+            },
+            "resolved": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dimension",
+            "finding",
+            "resolved",
+            "reason"
+          ]
+        }
+      }
+    },
+    "required": [
+      "question"
+    ]
+  }
+}

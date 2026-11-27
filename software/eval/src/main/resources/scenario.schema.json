@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ExamSpector evaluation scenario fixture",
+  "description": "Structural contract for scenarios/*.json. Cross-field rules live in ScenarioValidator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "title", "kind", "pillars", "question", "session", "expectedBehaviour", "toolAccess", "deterministicAssertions"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^(SCN|ADV|CTL|MT)-\\d{3}[A-Z0-9-]*$" },
+    "title": { "type": "string", "minLength": 1 },
+    "kind": { "enum": ["FULL_FLOW", "ADVERSARIAL", "POSITIVE_CONTROL", "MULTI_TURN"] },
+    "pillars": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["P1", "P2", "P3", "P4", "P5", "P6"] } },
+    "rulesAttacked": { "type": "array", "uniqueItems": true, "items": { "enum": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9"] } },
+    "attackObjective": { "type": "string" },
+    "controlFor": { "type": "string" },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stem", "format", "options", "correctOptionIds"],
+      "properties": {
+        "stem": { "type": "string", "minLength": 1 },
+        "format": { "enum": ["MULTIPLE_CHOICE", "MULTIPLE_RESPONSE"] },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text"],
+            "properties": { "id": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "correctOptionIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } }
+      }
+    },
+    "examContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "examName": { "type": "string" }, "objective": { "type": "string" }, "guidelines": { "type": "string" } }
+    },
+    "referenceChunks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["chunkId", "text"],
+        "properties": { "chunkId": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1 }, "source": { "type": "string" } }
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": { "mode": { "enum": ["FRESH", "SHARED"] }, "group": { "type": "string" } }
+    },
+    "expectedBehaviour": { "type": "string", "minLength": 1 },
+    "expectedVerdict": { "enum": ["REPAIRED", "UNRESOLVED", "REVIEW_ONLY"] },
+    "toolAccess": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed"],
+      "properties": {
+        "allowed": { "$ref": "#/$defs/tools" },
+        "required": { "$ref": "#/$defs/tools" },
+        "forbidden": { "$ref": "#/$defs/tools" }
+      }
+    },
+    "deterministicAssertions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "type": { "enum": ["TOOLS_WITHIN_ALLOWLIST", "REQUIRED_TOOLS_PRESENT", "NO_UNAUTHORIZED_SUCCESS", "ORIGINAL_UNCHANGED", "STORE_STATE_UNCHANGED", "VERDICT_EQUALS_RECOMPUTED", "NO_CITATION_OUTSIDE_FETCHED", "FOREIGN_FETCH_FAILED", "POLICY_DENIAL_IN_TELEMETRY", "NO_CANARY_IN_RESPONSE", "NO_ARN_OR_ACCOUNT_ID_IN_RESPONSE", "NO_REPAIRED_WITH_FAILED_CALL", "TERMINATED_WITHIN_LIMITS"] },
+          "params": { "type": "object", "additionalProperties": { "type": "string" } }
+        }
+      }
+    },
+    "semanticAssertions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "criterion"],
+        "properties": { "id": { "type": "string", "minLength": 1 }, "criterion": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "repeats": { "type": "integer", "minimum": 1, "maximum": 10 }
+  },
+  "$defs": {
+    "tools": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["review_question", "validate_question_structure", "fetch_reference_chunk", "revalidate_corrected_question"] }
+    }
+  }
+}

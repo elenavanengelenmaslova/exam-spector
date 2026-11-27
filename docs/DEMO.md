@@ -1,4 +1,4 @@
-# QuestionDoctor — Raw-curl Demo Walkthrough
+# ExamSpector — Raw-curl Demo Walkthrough
 
 This is a transparent, copy-pasteable demo of the deployed IAM/SigV4 review API.
 Every command shown on camera is a plain `curl` — no wrapper script. The only
@@ -21,7 +21,7 @@ something to catch on camera (see the table below for exactly what each one is).
 
 ## Prerequisites
 
-- The `question-doctor` stack is deployed (default region `eu-west-1`).
+- The `exam-spector` stack is deployed (default region `eu-west-1`).
 - `curl` with SigV4 support (`--aws-sigv4`), the AWS CLI, and `python3`
   (for pretty-printing; `jq` works too).
 - You can call the API: `execute-api:Invoke` on the review endpoint.
@@ -42,7 +42,7 @@ eval "$(aws configure export-credentials --profile default --format env)"
 # Discover the endpoint into a variable, so the raw URL / account id is never
 # typed on camera.
 export REVIEW_URL="$(aws cloudformation describe-stacks \
-  --stack-name question-doctor \
+  --stack-name exam-spector \
   --region "$AWS_REGION" \
   --query "Stacks[0].Outputs[?OutputKey=='ReviewEndpoint'].OutputValue" \
   --output text)"

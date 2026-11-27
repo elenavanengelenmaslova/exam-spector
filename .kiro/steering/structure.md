@@ -2,7 +2,7 @@
 inclusion: always
 ---
 
-# QuestionDoctor — Project Structure
+# ExamSpector — Project Structure
 
 Mirrors the clean-architecture, capability-organised layout of
 [MockNest Serverless](../../../mocknest-serverless-recovered) and
@@ -11,12 +11,12 @@ Mirrors the clean-architecture, capability-organised layout of
 ## Gradle Multi-Module Layout (Stage 1 target)
 
 ```
-question-doctor/
+exam-spector/
 ├── software/                          # Business logic and application code
 │   ├── domain/                        # Pure review model and rules
-│   │   └── src/main/kotlin/nl/vintik/questiondoctor/domain/
-│   ├── application/                   # Use cases, ports, (Stage 2+) Koog strategies
-│   │   └── src/main/kotlin/nl/vintik/questiondoctor/application/
+│   │   └── src/main/kotlin/nl/vintik/examspector/domain/
+│   ├── application/                   # Use cases, ports, deterministic agent decision core
+│   │   └── src/main/kotlin/nl/vintik/examspector/application/
 │   └── infra/
 │       └── aws/
 │           ├── core/                  # Shared AWS config, Koin modules, Bedrock client config
@@ -47,18 +47,18 @@ question-doctor/
 
 ## Base Package
 
-`nl.vintik.questiondoctor`
+`nl.vintik.examspector`
 
 ```
-nl.vintik.questiondoctor.domain.model        # QuestionUnderReview, ReviewReport, Assessment, ...
-nl.vintik.questiondoctor.domain.rule          # Pure invariants (evidence-basis/confidence, etc.)
+nl.vintik.examspector.domain.model        # QuestionUnderReview, ReviewReport, Assessment, ...
+nl.vintik.examspector.domain.rule          # Pure invariants (evidence-basis/confidence, etc.)
 
-nl.vintik.questiondoctor.application.usecase  # ReviewQuestionUseCase
-nl.vintik.questiondoctor.application.port     # AiReviewPort, (Stage 2) RulePolicyPort, ReferencePort
+nl.vintik.examspector.application.usecase  # ReviewQuestionUseCase
+nl.vintik.examspector.application.port     # AiReviewPort, (Stage 2) RulePolicyPort, ReferencePort
 
-nl.vintik.questiondoctor.infra.aws.core       # Shared AWS/Koin/Bedrock config
-nl.vintik.questiondoctor.infra.aws.api        # API Gateway handler, request/response mapping
-nl.vintik.questiondoctor.infra.aws.review     # Bedrock adapter, prompt builder
+nl.vintik.examspector.infra.aws.core       # Shared AWS/Koin/Bedrock config
+nl.vintik.examspector.infra.aws.api        # API Gateway handler, request/response mapping
+nl.vintik.examspector.infra.aws.review     # Bedrock adapter, prompt builder
 ```
 
 ## Module Responsibilities
@@ -71,7 +71,10 @@ Contains the domain types from `product.md` and the honesty/consistency rules (e
 ### software:application
 Use cases and ports. `ReviewQuestionUseCase` orchestrates the per-dimension review: it always runs the
 five general dimensions and conditionally runs objective-alignment and reference-support when the
-`ExamContext` supplies the relevant material. Depends on domain, coroutines (and Koog from Stage 2).
+`ExamContext` supplies the relevant material. Depends on domain and coroutines only — **no agent
+framework**. Also holds the deterministic agent decision core (repair decision, retry budget,
+revalidation gate, evidence ledger, review scope, final verdict): pure Kotlin that
+computes mandatory outcomes from tool results so no prompt can talk its way past them.
 
 ### software:infra:aws:core
 Shared AWS infrastructure: Bedrock client config, Koin modules binding ports to implementations,

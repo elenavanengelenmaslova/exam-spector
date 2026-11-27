@@ -1,14 +1,14 @@
 version = 0.1
 
 [default.global.parameters]
-stack_name = "question-doctor"
+stack_name = "exam-spector"
 
 [default.build.parameters]
 cached = true
 parallel = true
 
 [default.deploy.parameters]
-capabilities = "CAPABILITY_IAM"
+capabilities = "CAPABILITY_NAMED_IAM"
 confirm_changeset = true
 resolve_s3 = true
 region = "eu-west-1"

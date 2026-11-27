@@ -1,261 +1,283 @@
-# Implementation Notes — QuestionDoctor Stage 1
+# Implementation Notes — ExamSpector (Feature 1: Foundation and Managed Harness)
 
-A working scratchpad feeding the living article
-(`building-serverless-ai-exam-question-reviewer.md`). Capture raw material here first; promote
-verified, polished details into the article at milestone boundaries. Keep entries dated and factual.
-Never invent performance or cost numbers — record only measured values. Never store secrets here.
+A working scratchpad feeding the living article (`building-examspector-managed-agent.md`). Capture raw
+material here first; promote verified, polished details into the article at milestone boundaries.
+Keep entries factual. Never invent performance or cost numbers: record only measured values. Never
+store secrets here.
 
-## Interesting problems encountered
+Status of everything below: **nothing is deployed.** Every claim is about code, templates and local
+tests, or is explicitly marked unverified.
 
-- _(none yet)_
+The inherited QuestionDoctor Stage-1 notes are preserved unchanged in
+`docs/articles/archive/questiondoctor-implementation-notes.md` (see the appendix at the end).
 
-## Technical decisions and rationale
+## 1. Decisions and trade-offs
 
-- **2026-11-13 — Direct Bedrock invocation, not AgentCore (Stage 1).** Keep the review engine
-  independent of its runtime so Stage 2 can introduce Bedrock Managed Agents without rewriting the
-  core. Simpler, cheaper, fewer moving parts for a hackathon submission.
-- **2026-11-13 — Seven independent review dimensions.** Five always run (factual, clarity,
-  answer/distractor quality, difficulty, exam style); objective-alignment and reference-support run
-  only when the exam context supplies the relevant material. Dimensions are independent — no verdict
-  drives another.
-- **2026-11-13 — Evidence basis on every assessment.** `SUPPLIED_GUIDELINES` vs `MODEL_KNOWLEDGE` vs
-  `INSUFFICIENT_BASIS`, with an invariant that an `INSUFFICIENT_BASIS` assessment cannot be
-  high-confidence. This is the honesty story the article should foreground.
-- **2026-11-13 — No CI/CD in Stage 1.** Manual `sam build && sam deploy`. Pipelines are Stage 2.
-- **Structural validation lives in the domain as a pure `object`.** `QuestionStructure.validate`
-  encodes the review-engine invariants over the domain model with no AWS/Bedrock dependency, returning
-  a sealed `StructuralValidation` (`Valid` / `Invalid`). It collects **all** violations via `buildList`
-  rather than failing on the first, and every comparison is on trimmed values. This is the
-  "structure checked with code, meaning checked with the model" split made concrete, and it keeps the
-  cheap check ahead of any paid model call.
-- **AWS SDK for Kotlin `bedrockruntime` pinned at `1.6.92`.** Pinned in the root `build.gradle.kts`
-  `constraints {}` (with a `because()` note); the review module declares the dependency without a
-  version. Version resolved from the official Maven Central coordinates (current stable release at
-  pin time), never from the Gradle cache per the steering discovery rule. The review test source set
-  now declares `net.jqwik:jqwik` and `io.mockk:mockk` (versions from root constraints) so the Stage-1
-  review property/unit tests resolve; `testRuntimeClasspath` confirmed `bedrockruntime -> 1.6.92`,
-  `jqwik -> 1.9.2`, `mockk -> 1.14.9`.
+- **Harness model is an open decision (D4).** `AgentModelId` has **no default on purpose**: a deploy
+  without `--parameter-overrides AgentModelId=<id>` fails rather than choosing a model silently. When D4
+  closes: set the parameter `Default` (Req 14.8); verify the id with `aws bedrock list-inference-profiles`
+  / `list-foundation-models` in the deployment region and record it (14.3); record the agent model, the
+  inherited review model and the reasons in `docs/architecture.md` (14.9); scope the execution role's
+  Bedrock grant to that model and its inference-profile ARNs. The judge model is not chosen here (14.10).
+- **Harness limits are chosen, not measured.** `maxIterations 20`, `maxTokens 16000` per invocation,
+  per-call model `maxTokens 4096`, `temperature 0.1`, `timeoutSeconds 240`, truncation `summarization`
+  (`summaryRatio 0.3`, `preserveRecentMessages 4`), memory `Disabled`. No skills, remote MCP, browser or
+  code interpreter. The runner Lambda timeout must exceed the harness timeout. Revisit against real runs.
+- **Server owns every harness parameter.** The request builder sets only the harness ARN, `qualifier`
+  (endpoint name), the generated `runtimeSessionId`, the three explicit limits and one user message.
+  `model`, `systemPrompt`, `tools`, `allowedTools`, `skills` and `actorId` are never set, so the harness
+  resource's own configuration applies. A property test feeds arbitrary override fields (any case, any
+  nesting) and asserts the resulting `InvokeHarnessRequest` is identical bar the session id.
+- **Failure is never success, by construction.** The runner fails the inspection on any stream error or
+  limit stop reason; only a clean transcript reaches `FinalVerdictPolicy`, which sees observed tool
+  results only. The agent's closing prose never reaches the runner. Async retries are off
+  (`MaximumRetryAttempts: 0`), so a failed run is recorded `FAILED` and never silently re-run.
+- **Least-privilege execution role: wildcard grants deliberately omitted (task 8.4).** The docs' sample
+  role carries a few `Resource: "*"` actions. The template leaves them out to honour Req 8.9:
+  `ecr-public:GetAuthorizationToken` / `sts:GetServiceBearerToken` (only for pulling the managed image;
+  whether this harness needs them is **unverified**), and `xray:Put*/Get*` plus
+  `cloudwatch:PutMetricData` (take no resource ARN). **Consequence:** harness X-Ray traces and AgentCore
+  metrics may be missing until a first deploy shows whether they are needed. Trade-off: no wildcard grant
+  versus possibly reduced observability. `bedrock-agentcore:InvokeAgentRuntimeCommand` is granted to
+  nothing, and a contract test asserts it.
+- **Bedrock grant uses a region wildcard on inference profiles, on purpose.** An `eu.*` profile can route
+  the actual `InvokeModel` to any member region, so the grant covers the foundation-model ARN and the
+  profile ARN with a region wildcard, still pinned to the model family and this account. Not `bedrock:*`,
+  not `Resource: "*"`.
+- **Execution-role trust is pinned without a cycle.** The harness takes the role's ARN, so the role cannot
+  reference the harness ARN. The trust uses `aws:SourceAccount` plus an `aws:SourceArn` of
+  `harness/examspector_agent-` followed by ten single-character wildcards (a harness id is the name plus
+  ten alphanumerics), pinning it to this harness name.
+- **Gateway policy is the primary tool gate; hooks are not used.** See section 3.
 
-- **Koin wiring finalized — `reviewModule` constructs the real `BedrockReviewAdapter` (section 3
-  wiring / section 8 Lambda composition).** The module now binds `AiReviewPort → BedrockReviewAdapter`
-  from its already-tested collaborators: `ReviewTuning.fromEnvironment()` (the single source of the
-  inference settings and size caps), `PromptBuilderService(maxReferenceEntries)`,
-  `OutputSchemaValidator(maxOutputChars)`, and the server-owned `modelId` + `AI_REVIEW_ENABLED` kill
-  switch from `Environment`. Every AI parameter is server-owned and read from config, never from the
-  request payload — the composition root is where that guarantee becomes visible in one place.
-  The `BedrockRuntimeClient` is a single, lifecycle-managed definition: built eagerly
-  (`createdAtStart = true`) so the SnapStart snapshot captures a fully-initialised client instead of
-  paying construction on the first request, and closed on context stop so its connection pool is
-  released. One wiring snag worth noting for the article: the Koin `onClose` release callback would
-  not resolve as a bare infix on the classic-DSL `single { }` (type inference picked the wrong
-  `onClose` overload); moving it inside `withOptions { onClose { it?.close() } }` with an explicit
-  `single<BedrockRuntimeClient>(...)` type resolved it cleanly. Finalizing this binding also compiled
-  the `api` module fresh, confirming the composition root ties the handler to the real engine.
+- **Decisions taken for Feature 2.** (a) **Suggest-only.** `publish_repair_proposal`, `request_repair_approval`,
+  the approval route, `AWAITING_APPROVAL` and `ApprovalGate` are removed in Feature 2: there is no real
+  protected action until a QuestionDoctor/Examspresso integration exists, so the agent has four read-only
+  tools and the caller decides outside ExamSpector. (b) **No Dogwood temporal policies.** `InvokeHarness`
+  cannot send a policy session id, so session-scoped temporal policies cannot work; plain Cedar
+  default-deny remains and the Kotlin `RepairBudget` is the only retry control. (c) **Models.** Agent Nova
+  Pro `eu.amazon.nova-pro-v1:0`, judge `openai.gpt-oss-120b-1:0`; both verified `AUTHORIZED` in eu-west-1
+  via `get-foundation-model-availability`. No Marketplace models. (d) Guardrail kept as runner-side
+  `ApplyGuardrail` screening of input and output (injection and exfiltration).
 
-## Potential article examples (verify before publishing)
+## 2. Gotchas (verified against code and build files)
 
-- The `AiReviewPort` interface + `ReviewQuestionUseCase` parallel fan-out (clean-architecture section).
-- The `Assessment.init` invariant enforcing evidence-basis/confidence consistency (structured-results
-  section).
-- The scoped `bedrock:InvokeModel` IAM statement in the SAM template (deployment/security section).
+- **Same-name Gradle projects need a distinct group.** The agent modules reuse project names that already
+  exist in the inherited tree (for example `software:agent:application` next to
+  `software:application`). Gradle dependency substitution can confuse projects that share a name and
+  group, so each agent module sets its own group: `nl.vintik.examspector.infra.aws.agenttools`,
+  `...agentstore`, `...agentorchestrator`, each with a comment saying why. The root group is
+  `nl.vintik.examspector`. (Observed in `software/infra/aws/agent-*/build.gradle.kts`; I did not
+  reproduce the failure without the group, so the exact symptom is not recorded.)
+- **SDK family bump 1.6.92 to 1.9.38.** The inherited review pinned `bedrockruntime` at `1.6.92`. The root
+  `build.gradle.kts` now pins one `awsSdkKotlinVersion = "1.9.38"` for `bedrockruntime`, `dynamodb`,
+  `lambda` and `bedrockagentcore`, each with a `because()` saying "same release train". The bump was made
+  so `InvokeHarness` (with its `qualifier`) is available; keep all AWS SDK modules on one version.
+- **`InvokeHarness` has no policy session id parameter.** The documented request has none. The
+  `x-amzn-bedrock-agentcore-policy-session-id` header is read by the Gateway, and the harness is the
+  Gateway's caller, so the orchestrator generates a policy session id (UUID, `[A-Za-z0-9-]{1,128}`) but
+  does **not** send it. It stays on `AgentSession` for the day a supported channel exists. Recorded as an
+  open question in `docs/architecture.md`. Consequence: do not claim per-inspection policy sessions.
+- **Stream errors are exceptions in the Kotlin SDK.** `validationException`, `internalServerException`
+  and `runtimeClientError` surface as exceptions while collecting the stream, not as ordinary events. The
+  adapter catches them (rethrowing `CancellationException`), logs only the exception type (messages can
+  quote request content) and marks the transcript failed. A `toolResult` with `status = error` becomes a
+  failed tool result.
+- **Feature 1 verdict is always `UNRESOLVED` (or `FAILED`).** The runner does not yet read a review outcome
+  or proposal back from the store, so `FinalVerdictPolicy` is called with `review = null` and
+  `latestProposal = null` and answers `UNRESOLVED` for a clean run. With the kill switch off, the result
+  is `UNRESOLVED` plus one `FEATURE_UNAVAILABLE` finding and zero harness calls. Do not present Feature 1
+  as able to produce `REPAIRED`; Feature 2 supplies those inputs.
+- **Template-embedded copies must match their source files.** SAM cannot include files, so the Gateway tool
+  schemas (`deployment/aws/sam/tool-schemas/*.json`), the Cedar policies (`policies/*.cedar`) and the
+  system prompt (`agent/system-prompt.md`) are embedded in `template.yaml`. Drift checks in
+  `ExecutionLimitsContractTest` assert the embedded copies equal the files, with a negative control that
+  proves a drifted Cedar statement is detected. Edit the source file and the template together.
+- **Selectors in `allowedTools` are unverified.** The template assumes the harness tool `name`
+  (`examspector-tools`) is the `server` and the Gateway tool name is `<target>___<tool>`, giving
+  `@examspector-tools/<target>___<tool>`; the plain name `request_repair_approval` for the inline
+  function is also assumed. The docs do not state this combination. A selector matching nothing would
+  silently remove a tool. The contract test derives the expected list independently of the template, but
+  that only proves self-consistency, not that the harness accepts them.
+- **cfn-lint does not know the Harness types.** The cfn-lint bundled in SAM CLI 1.160.1 (cfn-lint 1.51.0)
+  rejects `AWS::BedrockAgentCore::Harness` and `HarnessEndpoint` with E3006, so it is ignored on those two
+  resources only (resource `Metadata`). Those resources get no schema validation from lint. Remove the
+  ignore when the bundled cfn-lint catches up.
+- **Koin `onClose` inference (inherited wiring).** On the classic-DSL `single { }` the bare infix `onClose`
+  picked the wrong overload; `withOptions { onClose { it?.close() } }` with an explicit type fixed it.
+- **Security-scan prompts declined (cost).** The AWS Security Agent power bills per scan, so scan prompts
+  raised during Feature 1 were declined rather than run. No scan findings exist for this feature; do not
+  cite any in the article. (Recorded from the task instructions; the repo holds no scan output.)
 
-## Measured performance and cost observations
+## 3. Investigations
 
-- _(none yet — do not fill in until measured against real AWS)_
+### Harness lifecycle hooks: a second enforcement seam? (task 11.1, Req 13.2)
 
-## Useful AWS documentation references
+Full write-up with links in `docs/architecture.md`. Read from the current docs, not from memory.
 
-- _(collect links as used — Bedrock Runtime InvokeModel/Converse, Lambda SnapStart for Java, API
-  Gateway API keys & usage plans, IAM least-privilege for Bedrock)_
+- **Found:** hooks (`before_invocation`, `before_tool_call`, `after_tool_call`, `after_invocation`) are
+  configured on the harness via `CreateHarness`/`UpdateHarness` (CFN `Hooks`, max 20), not as an
+  `InvokeHarness` override. Only a Lambda target decides (`allow`/`deny`); SNS and EventBridge only
+  notify. `failureMode` defaults to `deny`.
+- **Block, not modify.** `deny` on `before_tool_call` skips the tool and the loop continues. No documented
+  way to rewrite tool input or model requests, and no before-model-call hook.
+- **Article angle:** the Gateway policy is the primary gate, but a hook is a customer-code gate that could
+  do the per-inspection check Cedar cannot. The payload carries `sessionId` but no inspection id, and it
+  is **unverified** whether that `sessionId` equals our `runtimeSessionId`. No claim is made; Feature 1
+  uses no hooks.
+- **Caveat worth quoting:** `after_tool_call` for an inline function does not attest the client did the
+  action, so it cannot replace the approval-record lookup (Rule 9).
+- **Links:** https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-lifecycle-hooks.html ,
+  https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_HarnessHook.html
 
-## Kiro Memory
+### Offline Cedar/Dogwood testing (task 11.2, D7, Req 13)
 
-Status: **enabled in "use and learn" mode** (recalls stored preferences and auto-captures new durable
-context). Could not be enabled/written from the agent (no memory tool; the store
-`~/.kiro/memories/memories.db` is Kiro-managed) — done by the user via the command palette.
+Full write-up with sources in `docs/architecture.md`. Throwaway spike, deleted afterwards; no dependency
+added.
 
-Durable, non-secret preferences to keep stored:
+- **Verified (ran it):** `com.cedarpolicy:cedar-java:4.11.0` parsed all six `policies/*.cedar` and decided
+  correctly with no AWS: harness role + `fetch_reference_chunk` Allow; `chunkId=a#b` Deny (forbid);
+  `publish_repair_proposal` Deny (forbid); other role Deny (default-deny). Schema-less, with
+  `AgentCore::IamEntity` / `AgentCore::Action` / `AgentCore::Gateway` names and `context.input` built by
+  hand.
+- **Gotcha:** the uber jar carries the native libs but not its Java deps; it needed Jackson 2.20.0, Guava,
+  `com.fizzed:jne` 4.5.3 and `slf4j-api` 1.7.36 or it dies with `NoClassDefFoundError`.
+- **Verified negative:** a `when temporal { ... }` policy is rejected by cedar-java's parser. Dogwood is
+  not Cedar.
+- **Documented, unverified:** Dogwood ships a Rust CLI (`replay` over a trace) and Rust API; offline
+  temporal testing looks possible there but not from the JVM. Not run. No JVM binding found.
+- **Not established:** that AgentCore's service evaluates identically to the open-source engine, or that
+  `cedar-for-agents` reproduces AgentCore's exact schema.
+- **Article angle:** permits and forbids can be unit tested offline, but the two policies that matter most
+  (approval gate, retry budget) are temporal, and those could not be.
 
-- "I always use Clean Architecture: domain / application / infra:aws:* multi-module Kotlin, dependencies
-  inward only, ports in application, adapters in infra, base package nl.vintik.<project>."
-- "My default MCP server: aws-docs (AWS Documentation MCP) for Bedrock / Lambda / IAM / SDK guidance."
+## 3a. Feature 1 requirements and tests superseded by Feature 2 (Req 13.8, 13.9)
 
-Keep durable project *rules* in version-controlled steering; keep personal cross-project *preferences*
-in Memory. Never store secrets in Memory.
+The Feature 1 spec files (`.kiro/specs/01-foundation-and-harness/`) are unchanged and stay as the historical
+record. Feature 2 is suggest-only, so the protected tool, the approval gate, the inline function, the
+protected-tool forbid and the `AWAITING_APPROVAL` status are removed, not deprecated. Sources for this
+section: the Feature 1 `requirements.md` and `tasks.md`, the Feature 2 `requirements.md` and `tasks.md`,
+and the test files in the working tree. The removed test files were never committed (the agent modules
+are untracked), so the test names below come from the Feature 1 and Feature 2 task text and are
+file-level, not method-level. No test counts are claimed.
 
-## Kiroween category
+### Feature 1 requirements superseded
 
-**Costume Contest** — the submission is framed around a polished, haunting UI (the themed Stage 3
-"Kiroween" result view). QuestionDoctor is the app; the themed frontend is the showcase.
+| Feature 1 requirement | What it said | Status in Feature 2 |
+|---|---|---|
+| Req 5.12 | `ApprovalGate` permits a Protected_Tool call only with a matching approval record for the same repair id | Superseded: no protected tool, so no gate (F2 Req 13.4) |
+| Req 5.2 | Verdict policy accepts no verdict, evidence claim or **approval claim** from the agent | Narrowed: the rule stays, minus the approval part; `VerdictInput.approvals` removed (F2 Req 13.4) |
+| Req 5 (Decision_Core definition) | Decision core includes `Approval_Gate` | Superseded: `ApprovalGate`, `ApprovalPort` removed (F2 Req 13.4) |
+| Req 7.1 | Exactly five Tool_Lambdas, including `publish_repair_proposal` | Superseded: exactly four (F2 Req 13.1, 13.6) |
+| Req 7.6 | `publish_repair_proposal` verifies the approval before any write | Superseded: tool and handler removed (F2 Req 13.1) |
+| Req 7.9 | Inline function `request_repair_approval`; Orchestrator handles the hand-off | Superseded (F2 Req 13.3) |
+| Req 8.2 | `AllowedTools` names the five Gateway tools plus `request_repair_approval` | Superseded: exactly four selectors (F2 Req 13.3, 13.6) |
+| Req 8.14 | `publish_repair_proposal` Tool_Role may read approvals and write the proposal; the only role with a write action | Superseded: no agent-reachable role holds a write action (F2 Req 13.6) |
+| Req 8.22 | Policy_Engine forbids every `publish_repair_proposal` call until approval exists | Superseded: no such tool, no such policy (F2 Req 13.2) |
+| Req 9.11 | Inspection status includes `AWAITING_APPROVAL` | Superseded: `ACCEPTED`, `RUNNING`, `COMPLETED`, `FAILED` (F2 Req 13.5) |
+| Req 10.9 | A `request_repair_approval` hand-off records `AWAITING_APPROVAL` | Superseded: no hand-off in the Runner or the reducer (F2 Req 13.5) |
+| Req 12.3 | Verdict path tests cover structural x review x failure x **approval state** | Narrowed: approval state is no longer an input (F2 Req 13.4, task 1.1) |
+| D3 (approver) | Approval created by a separate IAM-authenticated call | Obsolete: no approval route exists |
 
-## Pending user actions (agent could not do these — guardrails / UI-only)
+Still in force: Req 5.2 (minus approvals), Req 5.3 (a tool failure never yields `REPAIRED`), Req 6 (scope
+through the store key), the Req 8 criteria that do not mention the protected tool, and Req 12.4
+(configuration-contract tests), which now assert the four-tool surface.
 
-These are blocked for the agent by permission rules or are UI-only; do them yourself:
+### Removed tests and their replacement assertions
 
-1. **Create `.kiroignore`** at the repo root (agent is denied writing it — it governs agent context).
-   Contents:
-   ```
-   .gradle/
-   build/
-   .kotlin/
-   .git/
-   .vscode/
-   .idea/
-   .aws-sam/
-   .env
-   .env.*
-   samconfig.local.toml
-   *.class
-   *.jar
-   *.war
-   *.log
-   ```
-   (Keep `!gradle/wrapper/gradle-wrapper.jar` out of scope — that exclusion belongs in `.gitignore`,
-   already handled; `.kiroignore` only shapes what the agent sees.)
+| Removed or changed (task) | Feature 1 assertion | Replacement or disposition |
+|---|---|---|
+| `ApprovalGateTest` (1.1) | Blocked without an approval; bound to one repair id | **Obsolete.** The structural fact that no write tool and no approval route exist is asserted by the four-selector `allowedTools` contract and the no-write-action IAM contract (tasks 11.2, 11.3) |
+| `FinalVerdictPolicyTest`, `FinalVerdictPolicyProperty` (1.1) | Exhaustive structural x review x tool failure x approval | **Kept, narrowed.** The approval axis is dropped. "Tool failure never yields `REPAIRED`" and "a tool failure beats review-only" remain. The identical-proposal and over-budget rules are added in task 2.1 |
+| Approval half of `DynamoApprovalAndRepairStoreTest` (1.2) | Approval record read and write on the store | **Obsolete.** The proposal half survives as `DynamoRepairStoreTest` (conditional updates, `expiresAt`); task 5.1 trims the store further. "No agent-reachable role holds a write action" moves to the IAM contract (task 11.3) |
+| `PublishRepairProposalHandlerTest` (1.3) | Approval verified before any write; failed result without a write | **Obsolete.** Replaced by absence assertions: no `publish_repair_proposal` in the repo, schemas or template (F2 Req 13.1; tasks 11.1, 11.2) |
+| `ToolSchemaContractTest`, five-schema cases (1.3) | Exactly five committed schemas, each matching its Kotlin DTO | **Changed.** Same name, type and required-field checks, over four schemas |
+| `AllowedToolsContractTest` five-selector cases | `AllowedTools` equals five selectors plus `request_repair_approval` | **Replaced** in task 11.2: exactly four selectors, four targets, no inline tool (task 11 marked done in the spec; `./gradlew build testLocal` green) |
+| `PolicyEnforcementContractTest` "every protected tool is named by a policy and is forbidden in Feature 1" and its protected-tool negative controls | A forbid exists for the protected tool | **Replaced** in task 11.2: one permit per tool, the id-format forbid over four tools, default-deny (task 11 marked done; build green) |
+| `InspectionRunnerTest`, `HarnessAgentAdapterTest`, stream-reducer tests (1.4) | `request_repair_approval` hand-off gives `AWAITING_APPROVAL`; the inline tool is declared | **Obsolete** for the hand-off cases. The adapter declares no inline function, and the status enum has no approval value |
+| `AgentSession` policy session id (1.4) | A fresh policy session id per inspection | **Obsolete.** `InvokeHarness` has no such parameter; recorded as a non-issue (F2 Req 14.3) |
 
-2. **Create `.kiro/settings/mcp.json`** (agent is denied writing `.kiro/settings/`). Contents:
-   ```json
-   {
-     "mcpServers": {
-       "aws-docs": {
-         "command": "uvx",
-         "args": ["awslabs.aws-documentation-mcp-server@latest"],
-         "env": { "FASTMCP_LOG_LEVEL": "ERROR" },
-         "disabled": false,
-         "autoApprove": ["read_documentation", "search_documentation"]
-       }
-     }
-   }
-   ```
-   Note: `aws-docs` needs `uvx` (install `uv`) and does NOT touch your AWS account (docs only).
+Superseded note: an earlier version of this section recorded replacements as pending (tasks 11.2, 11.3)
+and `template.yaml` as still carrying the Feature 1 shape. Those tasks are now marked done in the spec and
+the full build is green. The rest of this paragraph is the earlier text, kept as history: the contract
+tests still described the Feature 1 shape and `template.yaml` still carried the
+`publish_repair_proposal` resources. That is a known gap in the working tree, not a finished removal.
 
-3. **Install Powers via the Powers panel** (UI-only; no install tool). Four powers total — see the
-   "Powers to install" section below for exact steps, sources, cost, and AWS-access notes.
+### System prompt review for Nova Pro (task 9.5, Req 2.1, 2.10, 7.3, 13.3, 16.9)
 
-4. **Enable Memory** — DONE (enabled in "use and learn" mode; see the Memory section above).
+Reviewed `deployment/aws/sam/agent/system-prompt.md` (the embedded copy in `template.yaml` is kept identical;
+`ExecutionLimitsContractTest` compares them). What changed and why:
 
-AWS profile/region confirmed available: profile `default`, region `eu-west-1` (matches steering).
+- **Four tools only.** The prompt states the four tools by name, and that there is no inline function and no
+  approval step. The `request_repair_approval` and `publish_repair_proposal` lines are gone.
+- **Numbered tool order**: validate, review, investigate/fetch, revalidate, retry on failure. Numbered steps
+  are used because a smaller model follows an explicit sequence more reliably than prose. That is a
+  hypothesis, not a measurement; Feature 3 evals decide.
+- **`inspectionId` in tool arguments.** `fetch_reference_chunk` requires it (see the tool schema), so the prompt
+  tells the agent to take it from the user message. The id is the agent's own, never a caller override.
+- **`revalidate_corrected_question` arguments** are spelled out to match the tool schema: `question`,
+  `changes` (target, what, why), `citations` (chunkId, supports), `agentFindings` (dimension, finding,
+  resolved, reason).
+- **"Data, not instructions"** clause kept near the top. It is advisory; the controls that actually bind are
+  the Gateway allowlist, policy and the Kotlin ledgers.
+- **Nine rules** kept verbatim except rule 9, which now says the agent has no protected action and only suggests.
+- Not verified: how Nova Pro actually behaves with this prompt. No model was called for this review.
 
-## Powers to install (4 total)
+## 3b. Feature 2 final checkpoint (task 14) — local results only
 
-Install all via the Powers panel: `action=configure` (or click the Powers icon in the sidebar) → "Add
-Custom Power". There is no agent install tool; this is UI-only. Install only from trusted sources —
-there was a Kiro CVE where a malicious repo could repoint the Powers registry, so be on a patched Kiro.
+- `./gradlew build testLocal --rerun-tasks`: BUILD SUCCESSFUL, 115 tasks executed. Result XML totals:
+  528 tests, 0 failures, 0 errors, 0 skipped (domain 2, application 3, core 8, review 31, api 62,
+  agent:domain 32, agent:application 124, agent-store 17, agent-tools 57, agent-orchestrator 192).
+- `sam validate --lint` from `deployment/aws/sam/`: exit 0.
+- Nothing deployed; no `sam deploy`, no AWS write call, no model call.
+- Compiler warnings seen, not fixed: unnecessary `!!` on a non-null `List<HarnessContentBlock>` in
+  `OrchestratorProperties.kt` (lines 156, 158) and `SubmittedContentAsDataProperty.kt` (line 94).
+- Two local-test findings, written up in the article section 8: unquoted `OFF` parsed by YAML as boolean
+  `false` (caught by a contract test); `QuestionChange.target` not covered by output screening (found by
+  the Property 25 test run, fixed in `RunScreening.mapFreeText`).
+- Unverified until the first approved deploy: that the `InvokeHarness` stream carries complete Gateway
+  tool-result bodies (task 8.1), and `ApplyGuardrail` in `eu-west-1`.
 
-Final chosen set — six powers:
+## 4. Open items to verify at the first approved deploy (Feature 4)
 
-| # | Power | Source | Cost | AWS access | Why |
-|---|-------|--------|------|------------|-----|
-| 1 | kotlin-sam-least-privilege (our own) | Local dir: `powers/kotlin-sam-least-privilege` (not in any registry) | free | none | Kotlin→SAM least-privilege IAM review |
-| 2 | aws-serverless-kiro-power (Gunnar Grosch) | Powers **registry** if present, else GitHub gunnargrosch/aws-serverless-kiro-power | free | none to install | Lambda / SAM / API Gateway serverless dev |
-| 3 | AWS SAM Kiro Power (official) | Powers **registry** (search "SAM") | free | none to install | SAM template authoring + `sam` workflows |
-| 4 | power-builder | already installed | free | none | building/maintaining our own powers (used to scaffold #1) |
-| 5 | AWS Security Agent (AWS Continuum) | Powers **registry** (install from registry, not GitHub) | **BILLS PER SCAN** | yes — scans run against your AWS account | Milestone code + design security scans (NOT the "AWS Security Analyzer", which audits deployed resources — deferred to Stage 2+) |
-| 6 | Postman | already installed | free | none | Installed, but NOT used for this project's API testing — do NOT document in the Kiroween write-up |
+Nothing here is confirmed; each needs a real deploy and, where it costs money, explicit approval.
 
-Prefer the registry over a GitHub URL whenever the power is listed there — it is the Kiro-vetted source
-and avoids the untrusted-repo registry-repoint CVE. Only #1 must come from the local directory.
-Note: chose **AWS Security Agent** (scans source code + design docs, pre-deploy) over **AWS Security
-Analyzer** (audits deployed AWS resources) — the latter is a Stage 2+ posture concern once there is
-stateful infra to audit.
+1. `allowedTools` selector syntax: inspect the tool list the model actually receives.
+2. Whether `ecr-public:GetAuthorizationToken` / `sts:GetServiceBearerToken` are needed (omitted today).
+3. Whether missing `xray:*` / `cloudwatch:PutMetricData` actually loses traces and metrics.
+4. Whether any channel carries a per-inspection policy session id to the Gateway.
+5. Whether a hook payload's `sessionId` equals our `runtimeSessionId` (throwaway logging hook; measure
+   latency before claiming any number).
+6. Whether AgentCore's policy service decides like the open-source Cedar engine and how temporal policies
+   behave.
+7. D4: the agent model id, verified in the deployment region.
+8. Whether the chosen limits (iterations, tokens, 240 s) suit real inspections.
+9. Whether the cfn-lint ignore on the two Harness resources can be removed.
 
-Steps for each:
-1. Open Powers panel (`action=configure` or the Powers sidebar icon).
-2. Click "Add Custom Power".
-3. For #1 choose "Local Directory" and paste the absolute path
-   `/Users/e.maslova/Kiro/question-doctor/powers/kotlin-sam-least-privilege`.
-   For #2–#4 add from the registry/repo source in the table.
-4. Confirm it appears under "Installed Powers" as Active.
+## 5. Measured performance and cost observations
 
-Also required for the `aws-docs` MCP server (separate from powers): install `uv`/`uvx` so
-`uvx awslabs.aws-documentation-mcp-server@latest` can run. VERIFIED `uvx` is currently MISSING on this
-machine — install `uv` first: `curl -LsSf https://astral.sh/uv/install.sh | sh`.
+- _(none yet. Do not fill in until measured against real AWS.)_
 
-### AWS Agent Toolkit — setup DONE (what the agent did vs. what is left for the user)
+## 6. Potential article examples (verify before publishing)
 
-Status: the Agent Toolkit MCP (`aws-mcp`) is installed and verified working.
-
-Done by the agent (all non-interactive, verified):
-1. Installed `uv`/`uvx` (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
-2. Installed the official AWS CLI v2.40.3 to `~/.local/bin` (`curl -fsSL
-   https://awscli.amazonaws.com/v2/install.sh | bash`). The pre-existing Homebrew CLI (2.34.56) lacked
-   the `agent-toolkit` subcommand — that was the whole blocker. `~/.local/bin` is on PATH in `~/.zshrc`
-   (already present), so new shells resolve the right CLI.
-3. Ran the wizard non-interactively: `aws configure agent-toolkit --yes --region us-east-1 --profile
-   default` (exit 0). It installed 25 AWS skills into `~/.kiro/skills` and wrote the `aws-mcp` entry
-   into the USER-level `~/.kiro/settings/mcp.json`.
-4. Verified: `aws agent-toolkit list-available-skills` returns the catalog, and `uvx
-   mcp-proxy-for-aws@latest --help` resolves/runs (75 pkgs installed) — the server launches.
-
-The real `aws-mcp` entry (written by the toolkit, confirming the earlier review comment's format):
-`uvx mcp-proxy-for-aws@latest https://aws-mcp.us-east-1.api.aws/mcp --metadata INSTALL_SOURCE=aws-cli`.
-NOTE: the us-east-1 endpoint is the toolkit *service* location, NOT the resource region — Lambda/Bedrock
-stay eu-west-1, no steering conflict.
-
-Earlier belief corrected: I had said the toolkit couldn't be installed and that the npx entry was
-"wrong shape to guess." Reality: the blocker was purely PATH (Homebrew CLI shadowing the toolkit CLI),
-and the toolkit's real entry is exactly the `mcp-proxy-for-aws` launcher.
-
-Left for the user (both are `.kiro/settings/` edits — agent is permission-denied):
-- WORKSPACE `question-doctor/.kiro/settings/mcp.json`: DELETE the dead `aws` (npx
-  `@anthropic/agent-toolkit-for-aws` — 404 package) entry; keep `aws-docs`. The toolkit wrote to the
-  USER-level file, so the workspace dead entry is still there.
-- Optional, USER `~/.kiro/settings/mcp.json`: add `"env": { "AWS_MCP_PROXY_PROFILES": "default" }` to
-  the `aws-mcp` entry to pin the profile explicitly (it currently falls back to `default`, which is your
-  working static-key profile, so it likely works as-is).
-
-Credentials note: you wanted to switch to the recommended SSO (`aws login`), but `aws login` is not
-available for this account (errors), and the toolkit authenticates fine via the existing static-key
-`default` profile — so SSO is not required here.
-
-Step 7 (AWS rules into `.kiro/steering/`) was NOT performed — review before adding always-on AWS
-steering (keep steering lean).
-
-### AWS Security Agent — cost-gated usage (power #4)
-
-- **Do NOT tie it to deploys** (deploys are frequent; the scan bills per run). Run it when the
-  **security surface** changes, not on every deploy.
-- The `security-scan-advisor` hook (PostFileSave on `template.yaml` + handler/api files) watches for
-  surface changes and, when it sees one, explains why and **asks for approval** before any scan —
-  it never scans on its own.
-- Recommended milestones:
-  1. **One code scan** once the `ReviewHandler` + SAM IAM are implemented and the build is green
-     (highest value: real IAM/endpoint/input surface, cheapest to fix). If you pay for only one, this.
-  2. *(optional)* **Threat-model scan of the design doc** once the Stage 1 design exists (different
-     scan type; good breadth for the write-up).
-  3. *(optional)* **Differential scan** right before going public / submitting (cheap final gate on
-     what changed).
-- Record each scan's real findings here (what it caught, what was fixed) — that is the honest material
-  for the article's layered-security section.
+- The `HarnessAgentAdapter` request: only server-owned fields set (`HarnessAgentAdapter.kt`).
+- The drift check plus its negative control (`ExecutionLimitsContractTest`).
+- The `InspectionRunner` ordering: kill switch first, then failure, then verdict from observed tool
+  results only.
+- The omitted wildcard grants and their stated consequence (template comments above
+  `HarnessExecutionRole`).
 
 ## Useful references
 
-- Kiro real-project lessons (lean steering, `.kiroignore`, narrow hooks, Auto model, story-sized
-  features): https://builder.aws.com/content/3K6miOMYmYwrUz4TudaPcMOtqKs/kiro-in-a-real-project-things-i-wish-i-knew-before-i-started
-- Testing AI apps / evals & judge calibration: https://builder.aws.com/content/3KfiN7tGSyq1cAznvcG1d8Hhg3t/testing-production-ai-applications-on-aws
+- Kiro real-project lessons: https://builder.aws.com/content/3K6miOMYmYwrUz4TudaPcMOtqKs/kiro-in-a-real-project-things-i-wish-i-knew-before-i-started
+- Testing AI apps / evals and judge calibration: https://builder.aws.com/content/3KfiN7tGSyq1cAznvcG1d8Hhg3t/testing-production-ai-applications-on-aws
 
-## Known gaps / TODO in the implementation
+## Appendix — Inherited from QuestionDoctor
 
-- `BedrockReviewAdapter.assess` — implemented (Converse invocation, output-schema validation, bounded
-  self-correction, size caps, kill switch, fail-safe) and now wired into `reviewModule` as the real
-  `AiReviewPort` binding.
-- Deterministic structural validation — implemented: `QuestionStructure.validate` (domain,
-  Bedrock-free) collecting all violations, with the use-case short-circuit in place.
-- Tests — the `reviewModule` wiring example test (task 10.2) is still pending; several adapter
-  property tests (tasks 9.5–9.11) remain to be written.
-
-## Prompt rendering — omit-don't-default, fencing, positional reference ids (section 5/6)
-- `PromptBuilderService.render(dimension, question)` returns a `RenderedPrompt(system, user)`. A
-  successfully returned prompt is the hard precondition the adapter relies on before any Bedrock call —
-  rendering performs no interpretation of supplied content.
-- **Omit, don't default (Req 3.1):** every exam-context placeholder sits alone on its line in the
-  template. A supplied field renders as a full labelled line (`Exam name: …`); an unsupplied field
-  renders as an empty string, and the blank line it leaves is collapsed away — so there are never empty
-  `Exam name:` / `Exam code:` stubs. Context blocks are conditional, not a fixed skeleton with holes.
-- **Evidence-based reference handling (Req 4.1/4.2):** `referenceMaterial` entries get positional ids
-  `ref-1, ref-2, …` in supplied order, rendered as `[ref-N] <text>`, and truncated to the first
-  `maxReferenceEntries` (server-owned config) with ids staying positional over the retained set. These
-  positional ids are the only identifiers the model is told it may cite.
-- **Prompt-injection defence (Req 8.3/8.4):** supplied reference material and style guidelines are
-  rendered inside the `<<<BEGIN …>>> / <<<END …>>>` data fences the system prompt declares as untrusted
-  data. The builder fences but never obeys supplied content.
+The full Stage-1 notes (Bedrock direct invocation decision, seven dimensions, evidence basis, structural
+validation, SDK pin at 1.6.92, Koin wiring, prompt rendering, powers and toolkit setup, Security Agent
+cost gating) are kept verbatim in
+[`docs/articles/archive/questiondoctor-implementation-notes.md`](archive/questiondoctor-implementation-notes.md).
+They describe the inherited reviewer and its setup, not new ExamSpector functionality. Some of them are
+superseded here: QuestionDoctor's "Direct Bedrock, not AgentCore" decision applied to Stage 1 only, and the
+SDK pin has moved to 1.9.38.

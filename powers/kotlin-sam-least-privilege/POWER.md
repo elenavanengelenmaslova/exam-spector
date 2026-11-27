@@ -67,7 +67,7 @@ also write a log policy by hand, scope it to that function's `log-group` ARN, no
 ReviewFunctionLogGroup:
   Type: AWS::Logs::LogGroup
   Properties:
-    LogGroupName: !Sub "/aws/lambda/questiondoctor-review"
+    LogGroupName: !Sub "/aws/lambda/examspector-review"
     RetentionInDays: !Ref LogRetentionDays   # explicit retention, not unbounded
 ```
 

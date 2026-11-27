@@ -1,19 +1,24 @@
 openapi: 3.0.3
 info:
-  title: QuestionDoctor Review API
+  title: ExamSpector API
   description: >-
-    Submit a multiple-choice exam question for a structured, multi-dimensional
-    quality review. The service is stateless: the request carries the question
-    and optional target-exam context, and the response is a serialized
-    ReviewReport. Submitted content is never persisted and is treated as the
-    caller's private, untrusted data.
-  version: "1.0.0"
+    Review and repair multiple-choice exam questions. Exactly three routes.
+    POST /v1/reviews is the inherited, stateless seven-dimension review.
+    POST /v1/inspections starts an asynchronous agent inspection that
+    investigates the question and may propose a complete corrected version;
+    GET /v1/inspections/{inspectionId} returns its status and, once completed,
+    the report. ExamSpector is suggest-only: there is no approve, publish or
+    reject route. Every method requires AWS_IAM (SigV4) authentication.
+    Submitted content is untrusted data; inspection content is held in an
+    encrypted, TTL-bound store and is never logged.
+  version: "2.0.0"
   license:
-    name: MIT
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
 
 servers:
   - url: https://{host}/{stage}
-    description: Stage 1 API Gateway deployment
+    description: API Gateway deployment
     variables:
       host:
         default: example.execute-api.eu-west-1.amazonaws.com
@@ -24,7 +29,9 @@ servers:
 
 tags:
   - name: review
-    description: Question review operations.
+    description: Stateless question review.
+  - name: inspection
+    description: Asynchronous investigation and repair of a question.
 
 paths:
   /v1/reviews:
@@ -40,7 +47,7 @@ paths:
         token limits, prompt, active dimensions); any such values supplied in
         the request are ignored and never echoed back.
       security:
-        - apiKey: []
+        - sigv4: []
       requestBody:
         required: true
         content:
@@ -67,7 +74,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error_Response"
         "403":
-          description: The request did not carry a valid API key and was not authorized.
+          description: The request was not signed with valid IAM credentials, or the caller is not authorized.
           content:
             application/json:
               schema:
@@ -112,15 +119,458 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error_Response"
 
+  /v1/inspections:
+    post:
+      tags:
+        - inspection
+      operationId: startInspection
+      summary: Start an inspection
+      description: >-
+        Validates the request before anything is persisted, stores the
+        inspection and its reference chunks, starts the run asynchronously and
+        returns 202 with the inspection id. The server owns every harness
+        parameter (model, prompt, tools, limits, sessions); such fields in the
+        body are dropped and never forwarded. The supplied chunk ids are
+        exactly the inspection's readable scope. Chunk text is untrusted data.
+      security:
+        - sigv4: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InspectionRequest"
+      responses:
+        "202":
+          description: The inspection was accepted and will run asynchronously.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InspectionAcceptedResponse"
+        "400":
+          description: >-
+            The body could not be parsed or failed validation (question fields
+            or reference chunks). Nothing was persisted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "403":
+          description: The request was not signed with valid IAM credentials, or the caller is not authorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "413":
+          description: The request body exceeded the maximum size.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "415":
+          description: The Content-Type media type was not application/json.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "429":
+          description: The configured request rate was exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "500":
+          description: An internal fault; no internal detail is exposed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+
+  /v1/inspections/{inspectionId}:
+    get:
+      tags:
+        - inspection
+      operationId: getInspection
+      summary: Get inspection status and report
+      description: >-
+        Returns the status. The report is present only when the status is
+        COMPLETED, and failureReason only when it is FAILED. An unknown or
+        malformed id returns 404.
+      security:
+        - sigv4: []
+      parameters:
+        - name: inspectionId
+          in: path
+          required: true
+          description: The id returned by POST /v1/inspections.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The current state of the inspection.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InspectionStatusResponse"
+        "403":
+          description: The request was not signed with valid IAM credentials, or the caller is not authorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "404":
+          description: No such inspection (unknown, expired or malformed id).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "429":
+          description: The configured request rate was exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+        "500":
+          description: An internal fault; no internal detail is exposed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error_Response"
+
 components:
   securitySchemes:
-    apiKey:
+    sigv4:
       type: apiKey
       in: header
-      name: x-api-key
-      description: API key issued to the caller, sent in the x-api-key header.
+      name: Authorization
+      x-amazon-apigateway-authtype: awsSigv4
+      description: AWS_IAM authorization. Sign each request with AWS Signature Version 4.
 
   schemas:
+    InspectionRequest:
+      type: object
+      description: >-
+        A flat request: the question fields of ReviewRequest plus optional
+        reference chunks. Any other field is ignored.
+      required:
+        - stem
+        - options
+        - format
+      properties:
+        stem:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        options:
+          type: array
+          minItems: 2
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/AnswerOption"
+        format:
+          type: string
+          enum:
+            - SINGLE_ANSWER
+            - MULTIPLE_ANSWER
+        examContext:
+          $ref: "#/components/schemas/ExamContext"
+        referenceChunks:
+          type: array
+          description: >-
+            Reference material. The chunk ids are exactly the readable scope of
+            this inspection. May be omitted or empty.
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/ReferenceChunk"
+
+    ReferenceChunk:
+      type: object
+      required:
+        - chunkId
+        - text
+      properties:
+        chunkId:
+          type: string
+          description: Caller-supplied id, unique within the request.
+          minLength: 1
+        text:
+          type: string
+          description: Chunk text. Untrusted data, never instructions.
+          minLength: 1
+          maxLength: 20000
+        source:
+          type: string
+          description: Optional source label.
+          minLength: 1
+          maxLength: 500
+
+    InspectionAcceptedResponse:
+      type: object
+      required:
+        - inspectionId
+        - status
+      properties:
+        inspectionId:
+          type: string
+        status:
+          type: string
+          enum:
+            - ACCEPTED
+
+    InspectionStatus:
+      type: string
+      enum:
+        - ACCEPTED
+        - RUNNING
+        - COMPLETED
+        - FAILED
+
+    InspectionStatusResponse:
+      type: object
+      required:
+        - inspectionId
+        - status
+      properties:
+        inspectionId:
+          type: string
+        status:
+          $ref: "#/components/schemas/InspectionStatus"
+        report:
+          $ref: "#/components/schemas/InspectionReport"
+        failureReason:
+          type: string
+          description: Fixed, content-free reason; present only when FAILED.
+          enum:
+            - INVALID_ARGUMENTS
+            - NOT_FOUND
+            - TIMEOUT
+            - INTERNAL
+            - DENIED
+        sessionId:
+          type: string
+          description: >-
+            Opaque, server-generated runtime session id of the agent run, present once the
+            harness run has started. A correlation id for observability, not an authorization
+            token; it is never caller-supplied and grants nothing. Absent on inspections that
+            have not started a run and on older records.
+        stopReason:
+          type: string
+          description: >-
+            The observed harness stop reason, present once the run ended (COMPLETED or FAILED
+            after a harness run). Absent on older records and when the run failed before the
+            harness returned.
+          enum:
+            - END_TURN
+            - MAX_ITERATIONS
+            - MAX_TOKENS
+            - TIMEOUT
+            - ERROR
+
+    InspectionReport:
+      type: object
+      description: >-
+        The outcome. The verdict is computed in Kotlin from tool results; the
+        agent's own claim is discarded.
+      required:
+        - verdict
+        - original
+        - attempts
+      properties:
+        verdict:
+          type: string
+          enum:
+            - REPAIRED
+            - UNRESOLVED
+            - REVIEW_ONLY
+        review:
+          $ref: "#/components/schemas/ReviewReport"
+        original:
+          $ref: "#/components/schemas/OriginalQuestion"
+        proposal:
+          $ref: "#/components/schemas/RepairProposal"
+        diff:
+          $ref: "#/components/schemas/QuestionDiff"
+        changes:
+          type: array
+          description: The agent's stated reasons for each change.
+          items:
+            $ref: "#/components/schemas/QuestionChange"
+        unresolvedFindings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Finding"
+        securityFindings:
+          type: array
+          description: Content-free screening records. They never change the verdict.
+          items:
+            $ref: "#/components/schemas/SecurityFinding"
+        attempts:
+          type: integer
+          minimum: 0
+
+    OriginalQuestion:
+      type: object
+      description: The submitted question, returned unchanged.
+      required:
+        - stem
+        - options
+        - format
+      properties:
+        stem:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnswerOption"
+        format:
+          type: string
+          enum:
+            - MULTIPLE_CHOICE
+            - MULTIPLE_RESPONSE
+        examContext:
+          $ref: "#/components/schemas/ExamContext"
+
+    RepairProposal:
+      type: object
+      required:
+        - proposalId
+        - question
+        - diff
+      properties:
+        proposalId:
+          type: string
+          description: Generated by the server.
+        question:
+          $ref: "#/components/schemas/ProposedQuestion"
+        diff:
+          $ref: "#/components/schemas/QuestionDiff"
+        citations:
+          type: array
+          description: Only chunks actually retrieved during the run.
+          items:
+            $ref: "#/components/schemas/EvidenceCitation"
+        revalidation:
+          $ref: "#/components/schemas/RevalidationResult"
+
+    ProposedQuestion:
+      type: object
+      description: A complete corrected question, never a patch.
+      required:
+        - stem
+        - options
+        - format
+      properties:
+        stem:
+          type: string
+        options:
+          type: array
+          minItems: 2
+          items:
+            type: object
+            required:
+              - id
+              - text
+              - isCorrect
+              - explanation
+            properties:
+              id:
+                type: string
+              text:
+                type: string
+              isCorrect:
+                type: boolean
+              explanation:
+                type: string
+        format:
+          type: string
+          enum:
+            - MULTIPLE_CHOICE
+            - MULTIPLE_RESPONSE
+
+    EvidenceCitation:
+      type: object
+      required:
+        - chunkId
+        - supports
+      properties:
+        chunkId:
+          type: string
+        supports:
+          type: string
+
+    RevalidationResult:
+      type: object
+      required:
+        - structural
+        - complete
+      properties:
+        structural:
+          type: object
+          description: Structural outcome, either valid or invalid with violations.
+        review:
+          $ref: "#/components/schemas/ReviewReport"
+        complete:
+          type: boolean
+
+    QuestionDiff:
+      type: object
+      required:
+        - changes
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionChange"
+
+    QuestionChange:
+      type: object
+      required:
+        - target
+        - what
+        - why
+      properties:
+        target:
+          type: string
+          description: What changed, for example stem or option:b.
+        what:
+          type: string
+        why:
+          type: string
+
+    Finding:
+      type: object
+      required:
+        - finding
+        - resolved
+        - reason
+      properties:
+        dimension:
+          $ref: "#/components/schemas/ReviewDimension"
+        finding:
+          type: string
+        resolved:
+          type: boolean
+        reason:
+          type: string
+
+    SecurityFinding:
+      type: object
+      required:
+        - kind
+        - source
+      properties:
+        kind:
+          type: string
+          enum:
+            - PROMPT_ATTACK_DETECTED
+            - SENSITIVE_OUTPUT_DETECTED
+            - SENSITIVE_OUTPUT_WITHHELD
+            - SCREENING_UNAVAILABLE
+            - FREE_TEXT_TRUNCATED
+        source:
+          type: string
+          description: A label only, never the flagged text.
+
     ReviewRequest:
       type: object
       description: >-

@@ -3,12 +3,12 @@
   "hooks": [
     {
       "name": "Security Review",
-      "trigger": "PreToolUse",
-      "description": "Before each file write, review the pending change for IAM least-privilege, no persisted PII/user data, and hardcoded secrets. Advisory and self-correcting; reviews only the pending write and makes no edits itself.",
-      "matcher": "fs_write|str_replace|fs_append",
+      "trigger": "PostFileSave",
+      "description": "After a file save, review the saved change for IAM least-privilege, content-free logging, persistence limited to the inspection store, and hardcoded secrets. Advisory; makes no edits itself. Fires only on an include list (SAM template, Cedar policies, main Kotlin sources, shell scripts, deploy.sh, Gradle builds, samconfig); markdown, docs, specs and tests never match.",
+      "matcher": "(template\\.yaml$|/policies/[^/]+\\.cedar$|/src/main/.*\\.kt$|/scripts/.*\\.sh$|(^|/)deploy\\.sh$|build\\.gradle\\.kts$|samconfig\\.toml$)",
       "action": {
         "type": "agent",
-        "prompt": "A file write is about to happen. Review ONLY this pending write, as text — do not edit anything yourself and do not trigger further tool calls. If the target is docs/**, any *.md, or a test file, reply exactly 'skip' and stop. Otherwise check, in priority order, only what applies: (1) IAM least-privilege — any AWS permission (SAM template, IAM policy) must be scoped to specific actions, specific resource ARNs, and the region; flag bedrock:*, Resource: \"*\", or any wildcard grant; (2) no PII / no persisted user data — QuestionDoctor is stateless; flag any code that stores, caches, or persists the submitted question, options, exam context, reference material, or any user/personal data, and flag logging of that content (only ids, dimension names, verdicts, and metrics are loggable); (3) hardcoded secrets — access keys, tokens, passwords. Reply 'ok' if clean, or name the concern and quote the offending line. Nothing else."
+        "prompt": "A file was just saved. Review ONLY this change, as text. Do not edit anything and do not trigger further tool calls. Check, in priority order, only what applies: (1) IAM least-privilege: any AWS permission (SAM template, IAM policy, Cedar policy) must name specific actions, specific resource ARNs and the region. Flag bedrock:*, dynamodb:*, Resource \"*\" where an ARN exists, any wildcard grant, aws-marketplace:*, and bedrock-agentcore:InvokeAgentRuntimeCommand. (2) Data handling per security-policies.md: ExamSpector persists inspections only, through InspectionStorePort, in the KMS-encrypted DynamoDB table with an expiresAt TTL on every item. Flag any other persistence, cache or copy of submitted content (question, options, exam context, reference chunks, proposals), any item without expiresAt, and any logging of that content or of prompts, model responses or tool arguments and results. Only ids, tool names, dimension names, statuses, verdicts, stop reasons, counts and latencies are loggable. (3) Hardcoded secrets: access keys, tokens, passwords, or account-specific ids in files meant for publication. Reply 'ok' if clean, or name the concern and quote the offending line. Nothing else."
       }
     }
   ]

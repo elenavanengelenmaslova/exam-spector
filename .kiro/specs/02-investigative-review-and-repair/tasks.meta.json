@@ -1,0 +1,1270 @@
+{
+  "pbtResults": {
+    "5.2 Write property test for Property 2: Persisted scope equals supplied scope, and every item expires": {
+      "status": "passed",
+      "lastRunTimestamp": 1795202516190
+    },
+    "5.3 Write property test for Property 11: The original comes back unchanged": {
+      "status": "passed",
+      "lastRunTimestamp": 1795202526571
+    },
+    "5.4 Write property test for Property 1: Reference-chunk validation accepts exactly the valid requests": {
+      "status": "passed",
+      "lastRunTimestamp": 1795202542565
+    },
+    "2.9 Write property test for Property 9: The diff is empty exactly when the proposal equals the original": {
+      "status": "passed",
+      "lastRunTimestamp": 1795202877323
+    },
+    "2.7 Write property test for Property 6: Findings follow the review": {
+      "status": "passed",
+      "lastRunTimestamp": 1795202881014
+    },
+    "2.8 Write property test for Property 7: Agent claims cannot change the verdict": {
+      "status": "passed",
+      "lastRunTimestamp": 1795202900943
+    },
+    "2.13 Write property test for Property 15: Only fully revalidated proposals are admitted": {
+      "status": "passed",
+      "lastRunTimestamp": 1795245180652
+    },
+    "2.11 Write property test for Property 12: An identical proposal is never REPAIRED": {
+      "status": "passed",
+      "lastRunTimestamp": 1795245214607
+    },
+    "2.10 Write property test for Property 10: The objective is preserved or flagged": {
+      "status": "passed",
+      "lastRunTimestamp": 1795245223049
+    },
+    "2.14 Write property test for Property 16: Citations are a subset of what was retrieved": {
+      "status": "passed",
+      "lastRunTimestamp": 1795245245754
+    },
+    "2.12 Write property test for Property 14: The repair budget is never exceeded": {
+      "status": "passed",
+      "lastRunTimestamp": 1795245254511
+    },
+    "2.16 Write property test for Property 18: A failed, denied or undecodable result is never REPAIRED": {
+      "status": "passed",
+      "lastRunTimestamp": 1795245329662
+    },
+    "6.3 Write property test for Property 8: Incomplete proposals are rejected without a model call": {
+      "status": "passed",
+      "lastRunTimestamp": 1795245333891
+    },
+    "6.4 Write property test for Property 13: The tool owns the revalidation result": {
+      "status": "passed",
+      "lastRunTimestamp": 1795245546546
+    },
+    "6.5 Write property test for Property 4: Out-of-scope fetches are indistinguishable from missing ones": {
+      "status": "passed",
+      "lastRunTimestamp": 1795245554268
+    },
+    "8.7 Write property test for Property 20: The runner verdict equals the policy verdict": {
+      "status": "passed",
+      "lastRunTimestamp": 1795246686117
+    },
+    "9.4 Write property test for Property 26: Input screening never changes the run": {
+      "status": "passed",
+      "lastRunTimestamp": 1795246826890
+    },
+    "12.2 Write property test for Property 21 (API part): Report and request DTOs round trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1795246999793
+    }
+  },
+  "executionHistory": {
+    "1.1 Delete `ApprovalGate`, `ApprovalPort`, `VerdictInput.approvals`, `ApprovalGateTest`, and every": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201824592
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201833381
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202038254
+      }
+    ],
+    "1.2 Delete `DynamoApprovalStore` and the approval half of `DynamoApprovalAndRepairStoreTest` in": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201824706
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201833984
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202038508
+      }
+    ],
+    "1.3 Delete `PublishRepairProposalLambda`, `PublishRepairProposalHandler`, `PublishRepairProposalHandlerTest`,": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201824752
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201834764
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202039327
+      }
+    ],
+    "1.4 Remove `AWAITING_APPROVAL`, `PendingApproval`, `AgentTranscript.awaitingApproval`, the": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201824799
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201835456
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202040371
+      }
+    ],
+    "1.5 Record in `docs/articles/implementation-notes.md` which Feature 1 requirements and tests this supersedes,": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201824845
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202044395
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202231380
+      }
+    ],
+    "2.1 Extend `VerdictInput` with `original`, `attemptsMade`, `maxAttempts`; add the identical-proposal and": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201824889
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202044522
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202232196
+      }
+    ],
+    "2.2 Add `QuestionDigest` (canonical JSON, SHA-256) in `software:agent:domain` and `QuestionDiffer` in the": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201824940
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202045460
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202233025
+      }
+    ],
+    "2.3 Add `ObservedRun` and `ObservedToolBody` (typed bodies, digest-gated Review_Outcome, attempts, fetched ids)": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201824995
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202236940
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202438669
+      }
+    ],
+    "2.4 Add `FreeTextBounds` and `SecretShapeDetector` (ARN, 12-digit account id, AWS key shapes, foreign": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825039
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202237981
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202437578
+      }
+    ],
+    "2.5 Add `ReportAssembler`: ledger, citation filtering, reference-support downgrade, diff, findings": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825085
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202445579
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202651877
+      }
+    ],
+    "2.6 Write property test for Property 5: The Review_Outcome is accepted only for the original": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825122
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202787349
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202911877
+      }
+    ],
+    "2.7 Write property test for Property 6: Findings follow the review": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825161
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202788201
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202911960
+      }
+    ],
+    "2.8 Write property test for Property 7: Agent claims cannot change the verdict": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825210
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202789230
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202912798
+      }
+    ],
+    "2.9 Write property test for Property 9: The diff is empty exactly when the proposal equals the original": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825253
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202789861
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202913877
+      }
+    ],
+    "2.10 Write property test for Property 10: The objective is preserved or flagged": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825296
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245120619
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245262366
+      }
+    ],
+    "2.11 Write property test for Property 12: An identical proposal is never REPAIRED": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825345
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245120767
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245263383
+      }
+    ],
+    "2.12 Write property test for Property 14: The repair budget is never exceeded": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825398
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245121178
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245264183
+      }
+    ],
+    "2.13 Write property test for Property 15: Only fully revalidated proposals are admitted": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825440
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245121987
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245264991
+      }
+    ],
+    "2.14 Write property test for Property 16: Citations are a subset of what was retrieved": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825485
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245122692
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245265661
+      }
+    ],
+    "2.15 Write property test for Property 17: Reference-support basis is downgraded when nothing was retrieved": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825528
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245268256
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245494077
+      }
+    ],
+    "2.16 Write property test for Property 18: A failed, denied or undecodable result is never REPAIRED": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825572
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245268641
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245494804
+      }
+    ],
+    "2.17 Write property test for Property 24: Free text is bounded": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825620
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245269685
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245495835
+      }
+    ],
+    "3.1 Add `InspectionReport` (with `diff`, `changes`, `securityFindings`), `SecurityFinding`, Runner-generated": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825669
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202046188
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202234098
+      }
+    ],
+    "3.2 Write property test for Property 21 (domain part): Report and request DTOs round trip": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825728
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202238836
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202439650
+      }
+    ],
+    "4. Checkpoint — removals done, decision core and model green, zero model calls": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825782
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247763577
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247952203
+      }
+    ],
+    "5.1 Trim `DynamoRepairStore` to `create` (conditional, create-once), `load`, `markRunning`, `complete` (one": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825830
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202239607
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202436765
+      }
+    ],
+    "5.2 Write property test for Property 2: Persisted scope equals supplied scope, and every item expires": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825888
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202445651
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202650799
+      }
+    ],
+    "5.3 Write property test for Property 11: The original comes back unchanged": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825938
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202446316
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202649199
+      }
+    ],
+    "5.4 Write property test for Property 1: Reference-chunk validation accepts exactly the valid requests": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201825981
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202447495
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202652932
+      }
+    ],
+    "5.5 `InspectionApiHandler` `GET` returns the full report only for `COMPLETED`; regression example: an empty": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826032
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245270499
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245493934
+      }
+    ],
+    "6.1 `review_question` and `validate_question_structure` return a typed body with the Question_Digest of their": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826073
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202448074
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202649710
+      }
+    ],
+    "6.2 `revalidate_corrected_question`: add `changes`, `citations`, `agentFindings`; completeness check before any": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826127
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202656357
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202782798
+      }
+    ],
+    "6.3 Write property test for Property 8: Incomplete proposals are rejected without a model call": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826193
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245271363
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245496471
+      }
+    ],
+    "6.4 Write property test for Property 13: The tool owns the revalidation result": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826236
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245498733
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245577406
+      }
+    ],
+    "6.5 Write property test for Property 4: Out-of-scope fetches are indistinguishable from missing ones": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826280
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245499823
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245578126
+      }
+    ],
+    "6.6 Add a reflective test that no tool result DTO declares a `Map`, `JsonElement` or `Throwable` field, and": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826388
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245500492
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245579689
+      }
+    ],
+    "7. Checkpoint — store, API and four tools green, schemas match DTOs, zero model calls": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826429
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247956225
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247996119
+      }
+    ],
+    "8.1 Read the current `InvokeHarness` API reference and the Kotlin SDK model for the tool-result delta; record in": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826470
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202787083
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202914455
+      }
+    ],
+    "8.2 `HarnessStreamReducer`: buffer tool-result deltas per `toolUseId`, decode per tool into `ObservedRun`,": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826511
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245584444
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245894133
+      }
+    ],
+    "8.3 `AgentRequestBuilder.userMessage` carries the Inspection_Id and chunk ids, never chunk text; update": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826557
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245585161
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245895212
+      }
+    ],
+    "8.4 `InspectionRunner`: kill switch, load, running, run, `ReportAssembler`, complete; stop collecting on": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826605
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245899413
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246140421
+      }
+    ],
+    "8.5 Write property test for Property 3: Submitted content travels only as data": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826654
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245899593
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246141554
+      }
+    ],
+    "8.6 Write property test for Property 19: Stream errors and limit stops produce FAILED": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826697
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246146126
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246244750
+      }
+    ],
+    "8.7 Write property test for Property 20: The runner verdict equals the policy verdict": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826751
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246248991
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246732022
+      }
+    ],
+    "8.8 Example tests: prose claiming success plus a failed tool call is `UNRESOLVED`; store read failure is": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826797
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246249115
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246733064
+      }
+    ],
+    "9.1 Add `ScreeningPort`, `SCREENING_MODE` (`OFF | DETECT | ENFORCE`, default `DETECT`) and the": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826846
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245585895
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245893114
+      }
+    ],
+    "9.2 Wire screening into `InspectionRunner`: inputs before `InvokeHarness`, Agent_Free_Text after assembly;": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826886
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246250052
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246734074
+      }
+    ],
+    "9.3 Write property test for Property 25: The response carries no secret-shaped or foreign value": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826929
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246736684
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246913932
+      }
+    ],
+    "9.4 Write property test for Property 26: Input screening never changes the run": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201826972
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246737486
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246914964
+      }
+    ],
+    "9.5 Update `deployment/aws/sam/agent/system-prompt.md` for Nova Pro: numbered tool order, `inspectionId`,": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827020
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246738523
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246913130
+      }
+    ],
+    "10. Checkpoint — orchestrator and screening green, zero model calls": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827062
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795248002535
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795248048032
+      }
+    ],
+    "11.1 Remove the publish tool's function, role, log group, invoke permission, Gateway target, its Cedar policy": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827105
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246919280
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247139487
+      }
+    ],
+    "11.2 Update `AllowedToolsContractTest` (exactly four selectors, four targets, no inline tool) and replace the": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827151
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247142655
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247235256
+      }
+    ],
+    "11.3 Extend `IamContractTest`: no agent-reachable role holds `PutItem`, `UpdateItem`, `DeleteItem` or": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827196
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247240447
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247301035
+      }
+    ],
+    "11.4 Declare the Bedrock Guardrail (prompt-attack filter, sensitive-information filters) as a template resource,": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827236
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247303878
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247530400
+      }
+    ],
+    "11.5 Set `AgentModelId` `Default: \"eu.amazon.nova-pro-v1:0\"` and replace the \"D4 is open\" comment; contract test": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827281
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247534677
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247612454
+      }
+    ],
+    "11.6 Contract test: Harness `EnvironmentVariables` empty; tool Lambda environments hold only allow-listed keys": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827323
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247614980
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247743864
+      }
+    ],
+    "11.7 Run `sam validate --lint` from `deployment/aws/sam/` and confirm exit code 0": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827369
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247746052
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247758531
+      }
+    ],
+    "12.1 Final request, response and error DTOs": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827415
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246739152
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246912749
+      }
+    ],
+    "12.2 Write property test for Property 21 (API part): Report and request DTOs round trip": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827465
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246919705
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247136623
+      }
+    ],
+    "12.3 Write property test for Property 22: Error bodies are uniform": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827513
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246920508
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247137460
+      }
+    ],
+    "12.4 Update `docs/api/openapi.yaml` to exactly three routes and the report shape, with the smoke test that keeps": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827556
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246921206
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247138423
+      }
+    ],
+    "12.5 Update `docs/architecture.md`: §6 flat request shape, scope statement, Guardrail attachment finding, trace": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827605
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247143095
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247236040
+      }
+    ],
+    "12.6 Update `docs/agent-policies.md` and `docs/testing.md`: suggest-only rule 9, no temporal policies, Guardrail as": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827653
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247241182
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247299937
+      }
+    ],
+    "13.1 Write property test for Property 23: Logs are content-free": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827694
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247304306
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247474124
+      }
+    ],
+    "14. Final checkpoint — `./gradlew build` green, `testLocal` green, `sam validate --lint` exits 0, nothing deployed": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795201827736
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795248049182
+      },
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795248376985
+      }
+    ],
+    "1. Remove the approval and publish artefacts from Feature 1": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202231446
+      }
+    ],
+    "3. Domain model changes in `software:agent:domain`": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795202439727
+      }
+    ],
+    "5. Store and inspection API": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245494005
+      }
+    ],
+    "2. Extend the decision core in `software:agent:application`": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245495899
+      }
+    ],
+    "6. Tool Lambdas in `software:infra:aws:agent-tools`": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795245580253
+      }
+    ],
+    "8. Stream reducer and verdict wiring in `agent-orchestrator`": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246733142
+      }
+    ],
+    "9. Exfiltration and steering defence": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795246915018
+      }
+    ],
+    "12. Finish the API and documentation": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247300000
+      }
+    ],
+    "13. Content-free logging across every changed component": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247474181
+      }
+    ],
+    "11. Declare the changes in SAM and extend the contract tests": [
+      {
+        "executionId": "dfdd0715-bbbc-48b7-9f54-c04999583b07",
+        "chatSessionId": "sess_9b53ec89-e403-4bb4-8dc0-754ba5454af3",
+        "timestamp": 1795247758588
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "fx-minimal",
+  "title": "Minimal scenario",
+  "purpose": "Synthetic fixture scenario.",
+  "steps": [
+    {
+      "id": "submit",
+      "method": "POST",
+      "path": "/v1/inspections"
+    }
+  ],
+  "expect": {
+    "deterministic": [
+      {
+        "name": "flow",
+        "kind": "statusFlow",
+        "step": "submit",
+        "expect": [
+          "ACCEPTED",
+          "COMPLETED"
+        ]
+      }
+    ],
+    "modelDependent": []
+  }
+}

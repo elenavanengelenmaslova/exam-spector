@@ -1,9 +1,9 @@
 ---
 name: kotlin-conventions
-description: QuestionDoctor's Kotlin coding conventions (clean architecture, idioms, error handling, logging, DI, serialization, visibility). Activate when writing or reviewing Kotlin code in this repo.
+description: ExamSpector's Kotlin coding conventions (clean architecture, idioms, error handling, logging, DI, serialization, visibility). Activate when writing or reviewing Kotlin code in this repo.
 ---
 
-# Kotlin Conventions (QuestionDoctor)
+# Kotlin Conventions (ExamSpector)
 
 Apply when writing or reviewing Kotlin here. Based on the MockNest Serverless / Examspresso house style
 (`../mocknest-serverless-recovered` tech steering) and this repo's `.kiro/steering/tech.md` and
@@ -12,10 +12,11 @@ Apply when writing or reviewing Kotlin here. Based on the MockNest Serverless / 
 
 ## Clean architecture (non-negotiable)
 - Three layers, dependencies inward only: `domain` ← `application` ← `infra:aws:*`.
-- Domain is pure: Kotlin stdlib + `kotlinx-serialization-json` only. No AWS SDK, Bedrock, Koog, Lambda.
+- Domain is pure: Kotlin stdlib + `kotlinx-serialization-json` only. No AWS SDK, Bedrock, AgentCore,
+  Lambda, and no agent framework (no Koog, no custom agent loop) anywhere in domain or application.
 - Ports (interfaces) in `application`; adapters (Bedrock, Lambda) in `infra`. Use the Kotlin AWS SDK,
   only inside `software/infra/aws/`.
-- Base package `nl.vintik.questiondoctor`; package by feature within each module; `internal` for
+- Base package `nl.vintik.examspector`; package by feature within each module; `internal` for
   implementation details.
 
 ## Imports
