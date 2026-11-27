@@ -41,6 +41,10 @@ data class InspectionSnapshot(
     val outcome: VerdictOutcome? = null,
     val failureReason: FailureReason? = null,
     val report: InspectionReport? = null,
+    /** Opaque server-generated runtime session id, set when the harness run starts. Absent on older records. */
+    val sessionId: String? = null,
+    /** Observed harness stop reason, set once the run ended. Absent on older records. */
+    val stopReason: StopReason? = null,
 )
 
 /** One caller-supplied unit of reference material. Its text is untrusted data. */

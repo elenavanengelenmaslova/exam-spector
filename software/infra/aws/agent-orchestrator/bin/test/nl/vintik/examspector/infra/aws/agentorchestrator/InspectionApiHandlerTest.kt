@@ -252,6 +252,35 @@ class InspectionApiHandlerTest {
     }
 
     @Test
+    fun `get returns sessionId and stopReason when recorded and omits them for older records`() {
+        val session = "x".repeat(40)
+        snapshots[knownId] = InspectionSnapshot(
+            InspectionStatus.COMPLETED,
+            report = fullReport(),
+            sessionId = session,
+            stopReason = nl.vintik.examspector.agent.application.port.StopReason.END_TURN,
+        )
+        val body = json(get(knownId).body)
+        assertEquals(session, body["sessionId"]!!.jsonPrimitive.content)
+        assertEquals("END_TURN", body["stopReason"]!!.jsonPrimitive.content)
+
+        snapshots[knownId] = InspectionSnapshot(InspectionStatus.COMPLETED, report = fullReport())
+        val legacy = json(get(knownId).body)
+        assertNull(legacy["sessionId"])
+        assertNull(legacy["stopReason"])
+
+        // While running only the session id is shown; the stop reason is not yet known.
+        snapshots[knownId] = InspectionSnapshot(
+            InspectionStatus.RUNNING,
+            sessionId = session,
+            stopReason = nl.vintik.examspector.agent.application.port.StopReason.ERROR,
+        )
+        val running = json(get(knownId).body)
+        assertEquals(session, running["sessionId"]!!.jsonPrimitive.content)
+        assertNull(running["stopReason"])
+    }
+
+    @Test
     fun `get of unfinished or failed inspection never carries a report`() {
         InspectionStatus.entries.filter { it != InspectionStatus.COMPLETED }.forEach {
             // Even if a report were somehow stored, only COMPLETED may expose it.

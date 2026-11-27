@@ -152,20 +152,31 @@ class InspectionApiHandler internal constructor(
         return InspectionResponses.json(HTTP_OK, inspectionJson.encodeToString(statusBody(id, snapshot)))
     }
 
-    private fun statusBody(id: InspectionId, snapshot: InspectionSnapshot): InspectionStatusResponse =
-        when (snapshot.status) {
+    private fun statusBody(id: InspectionId, snapshot: InspectionSnapshot): InspectionStatusResponse {
+        val sessionId = snapshot.sessionId
+        val stopReason = snapshot.stopReason?.name
+        return when (snapshot.status) {
             InspectionStatus.COMPLETED -> InspectionStatusResponse(
                 inspectionId = id.value,
                 status = snapshot.status.name,
                 report = snapshot.report,
+                sessionId = sessionId,
+                stopReason = stopReason,
             )
             InspectionStatus.FAILED -> InspectionStatusResponse(
                 inspectionId = id.value,
                 status = snapshot.status.name,
                 failureReason = snapshot.failureReason?.name,
+                sessionId = sessionId,
+                stopReason = stopReason,
             )
-            else -> InspectionStatusResponse(inspectionId = id.value, status = snapshot.status.name)
+            else -> InspectionStatusResponse(
+                inspectionId = id.value,
+                status = snapshot.status.name,
+                sessionId = sessionId,
+            )
         }
+    }
 
     /** Reads `Content-Type` case-insensitively and compares the bare media type to `application/json`. */
     private fun isJsonMediaType(headers: Map<String, String>?): Boolean {

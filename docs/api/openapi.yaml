@@ -346,6 +346,25 @@ components:
             - TIMEOUT
             - INTERNAL
             - DENIED
+        sessionId:
+          type: string
+          description: >-
+            Opaque, server-generated runtime session id of the agent run, present once the
+            harness run has started. A correlation id for observability, not an authorization
+            token; it is never caller-supplied and grants nothing. Absent on inspections that
+            have not started a run and on older records.
+        stopReason:
+          type: string
+          description: >-
+            The observed harness stop reason, present once the run ended (COMPLETED or FAILED
+            after a harness run). Absent on older records and when the run failed before the
+            harness returned.
+          enum:
+            - END_TURN
+            - MAX_ITERATIONS
+            - MAX_TOKENS
+            - TIMEOUT
+            - ERROR
 
     InspectionReport:
       type: object

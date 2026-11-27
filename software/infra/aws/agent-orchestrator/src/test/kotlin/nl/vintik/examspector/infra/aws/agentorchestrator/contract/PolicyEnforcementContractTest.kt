@@ -71,6 +71,12 @@ class PolicyEnforcementContractTest {
         assertTrue("context.input.chunkId" in forbid, "chunk id format must be constrained")
         assertTrue("context.input.inspectionId" in forbid, "inspection id format must be constrained")
         assertTrue(TOOLS.filter { it != "fetch_reference_chunk" }.none { "___$it\"" in forbid })
+        // An unscoped forbid is analysed against AgentCore::OAuthUser too, for which no permit applies,
+        // and is rejected as "Overly Restrictive". Scope it to the IAM principal the permits name.
+        assertTrue(
+            Regex("""forbid\(\s*principal == AgentCore::IamEntity::""").containsMatchIn(forbid),
+            "forbid must name the IamEntity principal, not an unscoped principal",
+        )
     }
 
     @Test

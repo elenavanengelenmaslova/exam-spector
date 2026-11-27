@@ -34,6 +34,8 @@ dependencies {
     testImplementation("org.crac:crac")
     testImplementation("net.jqwik:jqwik")
     testImplementation("io.mockk:mockk")
+    // Test scope only (F-003 wire-contract test): real tool outputs go through the reducer. Main code must not depend on it.
+    testImplementation(project(":software:infra:aws:agent-tools"))
     // SnakeYAML (test-only) to parse deployment/aws/sam/template.yaml in the priming wiring test.
     testImplementation("org.yaml:snakeyaml")
     // Logback (test-only) so the content-free-logging test can capture log output with a ListAppender.

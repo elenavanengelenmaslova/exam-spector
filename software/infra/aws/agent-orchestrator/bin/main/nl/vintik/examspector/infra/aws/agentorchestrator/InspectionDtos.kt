@@ -41,13 +41,19 @@ data class InspectionAcceptedResponse(
     val status: String,
 )
 
-/** `200` body of `GET /v1/inspections/{id}`; [report] only once completed, [failureReason] only once failed. */
+/**
+ * `200` body of `GET /v1/inspections/{id}`; [report] only once completed, [failureReason] only once failed.
+ * [sessionId] is the opaque server-generated runtime session id (a correlation id, not a credential), present
+ * once the harness run started; [stopReason] is the observed harness stop reason, present once the run ended.
+ */
 @Serializable
 data class InspectionStatusResponse(
     val inspectionId: String,
     val status: String,
     val report: InspectionReport? = null,
     val failureReason: String? = null,
+    val sessionId: String? = null,
+    val stopReason: String? = null,
 )
 
 /** Uniform error envelope: exactly one field, never any internal detail. */

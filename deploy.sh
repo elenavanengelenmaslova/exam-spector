@@ -41,10 +41,19 @@ if [ "$SKIP_BUILD" = false ]; then
   echo ""
   echo "▶ Building the review Lambda JAR..."
   cd "$SCRIPT_DIR"
-  ./gradlew clean :software:infra:aws:api:shadowJar --no-build-cache
+  # Every CodeUri in template.yaml: review API, the four tools, the orchestrator and the nine evaluators.
+  ./gradlew clean \
+    :software:infra:aws:api:shadowJar \
+    :software:infra:aws:agent-tools:shadowJar \
+    :software:infra:aws:agent-orchestrator:shadowJar \
+    :software:infra:aws:agent-evaluators:shadowJar \
+    --no-build-cache
   echo ""
-  echo "  Review JAR:"
-  ls -lh software/infra/aws/api/build/libs/examspector-api.jar
+  echo "  Lambda JARs:"
+  ls -lh software/infra/aws/api/build/libs/examspector-api.jar \
+    software/infra/aws/agent-tools/build/libs/examspector-agent-tools.jar \
+    software/infra/aws/agent-orchestrator/build/libs/examspector-agent-orchestrator.jar \
+    software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
 else
   echo ""
   echo "▶ Skipping build (--skip-build)"

@@ -100,8 +100,10 @@ internal class InspectionRunner(
         val screening = if (screeningMode == ScreeningMode.OFF) null else RunScreening(screeningMode, screeningFactory(id))
         val inputFindings = screening?.let { screenInputs(it, id, stored) }.orEmpty()
         val session = sessions.generate(id)
+        store.recordSession(id, session.runtimeSessionId)
         val request = requests.build(stored.inspection, stored.chunkIds)
         val transcript = agent.run(session, request)
+        store.recordStopReason(id, transcript.stopReason)
         logger.info {
             "Harness run observed inspectionId=${id.value} toolCalls=${transcript.toolCalls.size} " +
                 "stopReason=${transcript.stopReason.name} failure=${transcript.failure?.name ?: "none"}"

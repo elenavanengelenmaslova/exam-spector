@@ -15,6 +15,8 @@ data class HarnessConfig(
     val maxIterations: Int,
     val maxTokens: Int,
     val timeoutSeconds: Int,
+    /** Eval-only, server-side, off by default (see [EvalModelOverride]); never derived from a request. */
+    val modelOverride: EvalModelOverride? = null,
 ) {
     init {
         require(harnessArn.isNotBlank()) { "harnessArn must not be blank" }
@@ -39,6 +41,7 @@ data class HarnessConfig(
                 maxIterations = requiredInt(env, MAX_ITERATIONS_ENV),
                 maxTokens = requiredInt(env, MAX_TOKENS_ENV),
                 timeoutSeconds = requiredInt(env, TIMEOUT_SECONDS_ENV),
+                modelOverride = EvalModelOverride.fromEnvironment(env),
             )
 
         private fun required(env: Map<String, String>, name: String): String =

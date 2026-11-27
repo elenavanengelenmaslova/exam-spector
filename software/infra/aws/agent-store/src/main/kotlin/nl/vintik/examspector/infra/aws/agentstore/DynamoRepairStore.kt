@@ -14,6 +14,7 @@ import nl.vintik.examspector.agent.application.decision.VerdictOutcome
 import kotlinx.serialization.decodeFromString
 import nl.vintik.examspector.agent.application.port.Inspection
 import nl.vintik.examspector.agent.application.port.InspectionId
+import nl.vintik.examspector.agent.application.port.StopReason
 import nl.vintik.examspector.agent.application.port.StoredInspection
 import nl.vintik.examspector.agent.domain.model.ChunkId
 import nl.vintik.examspector.domain.model.ExamContext
@@ -90,7 +91,10 @@ class DynamoRepairStore(
         }
         val reason = item[FAILURE_REASON]?.asSOrNull()?.let(FailureReason::valueOf)
         val report = item[REPORT]?.asSOrNull()?.let { json.decodeFromString<InspectionReport>(it) }
-        return InspectionSnapshot(status, outcome, reason, report)
+        // Both are absent on records written before they existed: read as null, never an error.
+        val sessionId = item[SESSION_ID]?.asSOrNull()
+        val stopReason = item[STOP_REASON]?.asSOrNull()?.let { runCatching { StopReason.valueOf(it) }.getOrNull() }
+        return InspectionSnapshot(status, outcome, reason, report, sessionId, stopReason)
     }
 
     override suspend fun load(inspectionId: InspectionId): StoredInspection? {
@@ -113,6 +117,20 @@ class DynamoRepairStore(
             values = mapOf(":status" to AttributeValue.S(InspectionStatus.RUNNING.name)),
         )
         logger.info { "store=markRunning inspectionId=${inspectionId.value}" }
+    }
+
+    override suspend fun recordSession(inspectionId: InspectionId, sessionId: String) {
+        updateMeta(inspectionId, setExpression = "$SESSION_ID = :session", values = mapOf(":session" to AttributeValue.S(sessionId)))
+        logger.info { "store=recordSession inspectionId=${inspectionId.value}" }
+    }
+
+    override suspend fun recordStopReason(inspectionId: InspectionId, stopReason: StopReason) {
+        updateMeta(
+            inspectionId,
+            setExpression = "$STOP_REASON = :stop",
+            values = mapOf(":stop" to AttributeValue.S(stopReason.name)),
+        )
+        logger.info { "store=recordStopReason inspectionId=${inspectionId.value} stopReason=${stopReason.name}" }
     }
 
     override suspend fun complete(inspectionId: InspectionId, outcome: VerdictOutcome) {
@@ -162,10 +180,14 @@ class DynamoRepairStore(
         client.updateItem {
             tableName = config.tableName
             key = metaKey(inspectionId)
-            // "status" is a DynamoDB reserved word, hence the #s alias.
+            // "status" is a DynamoDB reserved word, hence the #s alias. DynamoDB rejects an
+            // ExpressionAttributeNames entry the expression does not use (failure F-001), so the alias
+            // is sent only by the updates that reference it.
             updateExpression = "SET $setExpression"
             conditionExpression = "attribute_exists(${DynamoReferenceChunkStore.PK})"
-            expressionAttributeNames = mapOf("#s" to STATUS)
+            if (STATUS_ALIAS in setExpression) {
+                expressionAttributeNames = mapOf(STATUS_ALIAS to STATUS)
+            }
             expressionAttributeValues = values
         }
     }
@@ -176,18 +198,21 @@ class DynamoRepairStore(
     )
 
     companion object {
-        private const val META_SK = "META"
+        const val META_SK = "META"
         private const val STATUS = "status"
+        private const val STATUS_ALIAS = "#s"
         private const val CREATED_AT = "createdAt"
         private const val TEXT = "text"
         private const val SOURCE = "source"
-        private const val QUESTION = "question"
-        private const val EXAM_CONTEXT = "examContext"
-        private const val CHUNK_IDS = "chunkIds"
+        const val QUESTION = "question"
+        const val EXAM_CONTEXT = "examContext"
+        const val CHUNK_IDS = "chunkIds"
         private const val VERDICT = "verdict"
         private const val FINDINGS = "unresolvedFindings"
         private const val REPORT = "report"
         private const val FAILURE_REASON = "failureReason"
+        private const val SESSION_ID = "sessionId"
+        private const val STOP_REASON = "stopReason"
         private val json = Json { explicitNulls = false }
         private val findingsSerializer = ListSerializer(Finding.serializer())
     }

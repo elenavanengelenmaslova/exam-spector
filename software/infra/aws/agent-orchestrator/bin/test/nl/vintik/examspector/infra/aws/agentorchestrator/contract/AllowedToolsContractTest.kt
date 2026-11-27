@@ -20,6 +20,15 @@ class AllowedToolsContractTest {
     }
 
     @Test
+    fun `the runner's endpoint tracks the current harness version (F-002)`() {
+        // Without TargetVersion the endpoint stays pinned to the version that existed when it was created,
+        // so a changed AllowedTools or model config never reaches the runner. That hid every F-002 fix.
+        val endpoint = SamTemplate.properties(SamTemplate.load(), "ExamSpectorHarnessEndpoint")
+        // SamTemplate renders the !GetAtt short form as "<Resource>.<Attribute>".
+        assertEquals("ExamSpectorHarness.Version", endpoint["TargetVersion"]?.toString())
+    }
+
+    @Test
     fun `AllowedTools equals exactly the four gateway selectors`() {
         assertEquals(EXPECTED.sorted(), allowedTools(harness).sorted())
         assertEquals(allowedTools(harness).size, allowedTools(harness).toSet().size, "no duplicate selectors")
@@ -51,6 +60,24 @@ class AllowedToolsContractTest {
             (schema["InlinePayload"] as List<Map<String, Any?>>).map { "@$GATEWAY_TOOL_SERVER/${name}___${it["Name"]}" }
         }
         assertEquals(EXPECTED.sorted(), fromTargets.sorted())
+    }
+
+    @Test
+    fun `every AllowedTools selector fits the 64 character CloudFormation limit`() {
+        val tooLong = allowedTools(harness).filter { it.length > MAX_SELECTOR_LENGTH }
+        assertEquals(emptyList(), tooLong)
+        assertEquals(emptyList(), EXPECTED.filter { it.length > MAX_SELECTOR_LENGTH })
+    }
+
+    @Test
+    fun `every model-facing tool name is hyphen free`() {
+        // F-002: Amazon Nova Pro cannot reliably emit tool names containing a hyphen ("Model produced invalid
+        // sequence as part of ToolUse"). The model-facing name is `<target>___<tool>`; the Gateway name in the
+        // `@<gateway>/` selector prefix is not part of it, so only the part after the slash is checked.
+        val names = allowedTools(harness).map { it.substringAfter('/') }
+        assertEquals(EXPECTED.size, names.size)
+        val bad = names.filterNot { Regex("^[A-Za-z0-9_]+$").matches(it) }
+        assertEquals(emptyList(), bad, "model-facing tool names must match ^[A-Za-z0-9_]+$")
     }
 
     @Test
@@ -114,17 +141,23 @@ class AllowedToolsContractTest {
     private companion object {
         const val GATEWAY_TOOL_SERVER = "examspector-tools"
 
-        /** The four Gateway tools, as tool names; the Gateway target name is the kebab-case of the tool name. */
-        val GATEWAY_TOOLS = listOf(
-            "review_question",
-            "validate_question_structure",
-            "fetch_reference_chunk",
-            "revalidate_corrected_question",
+        /**
+         * Gateway target name per tool. Explicit, not derived: CloudFormation limits each AllowedTools entry to
+         * 64 characters, so the two longest tools use short target names.
+         */
+        val GATEWAY_TARGETS = mapOf(
+            "review_question" to "review",
+            "validate_question_structure" to "validate",
+            "fetch_reference_chunk" to "fetch",
+            "revalidate_corrected_question" to "revalidate",
         )
 
         /** Gateway selectors are `@<harness tool name>/<gateway target name>___<tool name>`. */
         val EXPECTED: List<String> =
-            GATEWAY_TOOLS.map { "@$GATEWAY_TOOL_SERVER/${it.replace('_', '-')}___$it" }
+            GATEWAY_TARGETS.map { (tool, target) -> "@$GATEWAY_TOOL_SERVER/${target}___$tool" }
+
+        /** CloudFormation property validation: AWS::BedrockAgentCore::Harness AllowedTools item maxLength. */
+        const val MAX_SELECTOR_LENGTH = 64
 
         /** The Forbidden_Tool_Selectors of the requirements glossary. */
         val FORBIDDEN = listOf(

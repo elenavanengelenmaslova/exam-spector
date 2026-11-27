@@ -104,5 +104,9 @@ class OpenApiSpecSmokeTest {
             FailureReason.entries.map { it.name }.toSet(),
             enumOf(properties("InspectionStatusResponse").getValue("failureReason")),
         )
+        assertEquals(
+            nl.vintik.examspector.agent.application.port.StopReason.entries.map { it.name }.toSet(),
+            enumOf(properties("InspectionStatusResponse").getValue("stopReason")),
+        )
     }
 }

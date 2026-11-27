@@ -30,6 +30,12 @@ interface RepairStorePort {
 
     suspend fun complete(inspectionId: InspectionId, outcome: VerdictOutcome)
 
+    /** Records the opaque runtime session id on the mutable inspection record. Default no-op for older implementations. */
+    suspend fun recordSession(inspectionId: InspectionId, sessionId: String) = Unit
+
+    /** Records the observed harness stop reason on the mutable inspection record. Default no-op. */
+    suspend fun recordStopReason(inspectionId: InspectionId, stopReason: StopReason) = Unit
+
     /**
      * Completes with the full report. Adapters override this to persist the whole report; the default keeps
      * the verdict and unresolved findings only, so older implementations still compile.

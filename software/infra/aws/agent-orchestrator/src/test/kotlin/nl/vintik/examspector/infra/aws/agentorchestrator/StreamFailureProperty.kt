@@ -80,9 +80,9 @@ class StreamFailureProperty {
         Arbitraries.strings().ofMaxLength(20).map<Any> { Benign.Text(it) },
         Combinators.combine(
             Arbitraries.of(
-                "review-question___review_question",
-                "validate-question-structure___validate_question_structure",
-                "fetch-reference-chunk___fetch_reference_chunk",
+                "review___review_question",
+                "validate___validate_question_structure",
+                "fetch___fetch_reference_chunk",
             ),
             Arbitraries.of(true, false),
         ).`as` { s, e -> Benign.Tool(s, e) as Any },

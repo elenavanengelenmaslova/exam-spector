@@ -29,8 +29,11 @@ class IamContractTest {
     }
 
     @Test
-    fun `the wildcard allow-list is exactly the KMS key policy AccountRoot statement`() {
-        assertEquals(setOf("StackKmsKey/AccountRoot"), ALLOWED_WILDCARDS)
+    fun `the wildcard allow-list is exactly the KMS root statement and the two ARN-less harness statements`() {
+        assertEquals(
+            setOf("StackKmsKey/AccountRoot", "HarnessExecutionRole/HarnessXRayTracing", "HarnessExecutionRole/HarnessMetrics"),
+            ALLOWED_WILDCARDS,
+        )
         val found = collect(template).filter { isWildcardGrant(it) }.map { it.id }.toSet()
         assertEquals(ALLOWED_WILDCARDS, found, "the template's wildcard grants must equal the allow-list exactly")
     }
@@ -146,9 +149,36 @@ class IamContractTest {
     }
 
     @Test
+    fun `gateway role holds the documented policy engine permissions scoped to engine and gateway`() {
+        assertEquals(
+            setOf("bedrock-agentcore:getpolicyengine", "bedrock-agentcore:authorizeaction", "bedrock-agentcore:partiallyauthorizeactions"),
+            actionsOf(template, "GatewayRole", "bedrock-agentcore:"),
+        )
+        assertTrue(actionsOf(template, "GatewayPolicyEngineAuthorization", "bedrock-agentcore:").isEmpty())
+    }
+
+    @Test
+    fun `negative control - a wildcard policy engine resource is detected`() {
+        val t = mutate { addStatement(it, "GatewayRole", "bedrock-agentcore:GetPolicyEngine", "*") }
+        assertTrue(violations(t).any { "wildcard" in it || "policy engine ARN" in it })
+    }
+
+    @Test
     fun `negative control - Resource star is detected`() {
         val t = mutate { addStatement(it, "GatewayRole", "lambda:InvokeFunction", "*") }
         assertTrue(violations(t).any { "wildcard" in it })
+    }
+
+    @Test
+    fun `negative control - the metrics exception without its namespace condition is detected`() {
+        val t = mutate { root -> harnessStatement(root, "HarnessMetrics").remove("Condition") }
+        assertTrue(violations(t).any { "HarnessMetrics" in it && "shape" in it })
+    }
+
+    @Test
+    fun `negative control - an extra action in the X-Ray exception is detected`() {
+        val t = mutate { root -> harnessStatement(root, "HarnessXRayTracing")["Action"] = listOf("xray:PutTraceSegments", "xray:*") }
+        assertTrue(violations(t).any { "HarnessXRayTracing" in it })
     }
 
     @Test
@@ -212,7 +242,25 @@ class IamContractTest {
 
     private companion object {
         const val RUNTIME_COMMAND = "bedrock-agentcore:invokeagentruntimecommand"
-        val ALLOWED_WILDCARDS = setOf("StackKmsKey/AccountRoot")
+        class WildcardShape(val kind: Kind, val actions: Set<String>, val conditionKeys: List<String> = emptyList())
+
+        /**
+         * The only statements allowed on Resource "*", each pinned to its exact shape. Besides the KMS key policy
+         * root statement, the two harness statements are a documented, user-approved exception (2026-11-23): the
+         * X-Ray and CloudWatch PutMetricData actions support no resource ARN, and the harness emits no spans
+         * without them. PutMetricData must keep its cloudwatch:namespace condition.
+         */
+        val ALLOWED_WILDCARD_SHAPES = mapOf(
+            "StackKmsKey/AccountRoot" to WildcardShape(Kind.KEY, setOf("kms:*")),
+            "HarnessExecutionRole/HarnessXRayTracing" to WildcardShape(
+                Kind.POLICY,
+                setOf("xray:puttracesegments", "xray:puttelemetryrecords", "xray:getsamplingrules", "xray:getsamplingtargets"),
+            ),
+            "HarnessExecutionRole/HarnessMetrics" to WildcardShape(
+                Kind.POLICY, setOf("cloudwatch:putmetricdata"), listOf("cloudwatch:namespace"),
+            ),
+        )
+        val ALLOWED_WILDCARDS = ALLOWED_WILDCARD_SHAPES.keys
 
         val TOOL_ROLES = mapOf(
             "review_question" to "ReviewQuestionFunctionRole",
@@ -228,6 +276,7 @@ class IamContractTest {
         val AGENTCORE_OWNERS = mapOf(
             "InspectionRunnerFunctionRole" to setOf("bedrock-agentcore:invokeharness", "bedrock-agentcore:invokeagentruntime"),
             "HarnessExecutionRole" to setOf("bedrock-agentcore:invokegateway"),
+            "GatewayRole" to setOf("bedrock-agentcore:getpolicyengine", "bedrock-agentcore:authorizeaction", "bedrock-agentcore:partiallyauthorizeactions"),
         )
         val WRITE_PREFIXES = listOf("put", "update", "delete", "batchwrite", "transactwrite")
 
@@ -335,10 +384,27 @@ class IamContractTest {
             }.keys
             if (writers.isNotEmpty()) problems += "no tool role may hold a table write, found $writers"
             // Gateway role.
+            // Lambda invoke: only the four tool functions. Policy in AgentCore: GetPolicyEngine on the engine,
+            // AuthorizeAction/PartiallyAuthorizeActions on the engine and the exact Gateway (managed policy).
             val gw = all.filter { it.owner == "GatewayRole" && it.kind == Kind.POLICY }
-            if (gw.flatMap { it.actions }.toSet() != setOf("lambda:InvokeFunction")) problems += "GatewayRole must hold only lambda:InvokeFunction"
+            val gwLambda = gw.filter { s -> s.actions.any { it.startsWith("lambda:") } }
+            if (gwLambda.flatMap { it.actions }.toSet() != setOf("lambda:InvokeFunction")) problems += "GatewayRole lambda access must be only lambda:InvokeFunction"
             val expected = TOOL_FUNCTIONS.flatMap { listOf("${it}Aliaslive", "$it.Arn") }.toSet()
-            if (gw.flatMap { it.resources }.toSet() != expected) problems += "GatewayRole may invoke only the four tool functions (version and alias)"
+            if (gwLambda.flatMap { it.resources }.toSet() != expected) problems += "GatewayRole may invoke only the four tool functions (version and alias)"
+            val gwAgentcore = gw.filter { s -> s.actions.any { it.startsWith("bedrock-agentcore:") } }
+            if (gwAgentcore.flatMap { it.actions }.toSet() != setOf(
+                    "bedrock-agentcore:GetPolicyEngine", "bedrock-agentcore:AuthorizeAction", "bedrock-agentcore:PartiallyAuthorizeActions",
+                )
+            ) problems += "GatewayRole may hold only GetPolicyEngine, AuthorizeAction and PartiallyAuthorizeActions inline"
+            // Must be inline on the role (present before the Gateway is created), never a policy referencing ToolGateway.
+            if (all.any { it.owner != "GatewayRole" && it.kind == Kind.POLICY && it.allow && it.actions.any { a -> a.equals("bedrock-agentcore:AuthorizeAction", true) } }) {
+                problems += "AuthorizeAction must live on GatewayRole inline, not in a separate policy attached after the Gateway"
+            }
+            val gwResources = gwAgentcore.flatMap { it.resources }.toSet()
+            val gwPattern = "arn:\${AWS::Partition}:bedrock-agentcore:\${AWS::Region}:\${AWS::AccountId}:gateway/examspector-tools-*"
+            if (gwResources != setOf("ToolPolicyEngine.PolicyEngineArn", gwPattern)) {
+                problems += "GatewayRole AgentCore statements must be scoped to the policy engine ARN and the examspector-tools gateway pattern only, found $gwResources"
+            }
             // AgentCore actions only where expected.
             val agentcore = all.filter { it.kind == Kind.POLICY && it.allow && it.actions.any { a -> a.lowercase().startsWith("bedrock-agentcore:") } }
             agentcore.groupBy { it.owner }.forEach { (owner, ss) ->
@@ -361,7 +427,10 @@ class IamContractTest {
 
         @Suppress("UNCHECKED_CAST")
         fun permissionViolations(template: Map<String, Any?>): List<String> {
-            val perms = SamTemplate.resources(template).filter { it.value["Type"] == "AWS::Lambda::Permission" }
+            // Evaluator Lambda permissions (principal AgentCore Evaluations, not the Gateway) are asserted
+            // separately in EvaluatorContractTest; this check covers the Gateway-invoked tool functions only.
+            val perms = SamTemplate.resources(template)
+                .filter { it.value["Type"] == "AWS::Lambda::Permission" && !it.key.endsWith("EvaluatorInvokePermission") }
             val problems = mutableListOf<String>()
             val covered = mutableSetOf<String>()
             perms.forEach { (id, res) ->
@@ -392,7 +461,10 @@ class IamContractTest {
             (wild - ALLOWED_WILDCARDS).forEach { problems += "$it: wildcard grant (Action '*' / 'service:*' or Resource '*')" }
             (ALLOWED_WILDCARDS - wild).forEach { problems += "$it: allow-list entry no longer present; remove it from the allow-list" }
             all.filter { it.id in ALLOWED_WILDCARDS }.forEach { s ->
-                if (s.kind != Kind.KEY || s.actions != listOf("kms:*") || s.resources != listOf("*")) problems += "${s.id}: allow-list entry changed shape"
+                val expected = ALLOWED_WILDCARD_SHAPES.getValue(s.id)
+                if (s.kind != expected.kind || s.actions.map(String::lowercase).toSet() != expected.actions ||
+                    s.resources != listOf("*") || !s.conditionKeys.containsAll(expected.conditionKeys)
+                ) problems += "${s.id}: allow-list entry changed shape"
             }
             all.filter { it.kind == Kind.KEY && it.id !in ALLOWED_WILDCARDS }.forEach { s ->
                 if (s.conditionKeys.isEmpty()) problems += "${s.id}: non-root key policy statement without a Condition"
@@ -429,6 +501,13 @@ class IamContractTest {
         @Suppress("UNCHECKED_CAST")
         fun mutate(change: (MutableMap<String, Any?>) -> Unit): Map<String, Any?> =
             (deepCopy(SamTemplate.load()) as MutableMap<String, Any?>).also(change)
+
+        @Suppress("UNCHECKED_CAST")
+        fun harnessStatement(root: Map<String, Any?>, sid: String): MutableMap<String, Any?> {
+            val policy = (SamTemplate.properties(root, "HarnessExecutionRole")["Policies"] as List<MutableMap<String, Any?>>).first()
+            val doc = policy["PolicyDocument"] as Map<String, Any?>
+            return (doc["Statement"] as List<MutableMap<String, Any?>>).first { it["Sid"] == sid }
+        }
 
         @Suppress("UNCHECKED_CAST")
         fun trustStatement(root: Map<String, Any?>, role: String): MutableMap<String, Any?> {

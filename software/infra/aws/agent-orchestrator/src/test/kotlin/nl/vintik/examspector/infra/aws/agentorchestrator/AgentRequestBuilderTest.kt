@@ -97,9 +97,33 @@ class AgentRequestBuilderTest {
     }
 
     @Test
-    fun `harness config has exactly the five server-owned fields`() {
+    fun `harness config has exactly the five server-owned fields plus the eval-only model override`() {
         val names = instanceFields(HarnessConfig::class.java)
-        assertEquals(setOf("harnessArn", "endpointName", "maxIterations", "maxTokens", "timeoutSeconds"), names)
+        assertEquals(
+            setOf("harnessArn", "endpointName", "maxIterations", "maxTokens", "timeoutSeconds", "modelOverride"),
+            names,
+        )
+    }
+
+    @Test
+    fun `model override is off by default and only an explicit approved setting enables it`() {
+        val env = mapOf(
+            "HARNESS_ARN" to "arn:h", "HARNESS_ENDPOINT_NAME" to "DEFAULT",
+            "HARNESS_MAX_ITERATIONS" to "8", "HARNESS_MAX_TOKENS" to "2000", "HARNESS_TIMEOUT_SECONDS" to "60",
+        )
+        assertEquals(null, HarnessConfig.fromEnvironment(env).modelOverride)
+        // an id without the flag, the flag without an id, and an unapproved family all fail fast
+        assertThrows<IllegalArgumentException> { HarnessConfig.fromEnvironment(env + ("EVAL_MODEL_OVERRIDE_ID" to "openai.gpt-oss-120b-1:0")) }
+        assertThrows<IllegalArgumentException> { HarnessConfig.fromEnvironment(env + ("EVAL_MODEL_OVERRIDE_ENABLED" to "true")) }
+        assertThrows<IllegalArgumentException> {
+            HarnessConfig.fromEnvironment(
+                env + mapOf("EVAL_MODEL_OVERRIDE_ENABLED" to "true", "EVAL_MODEL_OVERRIDE_ID" to "anthropic.claude-3-haiku-20240307-v1:0"),
+            )
+        }
+        val on = HarnessConfig.fromEnvironment(
+            env + mapOf("EVAL_MODEL_OVERRIDE_ENABLED" to "true", "EVAL_MODEL_OVERRIDE_ID" to "openai.gpt-oss-120b-1:0"),
+        )
+        assertEquals("openai.gpt-oss-120b-1:0", on.modelOverride?.modelId)
     }
 
     @Test

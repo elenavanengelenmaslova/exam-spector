@@ -167,8 +167,8 @@ instruction. What is in it:
 
   ```yaml
   AllowedTools:
-    - "@examspector-tools/review-question___review_question"
-    - "@examspector-tools/validate-question-structure___validate_question_structure"
+    - "@examspector-tools/review___review_question"
+    - "@examspector-tools/validate___validate_question_structure"
     # ... fetch_reference_chunk, revalidate_corrected_question
   ```
 
@@ -313,7 +313,7 @@ Small things that cost time, in case they save someone else the same time.
   rest.
 - **`allowedTools` selector syntax is unverified.** The docs describe `@server/tool` selectors, and the
   Gateway tool-name convention is `<target>___<tool>`. The template combines the two
-  (`@examspector-tools/review-question___review_question`). The docs do not state that combination
+  (`@examspector-tools/review___review_question`). The docs do not state that combination
   explicitly, and the plain name for the inline function is also an assumption. A selector that matches
   nothing would silently remove a tool, so this must be checked against the tool list the model actually
   receives at first deploy.

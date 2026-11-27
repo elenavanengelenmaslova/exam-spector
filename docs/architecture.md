@@ -70,6 +70,10 @@ software/
     ├── agent/                    NEW  orchestrator Lambda: InvokeHarness,
     │                                  override stripping, report assembly, Guardrail screening
     └── evals/                    NEW  Kotlin code-based evaluator Lambdas (AgentCore Evaluations)
+
+software/eval/                    NEW  Feature 3 local eval support, no AWS SDK: scenario fixtures
+                                       (scenario/), selection and repeats (selection/), submit-and-collect
+                                       ports (harness/), token/cost capture (cost/)
 ```
 
 The decision core in `application/agent/` is the heart of the design: **every mandatory outcome is
@@ -256,7 +260,7 @@ Feature 1 also carried `ForbidPublishRepairProposal` for the protected tool. It 
 Feature 2 together with the tool, and the id-format forbid now names only the four remaining tools.
 The Policy Engine holds plain Cedar default-deny policies only: no Dogwood, no `temporal` or
 `guardrails` clause. Action ids follow the documented `<TargetName>___<ToolName>` format,
-for example `fetch-reference-chunk___fetch_reference_chunk`.
+for example `fetch___fetch_reference_chunk`.
 
 **Principal.** The harness execution role does not exist yet (tasks 8.3/8.4). The policies assume the
 role is named `examspector-harness-role`; 8.4 must create it under that exact name or update the

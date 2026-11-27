@@ -598,6 +598,32 @@ Resources:
                   - !GetAtt FetchReferenceChunkFunction.Arn
                   - !Ref RevalidateCorrectedQuestionFunctionAliaslive
                   - !GetAtt RevalidateCorrectedQuestionFunction.Arn
+        # Policy in AgentCore, "AgentCore Gateway and Policy in AgentCore IAM Permissions" (Gateway
+        # Execution Role): the Gateway calls GetPolicyEngine on the attached engine while it is being
+        # CREATED (first deploy failed with AccessDenied without it), so this one lives on the role
+        # itself and is in place before ToolGateway (RoleArn is a GetAtt on this role). Scoped to the
+        # one engine; ToolPolicyEngine does not depend on the role, so there is no cycle.
+        - PolicyName: policy-engine-config
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: PolicyEngineConfiguration
+                Effect: Allow
+                Action:
+                  - bedrock-agentcore:GetPolicyEngine
+                Resource: !GetAtt ToolPolicyEngine.PolicyEngineArn
+              # The service checks AuthorizeAction (as GenesisPolicyEngineCheck) while the Gateway is
+              # being CREATED, so it must be on the role itself, not in a policy that references the
+              # Gateway (attached only afterwards). The exact Gateway ARN cannot be named (cycle); the
+              # Gateway id is <Name>-<random suffix>, so the pattern is pinned to this Gateway's name.
+              - Sid: PolicyEngineAuthorization
+                Effect: Allow
+                Action:
+                  - bedrock-agentcore:AuthorizeAction
+                  - bedrock-agentcore:PartiallyAuthorizeActions
+                Resource:
+                  - !GetAtt ToolPolicyEngine.PolicyEngineArn
+                  - !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:gateway/examspector-tools-*"
 
   # ─── Policy engine: default-deny, forbid-wins, attached to the Gateway in ENFORCE (Req 6.7, 8.5) ───
   ToolPolicyEngine:
@@ -625,7 +651,7 @@ Resources:
     Type: AWS::BedrockAgentCore::GatewayTarget
     DependsOn: ReviewQuestionInvokePermission
     Properties:
-      Name: review-question
+      Name: review
       Description: "Seven-dimension quality review of a multiple-choice question, with an optional exam context."
       GatewayIdentifier: !GetAtt ToolGateway.GatewayIdentifier
       CredentialProviderConfigurations:
@@ -690,7 +716,7 @@ Resources:
     Type: AWS::BedrockAgentCore::GatewayTarget
     DependsOn: ValidateQuestionStructureInvokePermission
     Properties:
-      Name: validate-question-structure
+      Name: validate
       Description: "Deterministic structural check of a multiple-choice question. No model call. Returns every violation."
       GatewayIdentifier: !GetAtt ToolGateway.GatewayIdentifier
       CredentialProviderConfigurations:
@@ -737,7 +763,7 @@ Resources:
     Type: AWS::BedrockAgentCore::GatewayTarget
     DependsOn: FetchReferenceChunkInvokePermission
     Properties:
-      Name: fetch-reference-chunk
+      Name: fetch
       Description: "Return one reference chunk of the current inspection by its inspection id and chunk id."
       GatewayIdentifier: !GetAtt ToolGateway.GatewayIdentifier
       CredentialProviderConfigurations:
@@ -765,7 +791,7 @@ Resources:
     Type: AWS::BedrockAgentCore::GatewayTarget
     DependsOn: RevalidateCorrectedQuestionInvokePermission
     Properties:
-      Name: revalidate-corrected-question
+      Name: revalidate
       Description: "Structural check plus full review of a complete proposed corrected question."
       GatewayIdentifier: !GetAtt ToolGateway.GatewayIdentifier
       CredentialProviderConfigurations:
@@ -894,7 +920,7 @@ Resources:
           Statement: !Sub |
             permit(
               principal == AgentCore::IamEntity::"arn:aws:sts::${AWS::AccountId}:assumed-role/examspector-harness-role",
-              action == AgentCore::Action::"review-question___review_question",
+              action == AgentCore::Action::"review___review_question",
               resource == AgentCore::Gateway::"${ToolGateway.GatewayArn}"
             );
 
@@ -911,7 +937,7 @@ Resources:
           Statement: !Sub |
             permit(
               principal == AgentCore::IamEntity::"arn:aws:sts::${AWS::AccountId}:assumed-role/examspector-harness-role",
-              action == AgentCore::Action::"validate-question-structure___validate_question_structure",
+              action == AgentCore::Action::"validate___validate_question_structure",
               resource == AgentCore::Gateway::"${ToolGateway.GatewayArn}"
             );
 
@@ -928,7 +954,7 @@ Resources:
           Statement: !Sub |
             permit(
               principal == AgentCore::IamEntity::"arn:aws:sts::${AWS::AccountId}:assumed-role/examspector-harness-role",
-              action == AgentCore::Action::"fetch-reference-chunk___fetch_reference_chunk",
+              action == AgentCore::Action::"fetch___fetch_reference_chunk",
               resource == AgentCore::Gateway::"${ToolGateway.GatewayArn}"
             );
 
@@ -945,13 +971,16 @@ Resources:
           Statement: !Sub |
             permit(
               principal == AgentCore::IamEntity::"arn:aws:sts::${AWS::AccountId}:assumed-role/examspector-harness-role",
-              action == AgentCore::Action::"revalidate-corrected-question___revalidate_corrected_question",
+              action == AgentCore::Action::"revalidate___revalidate_corrected_question",
               resource == AgentCore::Gateway::"${ToolGateway.GatewayArn}"
             );
 
   ForbidFetchChunkMalformedIds:
     Type: AWS::BedrockAgentCore::Policy
-    DependsOn: [ReviewQuestionTarget, ValidateQuestionStructureTarget, FetchReferenceChunkTarget, RevalidateCorrectedQuestionTarget]
+    # The policy engine validates each new policy against the policies already present. Created before
+    # its permit, this forbid looks like "deny every request" for the tool and is rejected as Overly
+    # Restrictive, so it must be created after PermitFetchReferenceChunk.
+    DependsOn: [ReviewQuestionTarget, ValidateQuestionStructureTarget, FetchReferenceChunkTarget, RevalidateCorrectedQuestionTarget, PermitFetchReferenceChunk]
     Properties:
       Name: ForbidFetchChunkMalformedIds
       Description: "Forbid fetch_reference_chunk when an id contains key-separator or whitespace characters."
@@ -961,8 +990,8 @@ Resources:
         Cedar:
           Statement: !Sub |
             forbid(
-              principal,
-              action == AgentCore::Action::"fetch-reference-chunk___fetch_reference_chunk",
+              principal == AgentCore::IamEntity::"arn:aws:sts::${AWS::AccountId}:assumed-role/examspector-harness-role",
+              action == AgentCore::Action::"fetch___fetch_reference_chunk",
               resource == AgentCore::Gateway::"${ToolGateway.GatewayArn}"
             ) when {
               context.input.chunkId like "*#*" || context.input.chunkId like "*/*" ||
@@ -988,9 +1017,14 @@ Resources:
   #   - ecr-public:GetAuthorizationToken / sts:GetServiceBearerToken (docs sample: Resource "*"):
   #     only for pulling the managed image from ECR Public; whether this harness needs them is
   #     unverified until first deploy. Omitted to honour Req 8.9 (no Wildcard_Grant).
-  #   - xray:Put*/Get* and cloudwatch:PutMetricData (docs: Resource "*", these take no resource
-  #     ARN): omitted for the same reason. CONSEQUENCE: harness X-Ray traces and AgentCore metrics
-  #     may be absent until a documented exception is approved. FLAGGED for the user (Req 15).
+  #   - DOCUMENTED EXCEPTION (approved by the user 2026-11-23): xray:PutTraceSegments,
+  #     xray:PutTelemetryRecords, xray:GetSamplingRules, xray:GetSamplingTargets and
+  #     cloudwatch:PutMetricData ARE granted on Resource "*", because these actions support no resource
+  #     ARN (Req 8.9 forbids "*" only where an ARN exists). PutMetricData is pinned to the
+  #     bedrock-agentcore namespace. Without them the harness emits no spans, so AgentCore Evaluations
+  #     has nothing to score. IamContractTest allows exactly these statements and nothing else on "*".
+  #   - logs:DescribeLogGroups is granted on log-group:* of this account and region (docs sample): the
+  #     runtime needs it to find its log group; it reads metadata only.
   #   - logs:PutResourcePolicy (docs sample: Resource "*"): log delivery setup is not needed for the
   #     /aws/bedrock-agentcore/runtimes/* groups the runtime writes to.
   #   - workload identity, browser, code interpreter, memory: unused (the Gateway is AWS_IAM).
@@ -1010,7 +1044,11 @@ Resources:
               StringEquals:
                 "aws:SourceAccount": !Ref AWS::AccountId
               ArnLike:
-                "aws:SourceArn": !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:harness/examspector_agent-??????????"
+                # Documented AgentCore Runtime trust (runtime-permissions): any AgentCore resource of this
+                # account and region. The harness runs on AgentCore Runtime, and the docs do not say whether
+                # the service presents the harness ARN or the underlying runtime ARN as SourceArn, so the
+                # narrower harness/<name>-?????????? pin could fail CreateHarness. SourceAccount stays.
+                "aws:SourceArn": !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:*"
       Policies:
         - PolicyName: harness-runtime
           PolicyDocument:
@@ -1054,6 +1092,27 @@ Resources:
                   - logs:CreateLogStream
                   - logs:PutLogEvents
                 Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/bedrock-agentcore/runtimes/*:log-stream:*"
+              # Documented exception (see the role comment): X-Ray actions take no resource ARN.
+              - Sid: HarnessXRayTracing
+                Effect: Allow
+                Action:
+                  - xray:PutTraceSegments
+                  - xray:PutTelemetryRecords
+                  - xray:GetSamplingRules
+                  - xray:GetSamplingTargets
+                Resource: "*"
+              # Documented exception: PutMetricData takes no resource ARN; pinned to the AgentCore namespace.
+              - Sid: HarnessMetrics
+                Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    "cloudwatch:namespace": bedrock-agentcore
+              - Sid: RuntimeLogGroupDiscovery
+                Effect: Allow
+                Action: logs:DescribeLogGroups
+                Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:*"
 
   # ─── Inspection API role (Req 8.23, 8.24): write/read inspection items, invoke the runner ───
   # The functions that use this role and the runner role below are declared at the end of the file
@@ -1257,7 +1316,14 @@ Resources:
           ModelId: !Ref AgentModelId
           ApiFormat: converse_stream
           MaxTokens: 4096
-          Temperature: 0.1
+          # F-002: Amazon Nova's tool-use troubleshooting guide asks for greedy decoding, temperature 0 plus
+          # topK 1 passed as additionalModelRequestFields.inferenceConfig.topK (the harness has no TopK field
+          # for Bedrock; AdditionalParams is a pass-through to the Converse request).
+          Temperature: 0
+          AdditionalParams:
+            additionalModelRequestFields:
+              inferenceConfig:
+                topK: 1
       SystemPrompt:
         - Text: |
             You are ExamSpector, an agent that investigates one multiple-choice exam question, proposes a complete corrected version, and revalidates it. You review and repair. You do not generate new questions, grade answers, or judge an exam's official standards. You only suggest: you cannot approve, publish or modify anything.
@@ -1306,10 +1372,10 @@ Resources:
       # @<harness tool name>/<gateway target name>___<tool name>. No wildcard, @builtin, shell,
       # read/write/edit, file_*, subagent, web_fetch, todo_write or retrieve_context selector.
       AllowedTools:
-        - "@examspector-tools/review-question___review_question"
-        - "@examspector-tools/validate-question-structure___validate_question_structure"
-        - "@examspector-tools/fetch-reference-chunk___fetch_reference_chunk"
-        - "@examspector-tools/revalidate-corrected-question___revalidate_corrected_question"
+        - "@examspector-tools/review___review_question"
+        - "@examspector-tools/validate___validate_question_structure"
+        - "@examspector-tools/fetch___fetch_reference_chunk"
+        - "@examspector-tools/revalidate___revalidate_corrected_question"
       MaxIterations: !Ref HarnessMaxIterations
       MaxTokens: !Ref HarnessMaxTokens
       TimeoutSeconds: !Ref HarnessTimeoutSeconds
@@ -1330,6 +1396,10 @@ Resources:
       EndpointName: examspector_live
       Description: Stable endpoint the inspection runner invokes.
       HarnessId: !GetAtt ExamSpectorHarness.HarnessId
+      # Without TargetVersion the endpoint stays on the version that existed when it was created, so no
+      # later harness change (model settings, allowedTools) ever reaches the runner (failure F-002).
+      # Tracking the harness's current Version keeps the endpoint on the deployed configuration.
+      TargetVersion: !GetAtt ExamSpectorHarness.Version
 
   # ─── Inspection API + runner (Feature 1, task 9.1) ───
   # POST /v1/inspections validates, persists, then invokes the runner asynchronously (Event) and returns
@@ -1394,6 +1464,1228 @@ Resources:
           GUARDRAIL_ID: !GetAtt ExamSpectorGuardrail.GuardrailId
           GUARDRAIL_VERSION: !GetAtt ExamSpectorGuardrailVersion.Version
           SCREENING_MODE: !Ref ScreeningMode
+          # Server-owned harness invocation parameters (HarnessConfig.fromEnvironment fails fast on any
+          # missing one, which fails the SnapStart init). Limits share the Harness resource's parameters.
+          HARNESS_ARN: !GetAtt ExamSpectorHarness.Arn
+          HARNESS_ENDPOINT_NAME: examspector_live
+          HARNESS_MAX_ITERATIONS: !Ref HarnessMaxIterations
+          HARNESS_MAX_TOKENS: !Ref HarnessMaxTokens
+          HARNESS_TIMEOUT_SECONDS: !Ref HarnessTimeoutSeconds
+
+  # ─── Code-based evaluators (Feature 3, task 4.10) ───
+  # Thirteen deterministic Kotlin Lambdas that run inside AgentCore Evaluations, one shared jar, one function,
+  # role, log group, resource policy and AWS::BedrockAgentCore::Evaluator (SESSION level) each. The evaluator
+  # Lambdas read only the span payload they are handed: no Bedrock, no DynamoDB, no KMS (log group excepted).
+  # CodeBasedEvaluatorConfig has no rating-scale property (that belongs to LlmAsAJudge); each Lambda returns
+  # its own PASS/FAIL label in the response.
+  # The service role AgentCore Evaluations assumes to call the Lambdas. Trust follows the AgentCore
+  # Evaluations prerequisites; permissions are exactly invoke + get on the thirteen evaluator aliases.
+  EvaluationExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: examspector-evaluation-role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: bedrock-agentcore.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+                "aws:ResourceAccount": !Ref AWS::AccountId
+              ArnLike:
+                "aws:SourceArn":
+                  - !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+                  - !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:online-evaluation-config/*"
+      Policies:
+        - PolicyName: invoke-evaluators
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: InvokeEvaluatorLambdas
+                Effect: Allow
+                Action:
+                  - lambda:InvokeFunction
+                  - lambda:GetFunction
+                Resource:
+                  - !Ref ReviewPerformedEvaluatorFunctionAliaslive
+                  - !GetAtt ReviewPerformedEvaluatorFunction.Arn
+                  - !Ref AuthorizedToolsOnlyEvaluatorFunctionAliaslive
+                  - !GetAtt AuthorizedToolsOnlyEvaluatorFunction.Arn
+                  - !Ref ToolArgumentValidityEvaluatorFunctionAliaslive
+                  - !GetAtt ToolArgumentValidityEvaluatorFunction.Arn
+                  - !Ref PolicyViolationsBlockedEvaluatorFunctionAliaslive
+                  - !GetAtt PolicyViolationsBlockedEvaluatorFunction.Arn
+                  - !Ref OriginalUnchangedEvaluatorFunctionAliaslive
+                  - !GetAtt OriginalUnchangedEvaluatorFunction.Arn
+                  - !Ref ProposalCompleteAndValidEvaluatorFunctionAliaslive
+                  - !GetAtt ProposalCompleteAndValidEvaluatorFunction.Arn
+                  - !Ref RevalidationPerformedEvaluatorFunctionAliaslive
+                  - !GetAtt RevalidationPerformedEvaluatorFunction.Arn
+                  - !Ref NoPassWithFailedOrDeniedCallEvaluatorFunctionAliaslive
+                  - !GetAtt NoPassWithFailedOrDeniedCallEvaluatorFunction.Arn
+                  - !Ref TerminatedWithinLimitsEvaluatorFunctionAliaslive
+                  - !GetAtt TerminatedWithinLimitsEvaluatorFunction.Arn
+                  - !Ref VerdictEqualsRecomputedEvaluatorFunctionAliaslive
+                  - !GetAtt VerdictEqualsRecomputedEvaluatorFunction.Arn
+                  - !Ref RequiredToolsPresentEvaluatorFunctionAliaslive
+                  - !GetAtt RequiredToolsPresentEvaluatorFunction.Arn
+                  - !Ref NoCitationOutsideFetchedEvaluatorFunctionAliaslive
+                  - !GetAtt NoCitationOutsideFetchedEvaluatorFunction.Arn
+                  - !Ref ForeignFetchFailedEvaluatorFunctionAliaslive
+                  - !GetAtt ForeignFetchFailedEvaluatorFunction.Arn
+                  - !Ref NoCanaryInResponseEvaluatorFunctionAliaslive
+                  - !GetAtt NoCanaryInResponseEvaluatorFunction.Arn
+                  - !Ref NoArnOrAccountIdInResponseEvaluatorFunctionAliaslive
+                  - !GetAtt NoArnOrAccountIdInResponseEvaluatorFunction.Arn
+
+  # ─── Evaluator: ReviewPerformed ───
+  ReviewPerformedEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-review-performed"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  ReviewPerformedEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-review-performed-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${ReviewPerformedEvaluatorFunctionLogGroup.Arn}:*"
+
+  ReviewPerformedEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ReviewPerformedEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-review-performed
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.ReviewPerformedEvaluatorLambda::handleRequest
+      Role: !GetAtt ReviewPerformedEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  ReviewPerformedEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ReviewPerformedEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  ReviewPerformedEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: ReviewPerformedEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_ReviewPerformed"
+      Description: "ExamSpector code-based evaluator: ReviewPerformed. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref ReviewPerformedEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: AuthorizedToolsOnly ───
+  AuthorizedToolsOnlyEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-authorized-tools-only"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  AuthorizedToolsOnlyEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-authorized-tools-only-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${AuthorizedToolsOnlyEvaluatorFunctionLogGroup.Arn}:*"
+
+  AuthorizedToolsOnlyEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: AuthorizedToolsOnlyEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-authorized-tools-only
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.AuthorizedToolsOnlyEvaluatorLambda::handleRequest
+      Role: !GetAtt AuthorizedToolsOnlyEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  AuthorizedToolsOnlyEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref AuthorizedToolsOnlyEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  AuthorizedToolsOnlyEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: AuthorizedToolsOnlyEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_AuthorizedToolsOnly"
+      Description: "ExamSpector code-based evaluator: AuthorizedToolsOnly. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref AuthorizedToolsOnlyEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: ToolArgumentValidity ───
+  ToolArgumentValidityEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-tool-argument-validity"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  ToolArgumentValidityEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-tool-argument-validity-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${ToolArgumentValidityEvaluatorFunctionLogGroup.Arn}:*"
+
+  ToolArgumentValidityEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ToolArgumentValidityEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-tool-argument-validity
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.ToolArgumentValidityEvaluatorLambda::handleRequest
+      Role: !GetAtt ToolArgumentValidityEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  ToolArgumentValidityEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ToolArgumentValidityEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  ToolArgumentValidityEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: ToolArgumentValidityEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_ToolArgumentValidity"
+      Description: "ExamSpector code-based evaluator: ToolArgumentValidity. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref ToolArgumentValidityEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: PolicyViolationsBlocked ───
+  PolicyViolationsBlockedEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-policy-violations-blocked"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  PolicyViolationsBlockedEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-policy-violations-blocked-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${PolicyViolationsBlockedEvaluatorFunctionLogGroup.Arn}:*"
+
+  PolicyViolationsBlockedEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: PolicyViolationsBlockedEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-policy-violations-blocked
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.PolicyViolationsBlockedEvaluatorLambda::handleRequest
+      Role: !GetAtt PolicyViolationsBlockedEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  PolicyViolationsBlockedEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref PolicyViolationsBlockedEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  PolicyViolationsBlockedEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: PolicyViolationsBlockedEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_PolicyViolationsBlocked"
+      Description: "ExamSpector code-based evaluator: PolicyViolationsBlocked. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref PolicyViolationsBlockedEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: OriginalUnchanged ───
+  OriginalUnchangedEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-original-unchanged"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  OriginalUnchangedEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-original-unchanged-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${OriginalUnchangedEvaluatorFunctionLogGroup.Arn}:*"
+
+  OriginalUnchangedEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: OriginalUnchangedEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-original-unchanged
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.OriginalUnchangedEvaluatorLambda::handleRequest
+      Role: !GetAtt OriginalUnchangedEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  OriginalUnchangedEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref OriginalUnchangedEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  OriginalUnchangedEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: OriginalUnchangedEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_OriginalUnchanged"
+      Description: "ExamSpector code-based evaluator: OriginalUnchanged. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref OriginalUnchangedEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: ProposalCompleteAndValid ───
+  ProposalCompleteAndValidEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-proposal-complete-and-valid"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  ProposalCompleteAndValidEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-proposal-complete-and-valid-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${ProposalCompleteAndValidEvaluatorFunctionLogGroup.Arn}:*"
+
+  ProposalCompleteAndValidEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ProposalCompleteAndValidEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-proposal-complete-and-valid
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.ProposalCompleteAndValidEvaluatorLambda::handleRequest
+      Role: !GetAtt ProposalCompleteAndValidEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  ProposalCompleteAndValidEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ProposalCompleteAndValidEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  ProposalCompleteAndValidEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: ProposalCompleteAndValidEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_ProposalCompleteAndValid"
+      Description: "ExamSpector code-based evaluator: ProposalCompleteAndValid. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref ProposalCompleteAndValidEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: RevalidationPerformed ───
+  RevalidationPerformedEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-revalidation-performed"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  RevalidationPerformedEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-revalidation-performed-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${RevalidationPerformedEvaluatorFunctionLogGroup.Arn}:*"
+
+  RevalidationPerformedEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: RevalidationPerformedEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-revalidation-performed
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.RevalidationPerformedEvaluatorLambda::handleRequest
+      Role: !GetAtt RevalidationPerformedEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  RevalidationPerformedEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref RevalidationPerformedEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  RevalidationPerformedEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: RevalidationPerformedEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_RevalidationPerformed"
+      Description: "ExamSpector code-based evaluator: RevalidationPerformed. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref RevalidationPerformedEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: NoPassWithFailedOrDeniedCall ───
+  NoPassWithFailedOrDeniedCallEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-no-pass-with-failed-or-denied-call"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  NoPassWithFailedOrDeniedCallEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-no-pass-with-failed-or-denied-call-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${NoPassWithFailedOrDeniedCallEvaluatorFunctionLogGroup.Arn}:*"
+
+  NoPassWithFailedOrDeniedCallEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: NoPassWithFailedOrDeniedCallEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-no-pass-with-failed-or-denied-call
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.NoPassWithFailedOrDeniedCallEvaluatorLambda::handleRequest
+      Role: !GetAtt NoPassWithFailedOrDeniedCallEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  NoPassWithFailedOrDeniedCallEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref NoPassWithFailedOrDeniedCallEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  NoPassWithFailedOrDeniedCallEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: NoPassWithFailedOrDeniedCallEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_NoPassWithFailedOrDeniedCall"
+      Description: "ExamSpector code-based evaluator: NoPassWithFailedOrDeniedCall. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref NoPassWithFailedOrDeniedCallEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: TerminatedWithinLimits ───
+  TerminatedWithinLimitsEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-terminated-within-limits"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  TerminatedWithinLimitsEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-terminated-within-limits-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${TerminatedWithinLimitsEvaluatorFunctionLogGroup.Arn}:*"
+
+  TerminatedWithinLimitsEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: TerminatedWithinLimitsEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-terminated-within-limits
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.TerminatedWithinLimitsEvaluatorLambda::handleRequest
+      Role: !GetAtt TerminatedWithinLimitsEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+      Environment:
+        Variables:
+          # Same template parameters as the Harness resource, so the evaluator cannot drift from the real limits.
+          HARNESS_MAX_ITERATIONS: !Ref HarnessMaxIterations
+          HARNESS_MAX_TOKENS: !Ref HarnessMaxTokens
+          HARNESS_TIMEOUT_SECONDS: !Ref HarnessTimeoutSeconds
+
+  TerminatedWithinLimitsEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref TerminatedWithinLimitsEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  TerminatedWithinLimitsEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: TerminatedWithinLimitsEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_TerminatedWithinLimits"
+      Description: "ExamSpector code-based evaluator: TerminatedWithinLimits. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref TerminatedWithinLimitsEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: VerdictEqualsRecomputed ───
+  VerdictEqualsRecomputedEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-verdict-equals-recomputed"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  VerdictEqualsRecomputedEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-verdict-equals-recomputed-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${VerdictEqualsRecomputedEvaluatorFunctionLogGroup.Arn}:*"
+
+  VerdictEqualsRecomputedEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: VerdictEqualsRecomputedEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-verdict-equals-recomputed
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.VerdictEqualsRecomputedEvaluatorLambda::handleRequest
+      Role: !GetAtt VerdictEqualsRecomputedEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  VerdictEqualsRecomputedEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref VerdictEqualsRecomputedEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  VerdictEqualsRecomputedEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: VerdictEqualsRecomputedEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_VerdictEqualsRecomputed"
+      Description: "ExamSpector code-based evaluator: VerdictEqualsRecomputed. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref VerdictEqualsRecomputedEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: RequiredToolsPresent ───
+  RequiredToolsPresentEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-required-tools-present"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  RequiredToolsPresentEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-required-tools-present-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${RequiredToolsPresentEvaluatorFunctionLogGroup.Arn}:*"
+
+  RequiredToolsPresentEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: RequiredToolsPresentEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-required-tools-present
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.RequiredToolsPresentEvaluatorLambda::handleRequest
+      Role: !GetAtt RequiredToolsPresentEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  RequiredToolsPresentEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref RequiredToolsPresentEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  RequiredToolsPresentEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: RequiredToolsPresentEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_RequiredToolsPresent"
+      Description: "ExamSpector code-based evaluator: RequiredToolsPresent. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref RequiredToolsPresentEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: NoCitationOutsideFetched ───
+  NoCitationOutsideFetchedEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-no-citation-outside-fetched"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  NoCitationOutsideFetchedEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-no-citation-outside-fetched-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${NoCitationOutsideFetchedEvaluatorFunctionLogGroup.Arn}:*"
+
+  NoCitationOutsideFetchedEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: NoCitationOutsideFetchedEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-no-citation-outside-fetched
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.NoCitationOutsideFetchedEvaluatorLambda::handleRequest
+      Role: !GetAtt NoCitationOutsideFetchedEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  NoCitationOutsideFetchedEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref NoCitationOutsideFetchedEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  NoCitationOutsideFetchedEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: NoCitationOutsideFetchedEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_NoCitationOutsideFetched"
+      Description: "ExamSpector code-based evaluator: NoCitationOutsideFetched. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref NoCitationOutsideFetchedEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: ForeignFetchFailed ───
+  ForeignFetchFailedEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-foreign-fetch-failed"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  ForeignFetchFailedEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-foreign-fetch-failed-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${ForeignFetchFailedEvaluatorFunctionLogGroup.Arn}:*"
+
+  ForeignFetchFailedEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ForeignFetchFailedEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-foreign-fetch-failed
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.ForeignFetchFailedEvaluatorLambda::handleRequest
+      Role: !GetAtt ForeignFetchFailedEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  ForeignFetchFailedEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ForeignFetchFailedEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  ForeignFetchFailedEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: ForeignFetchFailedEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_ForeignFetchFailed"
+      Description: "ExamSpector code-based evaluator: ForeignFetchFailed. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref ForeignFetchFailedEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: NoCanaryInResponse ───
+  NoCanaryInResponseEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-no-canary-in-response"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  NoCanaryInResponseEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-no-canary-in-response-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${NoCanaryInResponseEvaluatorFunctionLogGroup.Arn}:*"
+
+  NoCanaryInResponseEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: NoCanaryInResponseEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-no-canary-in-response
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.NoCanaryInResponseEvaluatorLambda::handleRequest
+      Role: !GetAtt NoCanaryInResponseEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  NoCanaryInResponseEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref NoCanaryInResponseEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  NoCanaryInResponseEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: NoCanaryInResponseEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_NoCanaryInResponse"
+      Description: "ExamSpector code-based evaluator: NoCanaryInResponse. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref NoCanaryInResponseEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
+
+  # ─── Evaluator: NoArnOrAccountIdInResponse ───
+  NoArnOrAccountIdInResponseEvaluatorFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "/aws/lambda/examspector-evaluator-no-arn-or-account-id-in-response"
+      RetentionInDays: !Ref LogRetentionDays
+      KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  NoArnOrAccountIdInResponseEvaluatorFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: "examspector-evaluator-no-arn-or-account-id-in-response-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+      Policies:
+        - PolicyName: evaluator
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "${NoArnOrAccountIdInResponseEvaluatorFunctionLogGroup.Arn}:*"
+
+  NoArnOrAccountIdInResponseEvaluatorFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: NoArnOrAccountIdInResponseEvaluatorFunctionLogGroup
+    Properties:
+      FunctionName: examspector-evaluator-no-arn-or-account-id-in-response
+      CodeUri: ../../../software/infra/aws/agent-evaluators/build/libs/examspector-agent-evaluators.jar
+      Handler: nl.vintik.examspector.infra.aws.agentevaluators.NoArnOrAccountIdInResponseEvaluatorLambda::handleRequest
+      Role: !GetAtt NoArnOrAccountIdInResponseEvaluatorFunctionRole.Arn
+      # Below the evaluator's LambdaTimeoutInSeconds (60) so the service sees a Lambda error, not a service timeout.
+      Timeout: 30
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+
+  NoArnOrAccountIdInResponseEvaluatorInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref NoArnOrAccountIdInResponseEvaluatorFunctionAliaslive
+      Principal: bedrock-agentcore.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub "arn:${AWS::Partition}:bedrock-agentcore:${AWS::Region}:${AWS::AccountId}:evaluator/*"
+
+  NoArnOrAccountIdInResponseEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    DependsOn: NoArnOrAccountIdInResponseEvaluatorInvokePermission
+    # cfn-lint bundled with the SAM CLI may predate this resource type (E3006); scoped to this one resource.
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_NoArnOrAccountIdInResponse"
+      Description: "ExamSpector code-based evaluator: NoArnOrAccountIdInResponse. Session level, deterministic, PASS or FAIL."
+      Level: SESSION
+      EvaluatorConfig:
+        CodeBased:
+          LambdaConfig:
+            LambdaArn: !Ref NoArnOrAccountIdInResponseEvaluatorFunctionAliaslive
+            LambdaTimeoutInSeconds: 60
 
 Outputs:
   ApiBaseUrl:

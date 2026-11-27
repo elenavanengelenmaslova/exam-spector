@@ -6,11 +6,20 @@ import aws.sdk.kotlin.services.bedrockagentcore.model.HarnessContentBlockStart
 import aws.sdk.kotlin.services.bedrockagentcore.model.HarnessContentBlockStartEvent
 import aws.sdk.kotlin.services.bedrockagentcore.model.HarnessMessageStopEvent
 import aws.sdk.kotlin.services.bedrockagentcore.model.HarnessStopReason
+import aws.sdk.kotlin.services.bedrockagentcore.model.HarnessToolResultBlockDelta
 import aws.sdk.kotlin.services.bedrockagentcore.model.HarnessToolResultBlockStart
 import aws.sdk.kotlin.services.bedrockagentcore.model.HarnessToolUseStatus
 import aws.sdk.kotlin.services.bedrockagentcore.model.HarnessToolUseBlockDelta
 import aws.sdk.kotlin.services.bedrockagentcore.model.HarnessToolUseBlockStart
 import aws.sdk.kotlin.services.bedrockagentcore.model.InvokeHarnessStreamOutput
+import aws.sdk.kotlin.services.bedrockagentcore.model.RuntimeClientError
+import aws.sdk.kotlin.services.bedrockagentcore.model.ValidationException
+import aws.sdk.kotlin.services.bedrockagentcore.model.ValidationExceptionReason
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
+import org.slf4j.LoggerFactory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
@@ -49,6 +58,14 @@ class HarnessAgentAdapterTest {
         ),
     )
 
+    private fun body(index: Int, text: String) = InspectionEvents.delta(
+        index,
+        HarnessContentBlockDelta.ToolResult(listOf(HarnessToolResultBlockDelta.Text(text))),
+    )
+
+    /** The tools' own wire format (`ToolHandler.encode`). */
+    private fun succeeded(data: String) = """{"status":"SUCCEEDED","data":$data}"""
+
     private fun stop(reason: String): InvokeHarnessStreamOutput =
         InvokeHarnessStreamOutput.MessageStop(HarnessMessageStopEvent { stopReason = HarnessStopReason.fromValue(reason) })
 
@@ -58,10 +75,11 @@ class HarnessAgentAdapterTest {
     @Test
     fun `tool calls are recorded in result order and gateway selectors are mapped to tool names`() = runTest {
         val t = consume(
-            toolUse(0, "u1", "validate-question-structure___validate_question_structure"),
+            toolUse(0, "u1", "validate___validate_question_structure"),
             input(0, "{}"),
             result(1, "u1"),
-            toolUse(2, "u2", "review-question___review_question"),
+            body(1, succeeded("""{"valid":true,"violations":[],"digest":"${"1".repeat(64)}"}""")),
+            toolUse(2, "u2", "review___review_question"),
             result(3, "u2", "error"),
             stop("end_turn"),
         )
@@ -76,10 +94,11 @@ class HarnessAgentAdapterTest {
     @Test
     fun `fetch_reference_chunk records the chunk id from the streamed input`() = runTest {
         val t = consume(
-            toolUse(0, "u1", "fetch-reference-chunk___fetch_reference_chunk"),
+            toolUse(0, "u1", "fetch___fetch_reference_chunk"),
             input(0, "{\"inspectionId\":\"x\","),
             input(0, "\"chunkId\":\"c-9\"}"),
             result(1, "u1"),
+            body(1, succeeded("""{"chunkId":"c-9","text":"t"}""")),
             stop("end_turn"),
         )
 
@@ -174,6 +193,51 @@ class HarnessAgentAdapterTest {
         assertEquals(2, t.toolCalls.size)
         assertEquals(2, t.observedRun.attempts)
         assertEquals(null, t.failure)
+    }
+
+    private fun capturedLog(run: suspend () -> Unit): String {
+        val root = LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME) as Logger
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        root.level = Level.ALL
+        root.addAppender(appender)
+        try {
+            kotlinx.coroutines.runBlocking { run() }
+        } finally {
+            root.detachAppender(appender)
+        }
+        return appender.list.joinToString("\n") { it.formattedMessage }
+    }
+
+    @Test
+    fun `a runtime client error logs the bounded service message and none of the streamed content`() {
+        val serviceText = "An error occurred (modelStreamErrorException) when calling the ConverseStream operation: " +
+            "Model produced invalid sequence as part of ToolUse."
+        // Question content reaches the stream as assistant text; none of it may be logged.
+        val stream: Flow<InvokeHarnessStreamOutput> = flow {
+            emit(
+                InspectionEvents.delta(
+                    0,
+                    HarnessContentBlockDelta.Text("PLANTED-STEM-9f3a PLANTED-OPTION-77c1"),
+                ),
+            )
+            throw RuntimeClientError { message = serviceText + "\n{\"x\":1}" + "z".repeat(1000) }
+        }
+        val log = capturedLog { adapter.consume(stream) }
+        assertTrue(log.contains("modelStreamErrorException"), log)
+        assertTrue(log.contains("invalid sequence as part of ToolUse"), log)
+        assertFalse(log.contains("PLANTED"), log)
+        assertFalse(log.contains("{") || log.contains("\""), log)
+        assertTrue(log.length < 600, "message must be truncated")
+    }
+
+    @Test
+    fun `a validation exception never has its message logged`() {
+        val stream: Flow<InvokeHarnessStreamOutput> = flow {
+            throw ValidationException { message = "bad value PLANTED-STEM-9f3a"; reason = ValidationExceptionReason.fromValue("FieldValidationFailed") }
+        }
+        val log = capturedLog { adapter.consume(stream) }
+        assertTrue(log.contains("ValidationException"), log)
+        assertFalse(log.contains("PLANTED"), log)
     }
 }
 

@@ -41,7 +41,7 @@ class InspectionDtosTest {
     @Test
     fun `responses carry status and report and the fixed failure reason only`() {
         assertEquals(
-            setOf("inspectionId", "status", "report", "failureReason"),
+            setOf("inspectionId", "status", "report", "failureReason", "sessionId", "stopReason"),
             names(serializer<InspectionStatusResponse>().descriptor),
         )
         assertEquals(setOf("inspectionId", "status"), names(serializer<InspectionAcceptedResponse>().descriptor))

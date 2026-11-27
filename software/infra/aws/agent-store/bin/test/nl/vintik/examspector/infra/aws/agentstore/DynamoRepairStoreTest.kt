@@ -19,6 +19,7 @@ import nl.vintik.examspector.agent.application.port.Inspection
 import nl.vintik.examspector.agent.application.port.InspectionId
 import nl.vintik.examspector.agent.application.port.InspectionStatus
 import nl.vintik.examspector.agent.application.port.ReferenceChunk
+import nl.vintik.examspector.agent.application.port.StopReason
 import nl.vintik.examspector.agent.domain.model.ChunkId
 import nl.vintik.examspector.agent.domain.model.Finding
 import nl.vintik.examspector.agent.domain.model.InspectionReport
@@ -167,6 +168,76 @@ class DynamoRepairStoreTest {
         assertEquals(AttributeValue.S("UNRESOLVED"), updates[1].expressionAttributeValues!![":verdict"])
         assertEquals(AttributeValue.S("FAILED"), updates[2].expressionAttributeValues!![":status"])
         assertEquals(AttributeValue.S("TIMEOUT"), updates[2].expressionAttributeValues!![":reason"])
+    }
+
+    @Test
+    fun `recordSession and recordStopReason are conditional META updates that never touch the immutable attributes`() = runTest {
+        val updates = recordUpdates()
+
+        store.recordSession(id, "s".repeat(40))
+        store.recordStopReason(id, StopReason.MAX_ITERATIONS)
+
+        assertEquals(2, updates.size)
+        updates.forEach {
+            assertEquals("attribute_exists(pk)", it.conditionExpression)
+            assertEquals(AttributeValue.S("META"), it.key!!["sk"])
+            listOf("question", "examContext", "chunkIds", "expiresAt").forEach { immutable ->
+                assertFalse(immutable in it.updateExpression!!)
+                assertFalse(immutable in it.expressionAttributeValues!!.keys)
+            }
+        }
+        assertEquals(AttributeValue.S("s".repeat(40)), updates[0].expressionAttributeValues!![":session"])
+        assertEquals(AttributeValue.S("MAX_ITERATIONS"), updates[1].expressionAttributeValues!![":stop"])
+    }
+
+    @Test
+    fun `every update sends exactly the attribute-name aliases its expressions use (F-001)`() = runTest {
+        // DynamoDB rejects an UpdateItem whose ExpressionAttributeNames holds an alias the expressions do not
+        // use, and one that uses an alias it does not define. A mocked client applies neither rule, which is how
+        // F-001 reached the deployed stack, so this test applies both to every update the store issues.
+        val updates = recordUpdates()
+
+        store.markRunning(id)
+        store.recordSession(id, "s".repeat(40))
+        store.recordStopReason(id, StopReason.MAX_ITERATIONS)
+        store.complete(id, VerdictOutcome(RepairVerdict.UNRESOLVED, emptyList()))
+        store.fail(id, FailureReason.TIMEOUT)
+
+        assertEquals(5, updates.size)
+        val alias = Regex("#[A-Za-z0-9_]+")
+        updates.forEach {
+            val expressions = listOfNotNull(it.updateExpression, it.conditionExpression).joinToString(" ")
+            val used = alias.findAll(expressions).map { m -> m.value }.toSet()
+            val sent = it.expressionAttributeNames?.keys.orEmpty()
+            assertEquals(used, sent, "aliases for '${it.updateExpression}'")
+        }
+    }
+
+    @Test
+    fun `snapshot reads sessionId and stopReason, and records without them still read`() = runTest {
+        coEvery { client.getItem(any<GetItemRequest>()) } returns GetItemResponse {
+            item = mapOf(
+                "status" to AttributeValue.S("FAILED"),
+                "failureReason" to AttributeValue.S("TIMEOUT"),
+                "sessionId" to AttributeValue.S("sess"),
+                "stopReason" to AttributeValue.S("TIMEOUT"),
+            )
+        }
+        val with = store.snapshot(id)!!
+        assertEquals("sess", with.sessionId)
+        assertEquals(StopReason.TIMEOUT, with.stopReason)
+
+        coEvery { client.getItem(any<GetItemRequest>()) } returns GetItemResponse {
+            item = mapOf("status" to AttributeValue.S("COMPLETED"), "verdict" to AttributeValue.S("REVIEW_ONLY"))
+        }
+        val legacy = store.snapshot(id)!!
+        assertNull(legacy.sessionId)
+        assertNull(legacy.stopReason)
+
+        coEvery { client.getItem(any<GetItemRequest>()) } returns GetItemResponse {
+            item = mapOf("status" to AttributeValue.S("FAILED"), "stopReason" to AttributeValue.S("SOMETHING_NEW"))
+        }
+        assertNull(store.snapshot(id)!!.stopReason)
     }
 
     @Test

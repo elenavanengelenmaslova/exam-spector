@@ -26,6 +26,9 @@ dependencies {
     kover(project(":software:infra:aws:agent-tools"))
     kover(project(":software:infra:aws:agent-store"))
     kover(project(":software:infra:aws:agent-orchestrator"))
+    kover(project(":software:infra:aws:agent-evaluators"))
+    kover(project(":software:eval"))
+    kover(project(":software:infra:aws:eval-bedrock"))
 }
 
 kover {
@@ -67,7 +70,24 @@ tasks.register("testLocal") {
     group = "verification"
     description = "Runs all local deterministic zero-cost tests in every module (no model or AWS calls)."
     dependsOn(subprojects.map { "${it.path}:test" })
+    dependsOn("verifyRemoteEvalExcluded")
 }
+
+// Guard: every module's normal `test` task must exclude the `remote-eval` tag. Fails the build if the
+// exclusion is ever dropped, before any remote test could run. Complements the runtime canary in
+// software:eval (RemoteEvalCanary).
+tasks.register("verifyRemoteEvalExcluded") {
+    group = "verification"
+    description = "Fails if any module's `test` task does not exclude the remote-eval JUnit tag."
+    doLast {
+        val offenders = subprojects.filter { it.tasks.findByName("test") != null }.filterNot { sub ->
+            val options = (sub.tasks.getByName("test") as Test).options as org.gradle.api.tasks.testing.junitplatform.JUnitPlatformOptions
+            "remote-eval" in options.excludeTags
+        }.map { it.path }
+        check(offenders.isEmpty()) { "These modules' test task does not exclude remote-eval: $offenders" }
+    }
+}
+
 
 subprojects {
     apply(plugin = "org.jetbrains.kotlin.jvm")
@@ -133,6 +153,12 @@ subprojects {
             }
             "implementation"("aws.sdk.kotlin:bedrockagentcore:$awsSdkKotlinVersion") {
                 because("InvokeHarness for the inspection runner (software:infra:aws:agent-orchestrator); same SDK release train as bedrockruntime")
+            }
+            "implementation"("aws.sdk.kotlin:cloudwatchlogs:$awsSdkKotlinVersion") {
+                because("Read-only Logs Insights query of the aws/spans log group for the eval span collector (software:infra:aws:eval-aws); same SDK release train as bedrockruntime")
+            }
+            "implementation"("aws.smithy.kotlin:aws-signing-default:1.7.15") {
+                because("SigV4 signer for the eval inspection API client (software:infra:aws:eval-aws); the version the SDK ${awsSdkKotlinVersion} clients already resolve, so no second signer enters the graph")
             }
             "implementation"("org.crac:crac:1.5.0")
             "testImplementation"("org.crac:crac:1.5.0")

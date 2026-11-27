@@ -67,7 +67,10 @@ internal sealed interface ReducerSignal {
  * - `toolUse` start opens a pending call. The Gateway selector is `<target>___<tool>`; the part after
  *   the last `___` is matched to a [ToolName]. A name that matches none fails the run as denied.
  * - `toolResult` start closes the call by `toolUseId`; a result for a call never seen fails the run.
- *   `status = error` becomes [ToolResult.Failed] (`INTERNAL`) with no body. Calls are recorded in result
+ *   `status = error` becomes [ToolResult.Failed] (`INTERNAL`) with no body. Otherwise the body is the
+ *   tool's envelope (`{"status":"SUCCEEDED","data":...}` or `{"status":"FAILED","reason":...}`): only a
+ *   `SUCCEEDED` envelope whose `data` decodes is a [ToolResult.Succeeded]; `FAILED` maps its reason, and a
+ *   missing, unknown or malformed envelope is a failure, never a success. Calls are recorded in result
  *   order. The first revalidate call beyond [maxAttempts] is still recorded and reported as
  *   [ReducerSignal.BudgetExceeded].
  * - `messageStop.stopReason`: limit stops and other abnormal reasons set a failure.
@@ -83,6 +86,18 @@ internal class HarnessStreamReducer(private val maxAttempts: Int = RepairBudgetC
         val pieces = mutableListOf<Piece>()
         var size = 0
         var overflow = false
+
+        /** Decided once, after the stream: both the result and the body derive from this one evaluation. */
+        var evaluation: Evaluation? = null
+    }
+
+    /**
+     * What one closed call amounts to once its envelope is read. Success needs a decoded body; every
+     * other outcome is a failure, so an unreadable result can never be counted as a success.
+     */
+    private sealed interface Evaluation {
+        data class Succeeded(val body: ObservedToolBody) : Evaluation
+        data class Failed(val reason: FailureReason) : Evaluation
     }
 
     private sealed interface Piece {
@@ -217,33 +232,60 @@ internal class HarnessStreamReducer(private val maxAttempts: Int = RepairBudgetC
         return ToolName.entries.firstOrNull { it.name.equals(bare, ignoreCase = true) }
     }
 
-    private fun resultOf(call: ClosedCall): ToolResult =
-        if (call.isError) ToolResult.Failed(call.tool, FailureReason.INTERNAL)
-        else ToolResult.Succeeded(call.tool, payloadOf(call.tool, call.input))
-
-    /** Only `fetch_reference_chunk` carries a structured payload: the chunk id it was asked for. */
-    private fun payloadOf(tool: ToolName, rawInput: String): ToolPayload {
-        if (tool != ToolName.FETCH_REFERENCE_CHUNK) return ToolPayload.Opaque
-        val chunkId = requestedChunkId(rawInput)
-        return chunkId?.let { ToolPayload.ReferenceChunkFetched(ChunkId(it)) } ?: ToolPayload.Opaque
+    /** Success only when the envelope said `SUCCEEDED` and its body decoded; everything else is a failure. */
+    private fun resultOf(call: ClosedCall): ToolResult = when (val evaluation = evaluationOf(call)) {
+        is Evaluation.Failed -> ToolResult.Failed(call.tool, evaluation.reason)
+        is Evaluation.Succeeded -> ToolResult.Succeeded(call.tool, payloadOf(evaluation.body))
     }
+
+    /**
+     * Only `fetch_reference_chunk` carries a structured payload, and only from a decoded body whose chunk id
+     * is the requested one (see [decodeChunk]); a failed or undecodable fetch never reaches the evidence ledger.
+     */
+    private fun payloadOf(body: ObservedToolBody): ToolPayload =
+        (body as? ObservedToolBody.Chunk)?.let { ToolPayload.ReferenceChunkFetched(it.chunkId) } ?: ToolPayload.Opaque
 
     private fun requestedChunkId(rawInput: String): String? =
         parseObject(rawInput)?.get("chunkId")?.stringOrNull()?.takeIf { it.isNotBlank() }
 
     // ---- body decoding (fail-safe: anything undecodable is absent) -------------------------------
 
-    private fun bodyOf(call: ClosedCall): ObservedToolBody? {
-        if (call.isError || call.overflow) return null
-        val element = resultElement(call.pieces) ?: return null
-        return runCatching {
-            when (call.tool) {
-                ToolName.REVIEW_QUESTION -> decodeReview(element)
-                ToolName.VALIDATE_QUESTION_STRUCTURE -> decodeStructure(element)
-                ToolName.FETCH_REFERENCE_CHUNK -> decodeChunk(element, call.input)
-                ToolName.REVALIDATE_CORRECTED_QUESTION -> decodeRevalidation(element)
+    private fun bodyOf(call: ClosedCall): ObservedToolBody? = (evaluationOf(call) as? Evaluation.Succeeded)?.body
+
+    private fun evaluationOf(call: ClosedCall): Evaluation =
+        call.evaluation ?: evaluate(call).also { call.evaluation = it }
+
+    /**
+     * Reads the tool's own envelope (`{"status":"SUCCEEDED","data":{...}}` or
+     * `{"status":"FAILED","reason":"..."}`, see `ToolHandler.encode`). The MCP-level status only says the
+     * Gateway delivered a response; the envelope says whether the tool succeeded. A missing, unknown or
+     * malformed status, a missing or undecodable `data`, and an oversized or absent result are all
+     * failures. An unknown failure reason maps to [FailureReason.INTERNAL].
+     */
+    private fun evaluate(call: ClosedCall): Evaluation {
+        if (call.isError || call.overflow) return Evaluation.Failed(FailureReason.INTERNAL)
+        val envelope = resultElement(call.pieces) as? JsonObject ?: return Evaluation.Failed(FailureReason.INTERNAL)
+        return when ((envelope["status"] as? JsonPrimitive)?.takeIf { it.isString }?.content) {
+            STATUS_SUCCEEDED -> {
+                val data = envelope["data"] as? JsonObject
+                val body = data?.let { runCatching { decodeBody(call, it) }.getOrNull() }
+                if (body == null) Evaluation.Failed(FailureReason.INTERNAL) else Evaluation.Succeeded(body)
             }
-        }.getOrNull()
+            STATUS_FAILED -> Evaluation.Failed(failureReasonOf(envelope["reason"]))
+            else -> Evaluation.Failed(FailureReason.INTERNAL)
+        }
+    }
+
+    private fun failureReasonOf(reason: JsonElement?): FailureReason {
+        val name = (reason as? JsonPrimitive)?.takeIf { it.isString }?.content
+        return FailureReason.entries.firstOrNull { it.name == name } ?: FailureReason.INTERNAL
+    }
+
+    private fun decodeBody(call: ClosedCall, data: JsonElement): ObservedToolBody? = when (call.tool) {
+        ToolName.REVIEW_QUESTION -> decodeReview(data)
+        ToolName.VALIDATE_QUESTION_STRUCTURE -> decodeStructure(data)
+        ToolName.FETCH_REFERENCE_CHUNK -> decodeChunk(data, call.input)
+        ToolName.REVALIDATE_CORRECTED_QUESTION -> decodeRevalidation(data)
     }
 
     /** One structured piece, or all text pieces joined and parsed; a mix or several structured pieces is absent. */
@@ -376,6 +418,8 @@ internal class HarnessStreamReducer(private val maxAttempts: Int = RepairBudgetC
     companion object {
         private const val SELECTOR_SEPARATOR = "___"
         private const val STATUS_ERROR = "error"
+        private const val STATUS_SUCCEEDED = "SUCCEEDED"
+        private const val STATUS_FAILED = "FAILED"
 
         /** Upper bound on one buffered tool-result body; larger is treated as absent. */
         internal const val MAX_BODY_CHARS = 1_000_000

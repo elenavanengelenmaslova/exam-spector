@@ -98,7 +98,12 @@ class AgentOrchestratorContractTest {
         val RUNNER_KEYS = setOf(
             "INSPECTIONS_TABLE", "INSPECTION_RETENTION_HOURS", "AI_REVIEW_ENABLED", "REPAIR_MAX_ATTEMPTS",
             "GUARDRAIL_ID", "GUARDRAIL_VERSION", "SCREENING_MODE", "JAVA_TOOL_OPTIONS",
+            // Required by HarnessConfig.fromEnvironment at init; absence fails the SnapStart init.
+            "HARNESS_ARN", "HARNESS_ENDPOINT_NAME", "HARNESS_MAX_ITERATIONS", "HARNESS_MAX_TOKENS",
+            "HARNESS_TIMEOUT_SECONDS",
         )
+        /** Names containing a secret word that are known counts or identifiers, not credentials. */
+        val NOT_SECRETS = setOf("HARNESS_MAX_TOKENS")
         val SECRET_WORDS = listOf("SECRET", "PASSWORD", "TOKEN", "CREDENTIAL", "ACCESS_KEY", "API_KEY")
 
         @Suppress("UNCHECKED_CAST")
@@ -114,7 +119,7 @@ class AgentOrchestratorContractTest {
             keys.flatMap { key ->
                 buildList {
                     if (key !in allowed) add("$owner has non-allow-listed env key $key")
-                    if (SECRET_WORDS.any { it in key.uppercase() }) add("$owner env key $key looks secret-like")
+                    if (key !in NOT_SECRETS && SECRET_WORDS.any { it in key.uppercase() }) add("$owner env key $key looks secret-like")
                 }
             }
 

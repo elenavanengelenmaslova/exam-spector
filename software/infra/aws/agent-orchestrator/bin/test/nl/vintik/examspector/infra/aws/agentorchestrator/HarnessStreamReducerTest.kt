@@ -101,6 +101,9 @@ class HarnessStreamReducerTest {
             HarnessContentBlockDeltaEvent { contentBlockIndex = index; this.delta = delta },
         )
 
+    /** The tools' own wire format (`ToolHandler.encode`): the DTO sits under `data` of a `SUCCEEDED` envelope. */
+    private fun succeeded(data: String): String = """{"status":"SUCCEEDED","data":$data}"""
+
     private fun reviewBody(): String = buildJsonObject {
         put("reviewed", true)
         put("digest", JsonPrimitive("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))
@@ -124,7 +127,7 @@ class HarnessStreamReducerTest {
     @Test
     fun `body deltas are buffered per tool use id and decoded into a typed review body`() {
         val reducer = HarnessStreamReducer()
-        val body = reviewBody()
+        val body = succeeded(reviewBody())
         feed(
             reducer,
             toolUse(0, "u1", "review_question"), input(0, "{}"),
@@ -133,7 +136,7 @@ class HarnessStreamReducerTest {
             result(3, "u2"),
             // interleaved deltas for the two result blocks
             textBody(2, body.take(20)),
-            textBody(3, """{"valid":true,"violations":[],"digest":"9999999999999999999999999999999999999999999999999999999999999999"}"""),
+            textBody(3, succeeded("""{"valid":true,"violations":[],"digest":"9999999999999999999999999999999999999999999999999999999999999999"}""")),
             textBody(2, body.drop(20)),
         )
 
@@ -145,7 +148,7 @@ class HarnessStreamReducerTest {
     @Test
     fun `a json delta is decoded like a text delta`() {
         val reducer = HarnessStreamReducer()
-        val doc = Document.Map(
+        val data = Document.Map(
             mapOf(
                 "valid" to Document.Boolean(false),
                 "digest" to Document.String("2222222222222222222222222222222222222222222222222222222222222222"),
@@ -158,6 +161,7 @@ class HarnessStreamReducerTest {
                 ),
             ),
         )
+        val doc = Document.Map(mapOf("status" to Document.String("SUCCEEDED"), "data" to data))
         feed(
             reducer,
             toolUse(0, "u1", "validate_question_structure"),
@@ -177,7 +181,7 @@ class HarnessStreamReducerTest {
         val wrapped = buildJsonObject {
             put(
                 "content",
-                JsonArray(listOf(buildJsonObject { put("type", "text"); put("text", reviewBody()) })),
+                JsonArray(listOf(buildJsonObject { put("type", "text"); put("text", succeeded(reviewBody())) })),
             )
         }.toString()
         feed(reducer, toolUse(0, "u1", "review_question"), result(1, "u1"), textBody(1, wrapped))
@@ -191,9 +195,9 @@ class HarnessStreamReducerTest {
         feed(
             reducer,
             toolUse(0, "u1", "fetch_reference_chunk"), input(0, """{"inspectionId":"i","chunkId":"c-1"}"""),
-            result(1, "u1"), textBody(1, """{"chunkId":"c-1","text":"SECRET CHUNK TEXT"}"""),
+            result(1, "u1"), textBody(1, succeeded("""{"chunkId":"c-1","text":"SECRET CHUNK TEXT"}""")),
             toolUse(2, "u2", "fetch_reference_chunk"), input(2, """{"inspectionId":"i","chunkId":"c-2"}"""),
-            result(3, "u2"), textBody(3, """{"chunkId":"other","text":"t"}"""),
+            result(3, "u2"), textBody(3, succeeded("""{"chunkId":"other","text":"t"}""")),
         )
 
         val calls = reducer.observedRun().calls
@@ -233,7 +237,7 @@ class HarnessStreamReducerTest {
             reducer,
             toolUse(0, "u1", "revalidate_corrected_question"),
             input(0, args.take(30)), input(0, args.drop(30)),
-            result(1, "u1"), textBody(1, revalidationBody()),
+            result(1, "u1"), textBody(1, succeeded(revalidationBody())),
         )
 
         assertEquals(

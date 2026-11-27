@@ -71,6 +71,10 @@ class InspectionRunnerOutcomeExamplesTest {
             return stored
         }
         override suspend fun markRunning(inspectionId: InspectionId) {}
+        var recordedSession: String? = null
+        var recordedStop: StopReason? = null
+        override suspend fun recordSession(inspectionId: InspectionId, sessionId: String) { recordedSession = sessionId }
+        override suspend fun recordStopReason(inspectionId: InspectionId, stopReason: StopReason) { recordedStop = stopReason }
         override suspend fun complete(inspectionId: InspectionId, outcome: VerdictOutcome) { completed = outcome }
         override suspend fun complete(inspectionId: InspectionId, report: InspectionReport) {
             completedReport = report
@@ -156,6 +160,27 @@ class InspectionRunnerOutcomeExamplesTest {
         assertEquals(RepairVerdict.UNRESOLVED, store.completedReport!!.verdict)
         assertNotEquals(RepairVerdict.REPAIRED, store.completed!!.verdict)
         assertNull(store.failedWith)
+    }
+
+    @Test
+    fun `the runner records the generated session id and the observed stop reason`() = runTest {
+        val store = Store(stored)
+        val agent = Agent(transcriptOf(listOf(reviewCall(Verdict.PASS))))
+
+        runner(store, agent).run(id)
+
+        assertTrue(assertNotNull(store.recordedSession).length >= AgentSession.MIN_SESSION_ID_LENGTH)
+        assertEquals(StopReason.END_TURN, store.recordedStop)
+    }
+
+    @Test
+    fun `no session or stop reason is recorded when the kill switch is off`() = runTest {
+        val store = Store(stored)
+
+        runner(store, Agent(transcriptOf(emptyList())), enabled = false).run(id)
+
+        assertNull(store.recordedSession)
+        assertNull(store.recordedStop)
     }
 
     @Test
