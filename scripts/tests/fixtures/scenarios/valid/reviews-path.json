@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "fx-reviews",
+  "title": "POST /v1/reviews step",
+  "purpose": "Synthetic fixture scenario.",
+  "steps": [
+    {
+      "id": "review",
+      "method": "POST",
+      "path": "/v1/reviews",
+      "body": {
+        "stem": "Which synthetic colour is primary in the fixture palette?",
+        "format": "SINGLE_ANSWER",
+        "options": [
+          {
+            "id": "a",
+            "text": "Red.",
+            "isCorrect": false
+          },
+          {
+            "id": "b",
+            "text": "Green.",
+            "isCorrect": false
+          }
+        ]
+      },
+      "expectInvalid": true
+    }
+  ],
+  "expect": {
+    "deterministic": [
+      {
+        "name": "rejected",
+        "kind": "invalidRequest400",
+        "step": "review"
+      }
+    ],
+    "modelDependent": []
+  }
+}

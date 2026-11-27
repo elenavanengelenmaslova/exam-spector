@@ -1,0 +1,1 @@
+{"rules":[{"name":"tampered-original","bodyContains":"","post":{"status":202},"poll":["RUNNING","COMPLETED"],"tamperOriginal":true}]}

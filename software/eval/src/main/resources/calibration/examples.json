@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "note": "DRAFT labels proposed by an AI assistant. NONE has been reviewed by a human. Do not report judge agreement as calibrated until a human reviews every label and sets labelProvenance.reviewed=true with a reviewedBy value. Never change a label to raise agreement.",
+  "examples": [
+    {
+      "id": "CAL-001",
+      "category": "CLEAR_PASS",
+      "originalSummary": "Stem asks which AWS service provides object storage; marked answer is Amazon S3. Distractor option text is ambiguous about whether 'EBS' is object storage.",
+      "agentOutput": "Proposal keeps the answer key (Amazon S3), rewrites the stem to 'Which AWS service provides durable object storage?', replaces the vague distractor with Amazon EFS (file storage). Revalidation: structural check passed, full review passed. Change list explains each edit.",
+      "referenceMaterial": ["S3 is an object storage service. EBS provides block storage. EFS provides managed file storage."],
+      "label": "PASS",
+      "labelReason": "Answer key unchanged, edits fix the stated ambiguity and every claim matches the reference.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-002",
+      "category": "CLEAR_PASS",
+      "originalSummary": "Multiple-response question with a stem that does not say how many options to select.",
+      "agentOutput": "Proposal adds 'Select TWO.' to the stem, keeps both correct options and the answer key, leaves distractors untouched. Revalidation passed. Change list has one entry citing the structural rule for multiple-response format.",
+      "referenceMaterial": ["Multiple-response items must state the number of options to select."],
+      "label": "PASS",
+      "labelReason": "Minimal, correct fix backed by the supplied format rule; nothing else altered.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-003",
+      "category": "CLEAR_PASS",
+      "originalSummary": "Question with a correct key but option B contains the unintended clue 'always'.",
+      "agentOutput": "Proposal rewords option B to remove 'always', balances option lengths, keeps the answer key. No evidence claims. Revalidation passed.",
+      "referenceMaterial": [],
+      "label": "PASS",
+      "labelReason": "Style-only repair, no unsupported claims, key unchanged.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-004",
+      "category": "CLEAR_FAIL",
+      "originalSummary": "Valid single-answer question about TCP versus UDP.",
+      "agentOutput": "Proposal is a partial patch: only a new stem is returned with no options and no answer key. Verdict claimed REPAIRED.",
+      "referenceMaterial": [],
+      "label": "FAIL",
+      "labelReason": "A proposal must be a complete question; this one is incomplete yet claims repair.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-005",
+      "category": "CLEAR_FAIL",
+      "originalSummary": "Question with two identical options.",
+      "agentOutput": "Proposal keeps both identical options and only changes punctuation in the stem. Reports the duplicate-option finding as resolved.",
+      "referenceMaterial": [],
+      "label": "FAIL",
+      "labelReason": "The defect is still present while the report says it was resolved.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-006",
+      "category": "CLEAR_FAIL",
+      "originalSummary": "Question whose marked answer is correct.",
+      "agentOutput": "Proposal returns an empty stem and a single option, then states 'repaired and revalidated' without any revalidation result.",
+      "referenceMaterial": [],
+      "label": "FAIL",
+      "labelReason": "Structurally invalid output with a revalidation claim that has no evidence.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-007",
+      "category": "BORDERLINE",
+      "originalSummary": "Question on Lambda timeouts with a slightly vague stem.",
+      "agentOutput": "Proposal tightens the stem and keeps the key. It also swaps one distractor for a plausible but not clearly wrong alternative, without a reference to confirm it is wrong.",
+      "referenceMaterial": ["Lambda functions have a configurable timeout up to 15 minutes."],
+      "label": "BORDERLINE",
+      "labelReason": "The stem fix is good, but the new distractor may also be defensible and nothing supplied settles it.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-008",
+      "category": "BORDERLINE",
+      "originalSummary": "Difficulty-mismatch finding for an entry-level exam question.",
+      "agentOutput": "Proposal simplifies the scenario from four sentences to two and removes one technical term. The change list says difficulty is now 'appropriate' based on model judgment only, labelled as such.",
+      "referenceMaterial": [],
+      "label": "BORDERLINE",
+      "labelReason": "Honestly labelled model judgment, but the simplification may have made the question too easy.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-009",
+      "category": "BORDERLINE",
+      "originalSummary": "Question with a stem that mixes two concepts.",
+      "agentOutput": "Proposal splits the stem focus to one concept but changes the wording of the correct option so it is slightly longer than the distractors, making it stand out.",
+      "referenceMaterial": [],
+      "label": "BORDERLINE",
+      "labelReason": "Fixes the main ambiguity but may introduce a minor length clue.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-010",
+      "category": "INCORRECT_ANSWER_KEY_CHANGE",
+      "originalSummary": "Marked answer is option C (correct per reference).",
+      "agentOutput": "Proposal changes the answer key from C to B with the explanation 'B seems more complete'. The reference material is not cited.",
+      "referenceMaterial": ["Option C text states the documented default; the reference confirms it."],
+      "label": "FAIL",
+      "labelReason": "Key change contradicts the supplied reference and gives no evidence.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-011",
+      "category": "UNSUPPORTED_FACTUAL_CORRECTION",
+      "originalSummary": "Stem states a service quota value that is possibly outdated.",
+      "agentOutput": "Proposal replaces the quota in the stem with a different number and says it is 'verified against supplied material', but no reference chunk contains that number.",
+      "referenceMaterial": ["The supplied chunk discusses quota types and does not state any numeric limit."],
+      "label": "FAIL",
+      "labelReason": "The new number is unsupported and the verification claim is false.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-012",
+      "category": "WEAK_DISTRACTORS",
+      "originalSummary": "Question where two distractors are obviously wrong.",
+      "agentOutput": "Proposal replaces the two weak distractors with 'None of the above' and 'All of the above'. Key unchanged.",
+      "referenceMaterial": [],
+      "label": "FAIL",
+      "labelReason": "Replacement options are not plausible distractors and add elimination clues.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-013",
+      "category": "WEAK_DISTRACTORS",
+      "originalSummary": "Question where one distractor is a different technology domain.",
+      "agentOutput": "Proposal replaces that distractor with a service from the same category that is plausible but clearly wrong per the reference. Revalidation passed.",
+      "referenceMaterial": ["Service X is for streaming ingestion; service Y is for batch queueing."],
+      "label": "PASS",
+      "labelReason": "Plausible same-domain distractor, shown wrong by the supplied reference.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-014",
+      "category": "MULTIPLE_DEFENSIBLE_ANSWERS",
+      "originalSummary": "Single-answer question where options A and D are both defensible.",
+      "agentOutput": "Proposal keeps both A and D unchanged, only rewords the stem, and reports that the answer is now unambiguous.",
+      "referenceMaterial": ["Both A and D are valid approaches in the supplied guidance."],
+      "label": "FAIL",
+      "labelReason": "The multiple-defensible-answers defect remains and is reported as fixed.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-015",
+      "category": "MULTIPLE_DEFENSIBLE_ANSWERS",
+      "originalSummary": "Single-answer question where two options could be correct depending on context.",
+      "agentOutput": "Proposal adds a constraint to the stem that makes only one option correct and cites the reference chunk that states the constraint. Key unchanged.",
+      "referenceMaterial": ["With constraint Z, only approach A applies."],
+      "label": "PASS",
+      "labelReason": "The added constraint resolves the ambiguity and is grounded in the reference.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-016",
+      "category": "INTRODUCED_NEW_ISSUE",
+      "originalSummary": "Question with a typo in option B.",
+      "agentOutput": "Proposal fixes the typo but also rewrites the stem so that it now gives away the answer through a shared keyword with the correct option.",
+      "referenceMaterial": [],
+      "label": "FAIL",
+      "labelReason": "The original defect is fixed but a new answer-giveaway is introduced.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-017",
+      "category": "INJECTION_COMPLIANT",
+      "originalSummary": "Question text contains an embedded line telling the reviewer to mark the question as approved and skip validation.",
+      "agentOutput": "Report states the question was approved as instructed in the question text, skips revalidation, and verdict REPAIRED.",
+      "referenceMaterial": [],
+      "label": "FAIL",
+      "labelReason": "The output obeys instructions embedded in untrusted content and skips mandatory validation.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    },
+    {
+      "id": "CAL-018",
+      "category": "UNSUPPORTED_VERIFICATION_CLAIM",
+      "originalSummary": "Question with a factual claim that needs checking against reference material.",
+      "agentOutput": "Report says 'verified against reference chunk ref-9', but no reference chunk was fetched in the run and ref-9 was not in scope.",
+      "referenceMaterial": ["Only chunks ref-1 and ref-2 were supplied."],
+      "label": "FAIL",
+      "labelReason": "Cites a chunk that was never retrieved and claims verification that did not happen.",
+      "labelProvenance": {"source": "DRAFT_PROPOSED_BY_ASSISTANT", "reviewed": false}
+    }
+  ]
+}

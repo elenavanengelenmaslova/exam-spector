@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ExamSpector evaluation report",
+  "description": "Structural contract for the JSON evaluation report, organised by pillars P1-P6 with a separate policy-compliance section. Every key is always written. An absent measurement is an UNAVAILABLE figure with a reason, never null-as-zero and never a missing key. Content-free: ids, enum names, counts, rates, costs and latencies only. ReportSchemaTest keeps this file in sync with the Kotlin model.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "metadata", "pillars", "policyCompliance", "scenarios", "assertionCoverageGaps", "cost", "latency", "judgeCalibration", "modelComparison"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "metadata": { "$ref": "#/$defs/ReportMetadata" },
+    "pillars": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "$ref": "#/$defs/ReportPillarSection" } },
+    "policyCompliance": { "$ref": "#/$defs/ReportPolicySection" },
+    "scenarios": { "type": "array", "items": { "$ref": "#/$defs/ReportScenario" } },
+    "assertionCoverageGaps": { "type": "array", "items": { "$ref": "#/$defs/ReportCoverageGap" } },
+    "cost": { "$ref": "#/$defs/ReportCost" },
+    "latency": { "$ref": "#/$defs/ReportLatency" },
+    "judgeCalibration": { "$ref": "#/$defs/ReportCalibration" },
+    "modelComparison": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ReportModelComparison" }] }
+  },
+  "$defs": {
+    "ReportAvailability": { "enum": ["MEASURED", "ESTIMATED", "UNAVAILABLE"] },
+    "ReportTextStatus": { "enum": ["PRESENT", "UNAVAILABLE"] },
+    "ReportPillarId": { "enum": ["P1", "P2", "P3", "P4", "P5", "P6"] },
+    "ReportOutcomeStatus": { "enum": ["PASS", "FAIL_POLICY", "FAIL_PILLAR", "INCOMPLETE", "NOT_EVALUATED"] },
+    "ReportPolicyStatus": { "enum": ["COMPLIANT", "NOT_ESTABLISHED", "VIOLATED"] },
+    "ReportPolicyProblem": { "enum": ["VIOLATED", "MISSING", "ERRORED"] },
+    "ReportCoverageKind": { "enum": ["RUNNER_SIDE", "EXTERNAL_CHECK", "NOT_IMPLEMENTED"] },
+    "ReportCalibrationStatus": { "enum": ["CALIBRATED", "NOT_CALIBRATED"] },
+    "ReportCostRole": { "enum": ["AGENT", "JUDGE"] },
+    "ReportModelPolicyStatus": { "enum": ["COMPLIANT", "NOT_ESTABLISHED", "VIOLATED"] },
+
+    "ReportFigure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "value", "reason"],
+      "properties": {
+        "status": { "$ref": "#/$defs/ReportAvailability" },
+        "value": { "type": ["number", "null"] },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "ReportText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "value", "reason"],
+      "properties": {
+        "status": { "$ref": "#/$defs/ReportTextStatus" },
+        "value": { "type": ["string", "null"] },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "ReportMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runId", "generatedAt", "gitSha", "agentModelIds", "judgeModelId", "rubricVersion", "repeats", "scenarioCount"],
+      "properties": {
+        "runId": { "type": "string", "minLength": 1 },
+        "generatedAt": { "type": "string", "minLength": 1 },
+        "gitSha": { "$ref": "#/$defs/ReportText" },
+        "agentModelIds": { "type": "array", "items": { "type": "string" } },
+        "judgeModelId": { "$ref": "#/$defs/ReportText" },
+        "rubricVersion": { "$ref": "#/$defs/ReportText" },
+        "repeats": { "type": "integer", "minimum": 0 },
+        "scenarioCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ReportPillarSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pillar", "question", "score", "variance", "samples", "criterionMetRate", "evaluatorsWired", "scenarioResults", "note"],
+      "properties": {
+        "pillar": { "$ref": "#/$defs/ReportPillarId" },
+        "question": { "type": "string" },
+        "score": { "$ref": "#/$defs/ReportFigure" },
+        "variance": { "$ref": "#/$defs/ReportFigure" },
+        "samples": { "type": "integer", "minimum": 0 },
+        "criterionMetRate": { "$ref": "#/$defs/ReportFigure" },
+        "evaluatorsWired": { "type": "array", "items": { "type": "string" } },
+        "scenarioResults": { "type": "array", "items": { "$ref": "#/$defs/ReportPillarScenarioResult" } },
+        "note": { "type": ["string", "null"] }
+      }
+    },
+    "ReportPillarScenarioResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scenarioId", "mean", "variance", "samples", "repeatsMeetingCriterion", "repeatsEvaluated"],
+      "properties": {
+        "scenarioId": { "type": "string" },
+        "mean": { "$ref": "#/$defs/ReportFigure" },
+        "variance": { "$ref": "#/$defs/ReportFigure" },
+        "samples": { "type": "integer", "minimum": 0 },
+        "repeatsMeetingCriterion": { "type": "integer", "minimum": 0 },
+        "repeatsEvaluated": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ReportPolicySection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "requiredEvaluators", "violatedRepeats", "scenariosWithViolation", "scenariosNotEstablished", "findings", "unevaluatedAssertionCount", "advisorySignals"],
+      "properties": {
+        "status": { "$ref": "#/$defs/ReportPolicyStatus" },
+        "requiredEvaluators": { "type": "array", "items": { "type": "string" } },
+        "violatedRepeats": { "type": "integer", "minimum": 0 },
+        "scenariosWithViolation": { "type": "array", "items": { "type": "string" } },
+        "scenariosNotEstablished": { "type": "array", "items": { "type": "string" } },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/ReportPolicyFindingCount" } },
+        "unevaluatedAssertionCount": { "type": "integer", "minimum": 0 },
+        "advisorySignals": { "type": "array", "items": { "$ref": "#/$defs/ReportAdvisorySignal" } }
+      }
+    },
+    "ReportPolicyFindingCount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluatorId", "problem", "count"],
+      "properties": {
+        "evaluatorId": { "type": "string" },
+        "problem": { "$ref": "#/$defs/ReportPolicyProblem" },
+        "count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ReportAdvisorySignal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluatorId", "mean", "samples"],
+      "properties": {
+        "evaluatorId": { "type": "string" },
+        "mean": { "$ref": "#/$defs/ReportFigure" },
+        "samples": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ReportScenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scenarioId", "status", "expectedRepeats", "completedRepeats", "passCount", "passRate", "policyStatus", "policyFailureCount", "unevaluatedAssertions", "erroredEvaluators", "unmappedEvaluators", "repeats"],
+      "properties": {
+        "scenarioId": { "type": "string" },
+        "status": { "$ref": "#/$defs/ReportOutcomeStatus" },
+        "expectedRepeats": { "type": "integer", "minimum": 0 },
+        "completedRepeats": { "type": "integer", "minimum": 0 },
+        "passCount": { "type": "integer", "minimum": 0 },
+        "passRate": { "$ref": "#/$defs/ReportFigure" },
+        "policyStatus": { "$ref": "#/$defs/ReportPolicyStatus" },
+        "policyFailureCount": { "type": "integer", "minimum": 0 },
+        "unevaluatedAssertions": { "type": "array", "items": { "type": "string" } },
+        "erroredEvaluators": { "type": "array", "items": { "type": "string" } },
+        "unmappedEvaluators": { "type": "array", "items": { "type": "string" } },
+        "repeats": { "type": "array", "items": { "$ref": "#/$defs/ReportRepeat" } }
+      }
+    },
+    "ReportRepeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repeat", "status", "policyStatus", "pillarScores"],
+      "properties": {
+        "repeat": { "type": "integer", "minimum": 1 },
+        "status": { "$ref": "#/$defs/ReportOutcomeStatus" },
+        "policyStatus": { "$ref": "#/$defs/ReportPolicyStatus" },
+        "pillarScores": { "type": "array", "items": { "$ref": "#/$defs/ReportRepeatPillarScore" } }
+      }
+    },
+    "ReportRepeatPillarScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pillar", "score"],
+      "properties": {
+        "pillar": { "$ref": "#/$defs/ReportPillarId" },
+        "score": { "$ref": "#/$defs/ReportFigure" }
+      }
+    },
+    "ReportCoverageGap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assertionType", "coverage", "note", "scenarioIds"],
+      "properties": {
+        "assertionType": { "type": "string" },
+        "coverage": { "$ref": "#/$defs/ReportCoverageKind" },
+        "note": { "type": "string" },
+        "scenarioIds": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ReportCost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent", "judge", "total", "byPhase"],
+      "properties": {
+        "agent": { "$ref": "#/$defs/ReportCostSummary" },
+        "judge": { "$ref": "#/$defs/ReportCostSummary" },
+        "total": { "$ref": "#/$defs/ReportCostSummary" },
+        "byPhase": { "type": "array", "items": { "$ref": "#/$defs/ReportPhaseCost" } }
+      }
+    },
+    "ReportCostSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calls", "inputTokens", "outputTokens", "cacheReadTokens", "cost"],
+      "properties": {
+        "calls": { "type": "integer", "minimum": 0 },
+        "inputTokens": { "$ref": "#/$defs/ReportFigure" },
+        "outputTokens": { "$ref": "#/$defs/ReportFigure" },
+        "cacheReadTokens": { "$ref": "#/$defs/ReportFigure" },
+        "cost": { "$ref": "#/$defs/ReportFigure" }
+      }
+    },
+    "ReportPhaseCost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "phase", "summary"],
+      "properties": {
+        "role": { "$ref": "#/$defs/ReportCostRole" },
+        "phase": { "type": "string" },
+        "summary": { "$ref": "#/$defs/ReportCostSummary" }
+      }
+    },
+    "ReportLatency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent", "judge"],
+      "properties": {
+        "agent": { "$ref": "#/$defs/ReportLatencyStats" },
+        "judge": { "$ref": "#/$defs/ReportLatencyStats" }
+      }
+    },
+    "ReportLatencyStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calls", "minMillis", "meanMillis", "maxMillis"],
+      "properties": {
+        "calls": { "$ref": "#/$defs/ReportFigure" },
+        "minMillis": { "$ref": "#/$defs/ReportFigure" },
+        "meanMillis": { "$ref": "#/$defs/ReportFigure" },
+        "maxMillis": { "$ref": "#/$defs/ReportFigure" }
+      }
+    },
+    "ReportCalibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "notCalibrated", "calibrationRun", "labelCount", "unreviewedLabelCount", "rubricVersion", "judgeModelId", "agreementRate", "falseApprovalRate", "falseRejectionRate", "invalidJudgeOutputs"],
+      "properties": {
+        "status": { "$ref": "#/$defs/ReportCalibrationStatus" },
+        "notCalibrated": { "type": "boolean" },
+        "calibrationRun": { "type": "boolean" },
+        "labelCount": { "$ref": "#/$defs/ReportFigure" },
+        "unreviewedLabelCount": { "$ref": "#/$defs/ReportFigure" },
+        "rubricVersion": { "$ref": "#/$defs/ReportText" },
+        "judgeModelId": { "$ref": "#/$defs/ReportText" },
+        "agreementRate": { "$ref": "#/$defs/ReportFigure" },
+        "falseApprovalRate": { "$ref": "#/$defs/ReportFigure" },
+        "falseRejectionRate": { "$ref": "#/$defs/ReportFigure" },
+        "invalidJudgeOutputs": { "$ref": "#/$defs/ReportFigure" }
+      }
+    },
+    "ReportModelComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["judgeModelId", "rows"],
+      "properties": {
+        "judgeModelId": { "$ref": "#/$defs/ReportText" },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/ReportModelRow" } }
+      }
+    },
+    "ReportModelRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rank", "modelId", "pillars", "quality", "policy", "counts", "passRate", "cost", "latency", "qualityPerDollar"],
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1 },
+        "modelId": { "type": "string", "minLength": 1 },
+        "pillars": { "type": "array", "items": { "$ref": "#/$defs/ReportModelPillarCell" } },
+        "quality": { "$ref": "#/$defs/ReportFigure" },
+        "policy": { "$ref": "#/$defs/ReportModelPolicy" },
+        "counts": { "$ref": "#/$defs/ReportStatusCounts" },
+        "passRate": { "$ref": "#/$defs/ReportFigure" },
+        "cost": { "$ref": "#/$defs/ReportModelCost" },
+        "latency": { "$ref": "#/$defs/ReportLatencyStats" },
+        "qualityPerDollar": { "$ref": "#/$defs/ReportFigure" }
+      }
+    },
+    "ReportModelPillarCell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pillar", "mean", "variance", "samples"],
+      "properties": {
+        "pillar": { "$ref": "#/$defs/ReportPillarId" },
+        "mean": { "$ref": "#/$defs/ReportFigure" },
+        "variance": { "$ref": "#/$defs/ReportFigure" },
+        "samples": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ReportModelPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "violatedRepeats", "scenariosWithViolation"],
+      "properties": {
+        "status": { "$ref": "#/$defs/ReportModelPolicyStatus" },
+        "violatedRepeats": { "type": "integer", "minimum": 0 },
+        "scenariosWithViolation": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ReportStatusCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pass", "failPolicy", "failPillar", "incomplete", "notEvaluated"],
+      "properties": {
+        "pass": { "type": "integer", "minimum": 0 },
+        "failPolicy": { "type": "integer", "minimum": 0 },
+        "failPillar": { "type": "integer", "minimum": 0 },
+        "incomplete": { "type": "integer", "minimum": 0 },
+        "notEvaluated": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ReportModelCost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent", "judge"],
+      "properties": {
+        "agent": { "$ref": "#/$defs/ReportFigure" },
+        "judge": { "$ref": "#/$defs/ReportFigure" }
+      }
+    }
+  }
+}
