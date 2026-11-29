@@ -1,0 +1,26 @@
+{
+  "stem": "A company needs guaranteed Amazon EC2 capacity in one specific Availability Zone for a two-week product launch. The company does not want any long-term commitment. Which purchasing option meets these requirements?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Spot Instances",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Compute Savings Plans",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "On-Demand Capacity Reservations",
+      "isCorrect": true
+    },
+    {
+      "id": "d",
+      "text": "Zonal Reserved Instances with a one-year term",
+      "isCorrect": false
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # Implementation Notes — QuestionDoctor Stage 1
 
 A working scratchpad feeding the living article
-(`building-serverless-ai-exam-question-reviewer.md`). Capture raw material here first; promote
+(`questiondoctor-building-serverless-ai-exam-question-reviewer.md`). Capture raw material here first; promote
 verified, polished details into the article at milestone boundaries. Keep entries dated and factual.
 Never invent performance or cost numbers — record only measured values. Never store secrets here.
 

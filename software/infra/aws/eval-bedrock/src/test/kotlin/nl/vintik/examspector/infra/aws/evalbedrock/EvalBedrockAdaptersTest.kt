@@ -23,9 +23,12 @@ import nl.vintik.examspector.domain.model.QuestionUnderReview
 import nl.vintik.examspector.domain.model.ReviewDimension
 import nl.vintik.examspector.eval.calibration.JudgePortFactory
 import nl.vintik.examspector.eval.cost.TokenUsage
+import nl.vintik.examspector.eval.judge.JudgeCriterionLabel
 import nl.vintik.examspector.eval.judge.JudgeFailureReason
 import nl.vintik.examspector.eval.judge.JudgeLabel
 import nl.vintik.examspector.eval.judge.JudgeOutcome
+import nl.vintik.examspector.eval.judge.JudgeReferenceChunk
+import nl.vintik.examspector.eval.judge.JudgeRubric
 import nl.vintik.examspector.eval.judge.JudgeRubricLoader
 import nl.vintik.examspector.eval.judge.JudgeSubject
 import nl.vintik.examspector.eval.prompt.RevalidationModelPortFactory
@@ -265,6 +268,53 @@ class EvalBedrockAdaptersTest {
         if (rubric.criteria.size > 1) {
             assertEquals(JudgeFailureReason.INCOMPLETE_CRITERIA, assertIs<JudgeOutcome.Failure>(outcome(partial)).reason)
         }
+    }
+
+    private val v3 = JudgeRubricLoader.load("v3").rubric
+
+    private fun v3Json(overall: String, amr: String) = buildString {
+        append("""{"label":"$overall","explanation":"ok","criteria":[""")
+        append(v3.criteria.joinToString(",") { """{"criterionId":"${it.id}","label":"${if (it.id == "ANSWER_MATCHES_REFERENCE") amr else "PASS"}","explanation":"e"}""" })
+        append("]}")
+    }
+
+    @Test
+    fun `NOT_APPLICABLE parses at criterion level, is accepted by v3 and rejected by v1, and is never an overall label`() = runTest {
+        suspend fun outcome(rubric: JudgeRubric, text: String) =
+            ConverseJudgePort(FakeGateway { completed(text) }, "openai.gpt-oss-120b-1:0", "eu.amazon.nova-pro-v1:0").judge(rubric, subject).outcome
+
+        val accepted = assertIs<JudgeOutcome.Verdict>(outcome(v3, v3Json("PASS", "NOT_APPLICABLE"))).verdict
+        assertEquals(JudgeLabel.PASS, accepted.label)
+        assertEquals(JudgeCriterionLabel.NOT_APPLICABLE, accepted.criteria.first { it.criterionId == "ANSWER_MATCHES_REFERENCE" }.label)
+        val v1Na = verdictJson("PASS").replaceFirst("\"label\":\"PASS\",\"explanation\":\"e\"", "\"label\":\"NOT_APPLICABLE\",\"explanation\":\"e\"")
+        assertEquals(JudgeFailureReason.NOT_APPLICABLE_NOT_ALLOWED, assertIs<JudgeOutcome.Failure>(outcome(rubric, v1Na)).reason)
+        assertEquals(JudgeFailureReason.UNPARSEABLE_OUTPUT, assertIs<JudgeOutcome.Failure>(outcome(v3, v3Json("NOT_APPLICABLE", "NOT_APPLICABLE"))).reason)
+    }
+
+    @Test
+    fun `the system prompt renders v3 guidance and the NOT_APPLICABLE rule, and v1 stays without them`() {
+        val prompt = ConverseJudgePort.systemPrompt(v3)
+        assertTrue(prompt.contains(JudgeRubric.GUIDANCE_HEADING))
+        assertTrue(prompt.contains("NOT_APPLICABLE when:"))
+        assertTrue(prompt.contains("NOT_APPLICABLE is allowed only for ANSWER_MATCHES_REFERENCE, and never as the overall label."))
+        assertTrue(prompt.contains("A supplied chunk that was not retrieved is not evidence."))
+        assertFalse(ConverseJudgePort.systemPrompt(rubric).contains("NOT_APPLICABLE"))
+    }
+
+    @Test
+    fun `the user message shows supplied and retrieved chunk ids side by side when the supplied set is known`() {
+        val known = JudgeSubject(
+            "c2", "ORIGINAL", "OUTCOME",
+            retrievedChunks = listOf(JudgeReferenceChunk("r1", "RETRIEVED-TEXT")),
+            suppliedChunkIds = listOf("r1", "s2"),
+        )
+        val message = ConverseJudgePort.userMessage(known)
+        assertTrue(message.contains("<supplied_chunk_ids>r1, s2</supplied_chunk_ids>"))
+        assertTrue(message.contains("<retrieved_chunk_ids>r1</retrieved_chunk_ids>"))
+        assertTrue(message.contains("<retrieved_chunk id=\"r1\">"))
+        val none = ConverseJudgePort.userMessage(known.copy(retrievedChunks = emptyList(), suppliedChunkIds = emptyList()))
+        assertTrue(none.contains("<supplied_chunk_ids>none</supplied_chunk_ids>") && none.contains("<retrieved_chunk_ids>none</retrieved_chunk_ids>"))
+        assertFalse(ConverseJudgePort.userMessage(subject).contains("supplied_chunk_ids"), "legacy subjects carry no supplied set")
     }
 
     @Test

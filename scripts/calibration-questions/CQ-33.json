@@ -1,0 +1,26 @@
+{
+  "stem": "A team wants to run a containerized batch job every night. The team does not want to provision or manage servers or clusters of Amazon EC2 instances. Which option should the team use?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon ECS tasks on AWS Fargate",
+      "isCorrect": true
+    },
+    {
+      "id": "b",
+      "text": "Amazon ECS tasks on an EC2 Auto Scaling group",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "An Amazon Lightsail instance that runs Docker",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "EC2 Spot Instances in an Auto Scaling group",
+      "isCorrect": false
+    }
+  ]
+}

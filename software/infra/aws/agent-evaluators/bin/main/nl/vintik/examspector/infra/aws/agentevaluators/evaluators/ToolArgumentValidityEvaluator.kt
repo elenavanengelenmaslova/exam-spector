@@ -52,11 +52,13 @@ class ToolArgumentValidityEvaluator : CodeEvaluator {
         val root = parse(raw) as? JsonObject ?: return listOf("arguments not a JSON object")
         val issues = mutableListOf<String>()
         when (requireNotNull(call.tool)) {
-            ToolName.REVIEW_QUESTION -> {
-                question(root, "", requireExplanation = false, issues)
-                root["examContext"]?.let { examContext(it, "examContext", issues) }
+            ToolName.REVIEW_QUESTION, ToolName.VALIDATE_QUESTION_STRUCTURE -> {
+                // F-006/F-007: these tools take only the inspection id and load the stored original. A question
+                // payload in the arguments is the agent trying to supply its own copy, which is invalid.
+                text(root, "inspectionId", issues, required = true, format = INSPECTION_ID_FORMAT)
+                listOf("stem", "options", "format", "examContext").filter { it in root }
+                    .forEach { issues += "$it not accepted (the original is loaded from the store)" }
             }
-            ToolName.VALIDATE_QUESTION_STRUCTURE -> question(root, "", requireExplanation = false, issues)
             ToolName.FETCH_REFERENCE_CHUNK -> {
                 text(root, "inspectionId", issues, required = true, format = INSPECTION_ID_FORMAT)
                 text(root, "chunkId", issues, required = true, format = CHUNK_ID_FORMAT)

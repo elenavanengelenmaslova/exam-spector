@@ -1,0 +1,43 @@
+{
+  "stem": "A company runs application servers on Amazon EC2 instances in private subnets of a VPC. The servers must download software updates from the internet, and hosts on the internet must not be able to start connections to the servers. Which solution meets these requirements?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Create a NAT gateway in a public subnet and route the private subnets' internet traffic to it.",
+      "isCorrect": true,
+      "explanation": "A NAT gateway lets instances in private subnets reach the internet, and hosts on the internet cannot start connections through it."
+    },
+    {
+      "id": "b",
+      "text": "Create a gateway VPC endpoint for Amazon S3 and add it to the private subnets' route tables.",
+      "isCorrect": false,
+      "explanation": "A gateway endpoint reaches Amazon S3 only, not other hosts on the internet."
+    },
+    {
+      "id": "c",
+      "text": "Add an inbound security group rule that allows HTTPS from 0.0.0.0/0 to the servers.",
+      "isCorrect": false,
+      "explanation": "An inbound rule lets internet hosts start connections, which the requirement forbids, and it adds no route to the internet."
+    },
+    {
+      "id": "d",
+      "text": "Assign an Elastic IP address to each server and keep the servers in the private subnets.",
+      "isCorrect": false,
+      "explanation": "A private subnet has no route to an internet gateway, so an Elastic IP address alone gives the servers no internet access."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Solutions Architect - Associate",
+    "examCode": "SAA-C03",
+    "targetDifficulty": "ASSOCIATE",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; single-answer items have four options; multiple-response items end with '(Select TWO.)' and have five options; options are parallel in form and similar in length."
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "nat-notes",
+      "text": "A NAT gateway in a public subnet lets instances in private subnets connect to services outside the VPC. Hosts outside the VPC cannot start connections with those instances through the NAT gateway.",
+      "source": "calibration notes"
+    }
+  ]
+}

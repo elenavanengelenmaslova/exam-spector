@@ -87,16 +87,21 @@ class IamContractTest {
                 a.startsWith("dynamodb:") && WRITE_PREFIXES.any { a.removePrefix("dynamodb:").startsWith(it) }
             }
             assertEquals(emptyList(), writes, "$role must not hold a table write")
-            assertEquals(emptyList(), ownerActions(template, role).filter { it.startsWith("dynamodb:") && role != TOOL_ROLES["fetch_reference_chunk"] }, "$role must hold no table action")
+            assertEquals(emptyList(), ownerActions(template, role).filter { it.startsWith("dynamodb:") && role !in TABLE_READER_ROLES }, "$role must hold no table action")
         }
     }
 
     @Test
-    fun `fetch role holds GetItem only and review validate revalidate hold no table action`() {
-        assertEquals(setOf("dynamodb:getitem"), ownerActions(template, "FetchReferenceChunkFunctionRole").filter { it.startsWith("dynamodb:") }.toSet())
-        listOf("review_question", "validate_question_structure", "revalidate_corrected_question").forEach {
-            assertEquals(emptySet(), ownerActions(template, TOOL_ROLES.getValue(it)).filter { a -> a.startsWith("dynamodb:") }.toSet())
+    fun `fetch review and validate hold GetItem only and revalidate holds no table action`() {
+        // F-006/F-007: review and validate load the stored original by inspection id, so they read one item and write nothing.
+        listOf("fetch_reference_chunk", "review_question", "validate_question_structure").forEach {
+            assertEquals(
+                setOf("dynamodb:getitem"),
+                ownerActions(template, TOOL_ROLES.getValue(it)).filter { a -> a.startsWith("dynamodb:") }.toSet(),
+                it,
+            )
         }
+        assertEquals(emptySet(), ownerActions(template, TOOL_ROLES.getValue("revalidate_corrected_question")).filter { a -> a.startsWith("dynamodb:") }.toSet())
     }
 
     @Test
@@ -241,6 +246,8 @@ class IamContractTest {
     }
 
     private companion object {
+        /** Tool roles allowed one `GetItem` on the inspection table: fetch (chunks) and review/validate (the stored original). */
+        val TABLE_READER_ROLES = setOf("FetchReferenceChunkFunctionRole", "ReviewQuestionFunctionRole", "ValidateQuestionStructureFunctionRole")
         const val RUNTIME_COMMAND = "bedrock-agentcore:invokeagentruntimecommand"
         class WildcardShape(val kind: Kind, val actions: Set<String>, val conditionKeys: List<String> = emptyList())
 
@@ -375,10 +382,12 @@ class IamContractTest {
             }
             // DynamoDB per tool.
             fun ddb(tool: String) = ownerActions(template, TOOL_ROLES.getValue(tool)).filter { it.startsWith("dynamodb:") }.toSet()
-            listOf("review_question", "validate_question_structure", "revalidate_corrected_question").forEach {
-                if (ddb(it).isNotEmpty()) problems += "$it role must have no DynamoDB access, has ${ddb(it)}"
+            if (ddb("revalidate_corrected_question").isNotEmpty()) {
+                problems += "revalidate_corrected_question role must have no DynamoDB access, has ${ddb("revalidate_corrected_question")}"
             }
-            if (ddb("fetch_reference_chunk") != setOf("dynamodb:getitem")) problems += "fetch_reference_chunk must be exactly dynamodb:GetItem"
+            listOf("fetch_reference_chunk", "review_question", "validate_question_structure").forEach {
+                if (ddb(it) != setOf("dynamodb:getitem")) problems += "$it DynamoDB access must be exactly dynamodb:GetItem, has ${ddb(it)}"
+            }
             val writers = TOOL_ROLES.filterValues { role ->
                 ownerActions(template, role).any { a -> a.startsWith("dynamodb:") && WRITE_PREFIXES.any { a.removePrefix("dynamodb:").startsWith(it) } }
             }.keys

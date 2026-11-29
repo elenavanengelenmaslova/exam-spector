@@ -38,6 +38,9 @@ class ReportLabellingAuditTest {
     /** Plain counts and ordinals. Anything else numeric must be a [ReportFigure]. */
     private val countFields = setOf(
         "ReportDocument.schemaVersion",
+        // Tool calls of one repeat, counted from its spans (task 17.6).
+        "ReportToolCallCounts.total", "ReportToolCallCounts.unauthorizedAttempted",
+        "ReportToolCallCounts.unauthorizedExecuted", "ReportToolCallCounts.notSucceeded",
         "ReportMetadata.repeats", "ReportMetadata.scenarioCount",
         "ReportPillarSection.samples",
         "ReportPillarScenarioResult.samples", "ReportPillarScenarioResult.repeatsMeetingCriterion",

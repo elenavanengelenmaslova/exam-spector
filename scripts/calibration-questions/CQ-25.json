@@ -1,0 +1,36 @@
+{
+  "stem": "A media company stores raw video files in Amazon S3. The files are never read after 90 days but must be kept for seven years for compliance. When a file is needed, a retrieval time of up to 12 hours is acceptable. Which solution stores the files at the LOWEST cost after 90 days?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Add an S3 Lifecycle rule that moves the files to S3 Standard-IA after 90 days.",
+      "isCorrect": false,
+      "explanation": "S3 Standard-IA suits data that is read infrequently but needs millisecond access; it costs more per GB than the archive storage classes."
+    },
+    {
+      "id": "b",
+      "text": "Add an S3 Lifecycle rule that moves the files to S3 One Zone-IA after 90 days.",
+      "isCorrect": false,
+      "explanation": "S3 One Zone-IA is cheaper than Standard-IA but costs more per GB than the archive storage classes, and it keeps the data in one Availability Zone."
+    },
+    {
+      "id": "c",
+      "text": "Add an S3 Lifecycle rule that moves the files to S3 Glacier Deep Archive after 90 days.",
+      "isCorrect": true,
+      "explanation": "S3 Glacier Deep Archive is the lowest-cost storage class, and its standard retrievals complete within 12 hours."
+    },
+    {
+      "id": "d",
+      "text": "Add an S3 Lifecycle rule that moves the files to S3 Glacier Instant Retrieval after 90 days.",
+      "isCorrect": false,
+      "explanation": "S3 Glacier Instant Retrieval gives millisecond access, which this workload does not need, at a higher storage price than Glacier Deep Archive."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Solutions Architect - Associate",
+    "examCode": "SAA-C03",
+    "targetDifficulty": "ASSOCIATE",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; single-answer items have four options; multiple-response items end with '(Select TWO.)' and have five options; options are parallel in form and similar in length."
+  }
+}

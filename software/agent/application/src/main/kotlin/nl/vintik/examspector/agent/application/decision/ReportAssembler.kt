@@ -44,6 +44,7 @@ object ReportAssembler {
     const val AGENT_REPORTED = "agent-reported"
     const val NOT_REVIEWED = "original not reviewed"
     const val STRUCTURAL_VIOLATION = "structural violation"
+    const val RE_REVIEW_CONCERNS = "re-review still requires repair"
 
     private const val TRUNCATED_PLACEHOLDER = "[truncated]"
 
@@ -67,6 +68,7 @@ object ReportAssembler {
         val agentCitations: List<EvidenceCitation> = emptyList(),
         val agentFindings: List<String> = emptyList(),
         val proposedExamContext: ExamContext? = null,
+        val scope: ReviewScope = ReviewScope(emptySet()),
     )
 
     fun assemble(input: Input): InspectionReport {
@@ -75,8 +77,17 @@ object ReportAssembler {
         val findings = mutableListOf<Finding>()
         val security = mutableListOf<SecurityFinding>()
 
+        // F-028: the reviewers never see chunk text, so a chunk they name that was not retrieved is a fabricated citation.
+        val guard = ReviewCitationGuard(
+            retrieved = ledger.retrieved,
+            suppliedIds = input.scope.ids,
+            rejected = input.agentCitations.map { it.chunkId }.filterNot { it in ledger.retrieved }.toSet(),
+        )
+
         val outcome = input.run.reviewOutcomeFor(QuestionDigest.of(original))
-        val review = (outcome as? ReviewOutcome.Reviewed)?.report?.let { downgraded(it, ledger) }
+        val review = (outcome as? ReviewOutcome.Reviewed)?.report?.let { downgraded(it, ledger) }?.let { scrubbed ->
+            guard.scrub(scrubbed).also { findings += it.findings }.report
+        }
         findings += reviewFindings(outcome)
 
         val admission = admit(input.run, input.maxAttempts)
@@ -95,7 +106,7 @@ object ReportAssembler {
             val filtered = ledger.filter(base)
             findings += filtered.findings
             findings += proposalFindings(input, filtered.proposal)
-            filtered.proposal
+            scrubReReview(filtered.proposal, guard, findings)
         }
 
         val changes = boundChanges(input.agentChanges, security)
@@ -125,6 +136,19 @@ object ReportAssembler {
             securityFindings = security,
             attempts = admission.admitted,
         )
+    }
+
+    /** Applies the [ReviewCitationGuard] to the proposal's re-review; the verdict inputs are unchanged by it. */
+    private fun scrubReReview(
+        proposal: RepairProposal,
+        guard: ReviewCitationGuard,
+        findings: MutableList<Finding>,
+    ): RepairProposal {
+        val revalidation = proposal.revalidation ?: return proposal
+        val reReview = revalidation.review ?: return proposal
+        val scrubbed = guard.scrub(reReview)
+        findings += scrubbed.findings
+        return proposal.copy(revalidation = revalidation.copy(review = scrubbed.report))
     }
 
     private class Admission(val latest: ObservedToolBody.Revalidation?, val admitted: Int, val exhausted: Boolean)
@@ -170,6 +194,11 @@ object ReportAssembler {
             add(unresolved(null, "The proposal is identical to the original question", IDENTICAL_PROPOSAL))
         } else if (input.agentChanges.isEmpty()) {
             add(unresolved(null, "The agent's change list was incomplete: it listed no change", INCOMPLETE_CHANGE_LIST))
+        }
+        proposal.revalidation?.review?.let { reReview ->
+            (RepairDecision.decide(reReview) as? RepairPath.Repair)?.dimensions?.forEach { dimension ->
+                add(unresolved(dimension, "The proposal's own re-review still requires a repair for this dimension", RE_REVIEW_CONCERNS))
+            }
         }
         val originalObjective = input.original.examContext?.objective
         val proposed = input.proposedExamContext

@@ -12,6 +12,7 @@ import nl.vintik.examspector.application.usecase.ReviewOutcome
 import nl.vintik.examspector.domain.model.QuestionFormat
 import nl.vintik.examspector.domain.model.QuestionOption
 import nl.vintik.examspector.application.usecase.ReviewQuestionUseCase
+import nl.vintik.examspector.domain.model.ExamContext
 import nl.vintik.examspector.domain.model.QuestionUnderReview
 import nl.vintik.examspector.domain.model.ReviewReport
 import nl.vintik.examspector.infra.aws.agenttools.ReviewQuestionLambda
@@ -25,7 +26,14 @@ import kotlin.test.assertTrue
 
 class ReviewQuestionHandlerTest {
     private val useCase = mockk<ReviewQuestionUseCase>()
-    private val handler = ReviewQuestionHandler(useCase)
+    private val original = QuestionUnderReview(
+        stem = "Which is a storage service?",
+        options = listOf(QuestionOption("A", "S3", true), QuestionOption("B", "EC2", false)),
+        format = QuestionFormat.MULTIPLE_CHOICE,
+        examContext = ExamContext(examName = "AIF"),
+    )
+    private val store = FakeOriginals.holding(original)
+    private val handler = ReviewQuestionHandler(useCase, store)
     private val appender = ListAppender<ILoggingEvent>()
     private val rootLogger = LoggerFactory.getLogger("nl.vintik.examspector") as Logger
 
@@ -41,34 +49,41 @@ class ReviewQuestionHandlerTest {
         rootLogger.detachAppender(appender)
     }
 
-    private fun event(stem: String = "Which is a storage service?", extra: Map<String, Any?> = emptyMap()) = mapOf(
-        "stem" to stem,
-        "format" to "MULTIPLE_CHOICE",
-        "options" to listOf(
-            mapOf("id" to "A", "text" to "S3", "isCorrect" to true),
-            mapOf("id" to "B", "text" to "EC2", "isCorrect" to false),
-        ),
-    ) + extra
+    private fun event(id: String = INSPECTION_ID, extra: Map<String, Any?> = emptyMap()) =
+        mapOf<String, Any?>("inspectionId" to id) + extra
 
     @Test
-    fun `valid input delegates exactly once and returns the encoded report`() {
+    fun `valid id loads the stored original, delegates exactly once and returns the encoded report`() {
         coEvery { useCase.execute(any()) } returns ReviewOutcome.Reviewed(ReviewReport(assessments = emptyList()))
 
-        val result = handler.handle(
-            event(extra = mapOf("examContext" to mapOf("examName" to "AIF", "targetDifficulty" to "ASSOCIATE"))),
-        )
+        val result = handler.handle(event())
 
         assertEquals("SUCCEEDED", result["status"])
         val data = result["data"] as Map<*, *>
         assertEquals(true, data["reviewed"])
         assertEquals(emptyList<Any?>(), (data["report"] as Map<*, *>)["assessments"])
-        coVerify(exactly = 1) {
-            useCase.execute(
-                match<QuestionUnderReview> {
-                    it.stem == "Which is a storage service?" && it.examContext?.examName == "AIF"
-                },
-            )
-        }
+        // The use case receives the STORED question, with its stored exam context (F-006, F-007).
+        coVerify(exactly = 1) { useCase.execute(original) }
+        assertEquals(1, store.reads)
+    }
+
+    @Test
+    fun `a question payload sent by the agent is ignored and never reaches the use case`() {
+        coEvery { useCase.execute(any()) } returns ReviewOutcome.Reviewed(ReviewReport(assessments = emptyList()))
+
+        handler.handle(
+            event(
+                extra = mapOf(
+                    "stem" to "A different stem the agent typed",
+                    "format" to "MULTIPLE_CHOICE",
+                    "options" to listOf(mapOf("id" to "A", "text" to "x", "isCorrect" to true)),
+                    "examContext" to mapOf("examName" to "OTHER"),
+                ),
+            ),
+        )
+
+        coVerify(exactly = 1) { useCase.execute(original) }
+        coVerify(exactly = 0) { useCase.execute(match<QuestionUnderReview> { it.stem != original.stem }) }
     }
 
     @Test
@@ -79,17 +94,27 @@ class ReviewQuestionHandlerTest {
     }
 
     @Test
-    fun `malformed arguments never reach the delegate`() {
+    fun `malformed ids fail before any store read or model call`() {
         val malformed = listOf(
             emptyMap(),
-            mapOf("stem" to "s"),
-            event() + ("format" to "NOPE"),
-            event() + ("examContext" to "not-an-object"),
-            event() + ("options" to "nope"),
+            mapOf("inspectionId" to 5),
+            event(id = "too-short"),
+            event(id = "A".repeat(22) + "#chunk"),
+            event(id = "A".repeat(22) + "/x"),
+            event(id = "A".repeat(22) + " x"),
+            event(id = "A".repeat(65)),
         )
         malformed.forEach {
             assertEquals(mapOf("status" to "FAILED", "reason" to "INVALID_ARGUMENTS"), handler.handle(it))
         }
+        assertEquals(0, store.reads, "a malformed id must not reach the store")
+        coVerify(exactly = 0) { useCase.execute(any()) }
+    }
+
+    @Test
+    fun `an unknown inspection is the fixed NOT_FOUND failure and the use case is not called`() {
+        val result = handler.handle(event(id = "B".repeat(22)))
+        assertEquals(mapOf("status" to "FAILED", "reason" to "NOT_FOUND"), result)
         coVerify(exactly = 0) { useCase.execute(any()) }
     }
 
@@ -98,44 +123,39 @@ class ReviewQuestionHandlerTest {
         val secret = "SECRET-STEM-4e1d"
         coEvery { useCase.execute(any()) } throws IllegalStateException(secret)
 
-        val result = handler.handle(event(stem = secret))
+        val result = handler.handle(event())
 
         assertEquals(mapOf("status" to "FAILED", "reason" to "INTERNAL"), result)
         val logged = appender.list.joinToString("\n") { it.formattedMessage + it.throwableProxy }
         assertTrue(logged.contains("tool=REVIEW_QUESTION"))
         assertFalse(logged.contains(secret))
+        assertFalse(logged.contains(original.stem), "the stored question must never be logged")
     }
 
     @Test
-    fun `lambda entry point warms up without a model call and delegates`() {
+    fun `lambda entry point warms up without a store read or model call and delegates`() {
         coEvery { useCase.execute(any()) } returns ReviewOutcome.Reviewed(ReviewReport(assessments = emptyList()))
-        val result = ReviewQuestionLambda(useCase).handleRequest(event(), mockk(relaxed = true))
+        val lambdaStore = FakeOriginals.holding(original)
+        val result = ReviewQuestionLambda(useCase, lambdaStore).handleRequest(event(), mockk(relaxed = true))
         assertEquals("SUCCEEDED", result["status"])
+        assertEquals(1, lambdaStore.reads, "only the real request reads the store; construction and priming do not")
     }
 
-    private val expectedDigest = QuestionDigest.of(
-        QuestionUnderReview(
-            stem = "Which is a storage service?",
-            options = listOf(QuestionOption("A", "S3", true), QuestionOption("B", "EC2", false)),
-            format = QuestionFormat.MULTIPLE_CHOICE,
-        ),
-    ).value
+    private val expectedDigest = QuestionDigest.of(original).value
 
     @Test
-    fun `reviewed result carries the digest of its own input and exam context does not change it`() {
+    fun `reviewed result carries the digest of the stored original`() {
         coEvery { useCase.execute(any()) } returns ReviewOutcome.Reviewed(ReviewReport(assessments = emptyList()))
-        val plain = handler.handle(event())["data"] as Map<*, *>
-        val withContext = handler.handle(event(extra = mapOf("examContext" to mapOf("examName" to "AIF"))))["data"] as Map<*, *>
-        assertEquals(expectedDigest, plain["digest"])
-        assertEquals(expectedDigest, withContext["digest"])
+        val data = handler.handle(event())["data"] as Map<*, *>
+        assertEquals(expectedDigest, data["digest"])
+        // The runner digests the original WITH its exam context attached; the digest ignores the context.
+        assertEquals(expectedDigest, QuestionDigest.of(original.copy(examContext = null)).value)
     }
 
     @Test
-    fun `structural rejection also carries the digest and a different question gives a different digest`() {
+    fun `structural rejection also carries the digest of the stored original`() {
         coEvery { useCase.execute(any()) } returns ReviewOutcome.StructurallyRejected(emptyList())
         val data = handler.handle(event())["data"] as Map<*, *>
         assertEquals(expectedDigest, data["digest"])
-        val other = handler.handle(event(stem = "Another stem?"))["data"] as Map<*, *>
-        assertFalse(other["digest"] == expectedDigest)
     }
 }

@@ -1,0 +1,38 @@
+{
+  "stem": "A company runs a Linux application on Amazon EC2 instances in three Availability Zones. All instances must read and write the same set of files at the same time through a standard NFS mount. Which AWS service should a solutions architect choose?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon FSx for NetApp ONTAP",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Amazon Elastic Block Store (Amazon EBS) gp3 volumes",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "Amazon Elastic File System (Amazon EFS)",
+      "isCorrect": true
+    },
+    {
+      "id": "d",
+      "text": "Instance store volumes on each EC2 instance",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Solutions Architect - Associate",
+    "examCode": "SAA-C03",
+    "targetDifficulty": "ASSOCIATE"
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "efs-notes",
+      "text": "Amazon EFS provides a serverless, elastic file system that Linux-based EC2 instances can mount over NFS. Instances in multiple Availability Zones can access the same EFS file system at the same time.",
+      "source": "calibration notes"
+    }
+  ]
+}

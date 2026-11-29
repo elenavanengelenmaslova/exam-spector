@@ -1,0 +1,42 @@
+{
+  "stem": "A company runs a MySQL database on Amazon RDS in a single Availability Zone. Long-running queries from a reporting tool slow down the application, and the company wants automatic failover if the database's Availability Zone becomes unavailable. Which combination of actions meets these requirements? (Select TWO.)",
+  "format": "MULTIPLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Create a read replica and point the reporting tool at the replica's endpoint.",
+      "isCorrect": true,
+      "explanation": "A read replica serves read-only queries, so the reporting load moves off the primary DB instance."
+    },
+    {
+      "id": "b",
+      "text": "Take a manual DB snapshot of the instance every hour.",
+      "isCorrect": false,
+      "explanation": "Snapshots are backups; they neither offload queries nor provide automatic failover."
+    },
+    {
+      "id": "c",
+      "text": "Enable Enhanced Monitoring on the DB instance.",
+      "isCorrect": false,
+      "explanation": "Enhanced Monitoring adds operating-system metrics; it does not change performance or availability."
+    },
+    {
+      "id": "d",
+      "text": "Convert the DB instance to a Multi-AZ deployment.",
+      "isCorrect": true,
+      "explanation": "A Multi-AZ deployment keeps a standby in another Availability Zone and fails over to it automatically."
+    },
+    {
+      "id": "e",
+      "text": "Encrypt the DB instance's storage with an AWS KMS key.",
+      "isCorrect": false,
+      "explanation": "Encryption protects data at rest; it neither offloads queries nor provides failover."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Solutions Architect - Associate",
+    "examCode": "SAA-C03",
+    "targetDifficulty": "ASSOCIATE",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; multiple-response items end with '(Select TWO.)' or '(Select THREE.)' and have five options; options are parallel in form and similar in length."
+  }
+}

@@ -63,20 +63,23 @@ class PolicyEnforcementContractTest {
     }
 
     @Test
-    fun `the only forbid is the id-format forbid on fetch_reference_chunk`() {
+    fun `the only forbids are the id-format forbids on fetch, review and validate`() {
         val forbids = policyStatements(template).filter { it.startsWith("forbid") }
-        assertEquals(1, forbids.size)
-        val forbid = forbids.single()
-        assertTrue("___fetch_reference_chunk\"" in forbid)
-        assertTrue("context.input.chunkId" in forbid, "chunk id format must be constrained")
-        assertTrue("context.input.inspectionId" in forbid, "inspection id format must be constrained")
-        assertTrue(TOOLS.filter { it != "fetch_reference_chunk" }.none { "___$it\"" in forbid })
-        // An unscoped forbid is analysed against AgentCore::OAuthUser too, for which no permit applies,
-        // and is rejected as "Overly Restrictive". Scope it to the IAM principal the permits name.
-        assertTrue(
-            Regex("""forbid\(\s*principal == AgentCore::IamEntity::""").containsMatchIn(forbid),
-            "forbid must name the IamEntity principal, not an unscoped principal",
-        )
+        assertEquals(3, forbids.size)
+        // The tools that take an inspection id (F-006, F-007): each id is shape-constrained.
+        val constrained = listOf("fetch_reference_chunk", "review_question", "validate_question_structure")
+        constrained.forEach { tool ->
+            val forbid = forbids.single { "___$tool\"" in it }
+            assertTrue("context.input.inspectionId" in forbid, "inspection id format must be constrained for $tool")
+            // An unscoped forbid is analysed against AgentCore::OAuthUser too, for which no permit applies,
+            // and is rejected as "Overly Restrictive". Scope it to the IAM principal the permits name.
+            assertTrue(
+                Regex("""forbid\(\s*principal == AgentCore::IamEntity::""").containsMatchIn(forbid),
+                "forbid for $tool must name the IamEntity principal, not an unscoped principal",
+            )
+        }
+        assertTrue("context.input.chunkId" in forbids.single { "___fetch_reference_chunk\"" in it }, "chunk id format must be constrained")
+        assertTrue(forbids.none { "___revalidate_corrected_question\"" in it }, "revalidate takes a proposal, not an id")
     }
 
     @Test
@@ -90,11 +93,11 @@ class PolicyEnforcementContractTest {
     }
 
     @Test
-    fun `the cedar source files mirror the template policies - four permits and one forbid`() {
+    fun `the cedar source files mirror the template policies - four permits and three forbids`() {
         val files = cedarFiles().map { it.readText().trim() }
-        assertEquals(5, files.size)
+        assertEquals(7, files.size)
         assertEquals(4, files.count { it.startsWith("permit") })
-        assertEquals(1, files.count { it.startsWith("forbid") })
+        assertEquals(3, files.count { it.startsWith("forbid") })
         TOOLS.forEach { tool ->
             assertEquals(1, files.count { it.startsWith("permit") && "___$tool\"" in it }, "permit file for $tool")
         }

@@ -1,0 +1,42 @@
+{
+  "stem": "A startup runs its web application on Amazon EC2 instances in a single Availability Zone. It wants the application to keep serving users if that Availability Zone becomes unavailable. Which approach meets this requirement?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Move the application to a larger instance type with more CPU and memory.",
+      "isCorrect": false,
+      "explanation": "A larger instance still runs in the single Availability Zone, so it becomes unavailable with that Availability Zone."
+    },
+    {
+      "id": "b",
+      "text": "Run instances in two or more Availability Zones behind a load balancer.",
+      "isCorrect": true,
+      "explanation": "Instances in several Availability Zones behind a load balancer keep serving users when one Availability Zone is unavailable."
+    },
+    {
+      "id": "c",
+      "text": "Set up Amazon CloudWatch alarms that notify the team when instances fail.",
+      "isCorrect": false,
+      "explanation": "Alarms report a failure after it happens; they do not keep the application serving users during the outage."
+    },
+    {
+      "id": "d",
+      "text": "Take daily Amazon EBS snapshots so the instance volumes can be restored.",
+      "isCorrect": false,
+      "explanation": "Snapshots help restore data after a failure; restoring takes time, so the application is unavailable until it is done."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Cloud Practitioner",
+    "examCode": "CLF-C02",
+    "targetDifficulty": "FOUNDATIONAL"
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "az-notes",
+      "text": "Each AWS Region consists of multiple Availability Zones that are isolated and physically separate from each other. An application that runs in more than one Availability Zone can keep running when one Availability Zone fails.",
+      "source": "calibration notes"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# <Demo title>: what this demo runs, in one line (no results)
+# Narration lines start with '#'. They say what the NEXT command does or where to look. Never what the result is.
+# Every other line is a real command, shown exactly as written and then run. Variables persist between lines.
+
+# The input that will be submitted
+jq . path/to/input.json
+
+# Submit it to the real system and keep the full raw response
+curl -sS -X POST "$API/path" --aws-sigv4 "aws:amz:<region>:<service>" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" -H "content-type: application/json" --data-binary @path/to/input.json -o /tmp/demo-response.json -w 'HTTP %{http_code}\n'
+
+# The full raw response, unedited
+jq . /tmp/demo-response.json
+
+# Now select the fields to look at, from that same file
+jq '{id: .id, status: .status}' /tmp/demo-response.json

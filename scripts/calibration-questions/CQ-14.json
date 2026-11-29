@@ -1,0 +1,36 @@
+{
+  "stem": "A developer's order workers read messages from an Amazon SQS standard queue. Some orders are processed twice, and orders are not always processed in the sequence in which they were sent. Which statements explain this behavior? (Select TWO.)",
+  "format": "MULTIPLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "The visibility timeout is longer than the time the workers need to process a message.",
+      "isCorrect": true
+    },
+    {
+      "id": "b",
+      "text": "Long polling is turned off, which disables the queue's exactly-once processing.",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "Standard queues provide at-least-once delivery, so a message can be delivered more than once.",
+      "isCorrect": true
+    },
+    {
+      "id": "d",
+      "text": "The message retention period of the queue is set to its minimum value.",
+      "isCorrect": false
+    },
+    {
+      "id": "e",
+      "text": "Standard queues provide best-effort ordering, so messages can be delivered out of order.",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Developer - Associate",
+    "examCode": "DVA-C02",
+    "targetDifficulty": "ASSOCIATE"
+  }
+}

@@ -47,13 +47,24 @@ class ToolSchemaGeneratorTest {
     }
 
     @Test
+    fun `review and validate take only the inspection id so the agent cannot supply its own copy of the question`() {
+        listOf(ToolName.REVIEW_QUESTION, ToolName.VALIDATE_QUESTION_STRUCTURE).forEach { tool ->
+            val schema = inputSchema(tool)
+            assertEquals(listOf("inspectionId"), required(schema), "$tool")
+            assertEquals(setOf("inspectionId"), schema["properties"]!!.jsonObject.keys, "$tool")
+        }
+    }
+
+    @Test
     fun `optional elements are not required and nested lists and enums are described`() {
-        val schema = inputSchema(ToolName.REVIEW_QUESTION)
-        assertEquals(listOf("stem", "options", "format"), required(schema))
+        val schema = inputSchema(ToolName.REVALIDATE_CORRECTED_QUESTION)
+        assertEquals(listOf("question"), required(schema))
         val props = schema["properties"]!!.jsonObject
-        assertEquals("array", props["options"]!!.jsonObject["type"]!!.jsonPrimitive.content)
-        assertEquals("object", props["options"]!!.jsonObject["items"]!!.jsonObject["type"]!!.jsonPrimitive.content)
-        val format = props["format"]!!.jsonObject
+        val question = props["question"]!!.jsonObject
+        val questionProps = question["properties"]!!.jsonObject
+        assertEquals("array", questionProps["options"]!!.jsonObject["type"]!!.jsonPrimitive.content)
+        assertEquals("object", questionProps["options"]!!.jsonObject["items"]!!.jsonObject["type"]!!.jsonPrimitive.content)
+        val format = questionProps["format"]!!.jsonObject
         assertEquals("string", format["type"]!!.jsonPrimitive.content)
         assertTrue(format["description"]!!.jsonPrimitive.content.contains("MULTIPLE_CHOICE"))
         assertEquals("object", props["examContext"]!!.jsonObject["type"]!!.jsonPrimitive.content)

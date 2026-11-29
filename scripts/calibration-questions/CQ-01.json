@@ -1,0 +1,38 @@
+{
+  "stem": "A security team needs to find out which IAM user deleted a security group in the company's AWS account yesterday, and from which IP address the request was made. Which AWS service should the team use?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "AWS Trusted Advisor",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Amazon CloudWatch metrics",
+      "isCorrect": true
+    },
+    {
+      "id": "c",
+      "text": "Amazon Inspector",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "AWS CloudTrail",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Cloud Practitioner",
+    "examCode": "CLF-C02",
+    "targetDifficulty": "FOUNDATIONAL"
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "cloudtrail-events",
+      "text": "AWS CloudTrail records actions taken by users, roles and AWS services as events, including actions taken in the AWS Management Console, the AWS CLI and the AWS SDKs. Each event records who made the request, when it was made and the source IP address.",
+      "source": "calibration notes"
+    }
+  ]
+}

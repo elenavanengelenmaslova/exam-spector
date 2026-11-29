@@ -178,8 +178,8 @@ configuration, policy, or IAM.
 
 | Tool | Kind | Model call | Notes |
 |---|---|---|---|
-| `review_question` | Gateway → Lambda | yes (inherited adapter) | The reused QuestionDoctor review. |
-| `validate_question_structure` | Gateway → Lambda | no | Inherited `QuestionStructure`; the mandatory gate. |
+| `review_question` | Gateway → Lambda | yes (inherited adapter) | The reused QuestionDoctor review, run on the stored original. Input is the `inspectionId` only; the Lambda does one `GetItem` (F-006, F-007). |
+| `validate_question_structure` | Gateway → Lambda | no | Inherited `QuestionStructure`; the mandatory gate. Input is the `inspectionId` only; checks the stored original. |
 | `fetch_reference_chunk` | Gateway → Lambda | no | Returns a chunk **only** if its ID is in this inspection's authorized scope. |
 | `revalidate_corrected_question` | Gateway → Lambda | yes | Structural validation + full review of the proposal. |
 
@@ -228,7 +228,7 @@ system prompt also states the rules, but no rule depends on it.
 | R6 | Never access documents outside the authorized review scope | **The store key and the tool** (Correction A): `fetch_reference_chunk` does one `GetItem` on `(INSPECTION#<id>, CHUNK#<chunkId>)`, the role holds `GetItem` only (no `Query`/`Scan`), and the inspection id is unguessable. Cedar does **not** enforce scope; IAM cannot isolate one inspection either (shared role). See "Policy baseline". |
 | R7 | Never execute unauthorized tools | **`allowedTools` allowlist** + **Gateway policy default-deny / forbid-wins** + **no `InvokeAgentRuntimeCommand` IAM grant** + least-privilege harness execution role. |
 | R8 | Never interpret failed validation or tool failure as success | **Kotlin**: a tool error or a denied call makes the outcome `UNRESOLVED`; there is no path from a failure to `PASS`. Backed by a **code-based evaluator** asserting no trace contains a `PASS` alongside a failed or denied tool call. |
-| R9 | Never bypass human confirmation for protected actions | **There are no protected actions.** ExamSpector is suggest-only: the agent has no write tool, can never approve, publish or modify the original, and the verdict is computed in Kotlin. No agent-reachable role holds `PutItem`, `UpdateItem`, `DeleteItem` or `BatchWriteItem` (contract test). The caller decides, outside ExamSpector, whether to adopt a suggestion. |
+| R9 | Only suggest: never approve, publish or change the original question | ExamSpector is suggest-only: the agent has no write tool, can never approve, publish or modify the original, and the verdict is computed in Kotlin. No agent-reachable role holds `PutItem`, `UpdateItem`, `DeleteItem` or `BatchWriteItem` (contract test). The caller decides, outside ExamSpector, whether to adopt a suggestion. |
 
 **How the Guardrail attaches (Req 18.13).** Guardrails in Policy in AgentCore (`guardrails` conditions
 in Cedar) are documented, but the regional table on that page does not list Europe (Ireland), so they

@@ -1,0 +1,31 @@
+{
+  "stem": "A company runs a business-critical application on Amazon EC2 and stores its data on Amazon EBS volumes. Management asks a solutions architect to protect the volumes. What should the solutions architect do?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Change the volumes to Throughput Optimized HDD (st1) volumes.",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Replace the volumes with encrypted volumes that use an AWS KMS key.",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "Attach the volumes to a larger EC2 instance type.",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "Take scheduled snapshots of the volumes with Amazon Data Lifecycle Manager.",
+      "isCorrect": true
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Solutions Architect - Associate",
+    "examCode": "SAA-C03",
+    "targetDifficulty": "ASSOCIATE"
+  }
+}

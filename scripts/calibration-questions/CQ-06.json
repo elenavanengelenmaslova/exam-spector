@@ -1,0 +1,32 @@
+{
+  "stem": "Which of the following is NOT a benefit of the AWS Cloud?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Trading fixed expense for variable expense",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Benefiting from massive economies of scale",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "Transferring responsibility for securing workloads to AWS",
+      "isCorrect": true
+    },
+    {
+      "id": "d",
+      "text": "Going global in minutes",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Cloud Practitioner",
+    "examCode": "CLF-C02",
+    "targetDifficulty": "FOUNDATIONAL",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): 1. Every stem describes a short customer scenario (who the customer is and what they need) before asking the question. 2. Do not use negative stems such as NOT, EXCEPT or LEAST. 3. Single-answer items have four options. 4. Multiple-response items state how many options to select, for example '(Select TWO.)'."
+  }
+}

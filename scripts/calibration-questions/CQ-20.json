@@ -1,0 +1,32 @@
+{
+  "stem": "OK so picture this: you run an online shop, and every time somebody places an order you wanna kick off a bunch of stuff at once, like dropping a message on a queue for the warehouse and running some code that emails a receipt. You've got an SNS topic for orders. Which of these can you hook up to it as subscribers to make that happen? (Select TWO.)",
+  "format": "MULTIPLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "An Amazon SQS queue",
+      "isCorrect": true
+    },
+    {
+      "id": "b",
+      "text": "An Amazon Kinesis Data Streams stream",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "An AWS Lambda function",
+      "isCorrect": true
+    },
+    {
+      "id": "d",
+      "text": "An AWS Step Functions state machine",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Developer - Associate",
+    "examCode": "DVA-C02",
+    "targetDifficulty": "ASSOCIATE",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): 1. Stems describe a scenario in the third person (for example 'A developer...') in a neutral, formal tone, with no slang, humour or direct address to the candidate. 2. Multiple-response items end with '(Select TWO.)' or '(Select THREE.)'. 3. Options are short noun phrases."
+  }
+}

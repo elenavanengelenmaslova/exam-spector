@@ -69,6 +69,10 @@ data class OutcomeRepeat(
     val cost: CostReport? = null,
     /** Mandatory assertions (`id:TYPE`) with no implementation; non-empty means NOT_EVALUATED. */
     val unevaluatedAssertions: List<String> = emptyList(),
+    /** What the repeat actually did. Reporting only: never an input to [status]. */
+    val observation: RunObservation? = null,
+    /** The raw evaluator results of this repeat, for per-evaluator reporting. Never re-scored here. */
+    val evaluations: List<nl.vintik.examspector.eval.harness.EvaluationResult> = emptyList(),
 )
 
 /** Mean and spread of a pillar score across the repeats that produced one. */

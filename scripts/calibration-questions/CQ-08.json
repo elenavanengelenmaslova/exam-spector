@@ -1,0 +1,31 @@
+{
+  "stem": "A team fine-tunes a large language model on GPU instances that have eight GPUs each. Training fails with out-of-memory errors because the model's parameters, gradients and optimizer states do not fit in the memory of a single GPU. The team must keep the same global batch size. Which approach addresses this?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Use standard data parallelism across more instances, keeping a full copy of the model on every GPU.",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Use fully sharded data parallelism so that each GPU stores only a part of the model state.",
+      "isCorrect": true
+    },
+    {
+      "id": "c",
+      "text": "Double the per-GPU batch size and halve the number of training steps so the job finishes sooner.",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "Lower the learning rate and train for more epochs so that each training step needs less memory.",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified AI Practitioner",
+    "examCode": "AIF-C01",
+    "targetDifficulty": "FOUNDATIONAL"
+  }
+}

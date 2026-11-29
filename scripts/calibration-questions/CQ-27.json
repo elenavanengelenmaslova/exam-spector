@@ -1,0 +1,36 @@
+{
+  "stem": "A company runs its web servers on Amazon EC2 instances. Under the AWS shared responsibility model, which task is the responsibility of AWS?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Patching the guest operating system on the instances",
+      "isCorrect": false,
+      "explanation": "The customer manages the guest operating system on Amazon EC2, including its patches."
+    },
+    {
+      "id": "b",
+      "text": "Maintaining the physical security of the data centers",
+      "isCorrect": true,
+      "explanation": "AWS is responsible for security of the cloud, which includes the physical security of its facilities."
+    },
+    {
+      "id": "c",
+      "text": "Configuring the security group rules for the instances",
+      "isCorrect": false,
+      "explanation": "Configuring security groups is part of security in the cloud, which is the customer's responsibility."
+    },
+    {
+      "id": "d",
+      "text": "Encrypting the data stored on the attached EBS volumes",
+      "isCorrect": false,
+      "explanation": "Choosing to encrypt customer data is part of security in the cloud, which is the customer's responsibility."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Cloud Practitioner",
+    "examCode": "CLF-C02",
+    "targetDifficulty": "FOUNDATIONAL",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; single-answer items have four options; multiple-response items end with '(Select TWO.)' and have five options; options are parallel in form and similar in length."
+  }
+}

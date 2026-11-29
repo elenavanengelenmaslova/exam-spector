@@ -1,0 +1,48 @@
+{
+  "stem": "A company wants a foundation model to answer employee questions by using the company's internal policy documents, which change every week. The company does not want to retrain the model each time a document changes. Which approach should the company use?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Fine-tune the model on the full set of policy documents every week.",
+      "isCorrect": false,
+      "explanation": "Fine-tuning retrains the model, which the company wants to avoid each time a document changes."
+    },
+    {
+      "id": "b",
+      "text": "Add a few sample questions and answers to every prompt.",
+      "isCorrect": false,
+      "explanation": "Few-shot examples shape how answers look but do not give the model the current content of the documents."
+    },
+    {
+      "id": "c",
+      "text": "Use Retrieval Augmented Generation to fetch relevant passages from the documents at query time.",
+      "isCorrect": true,
+      "explanation": "RAG retrieves current passages at query time and adds them to the prompt, so no retraining is needed when the documents change."
+    },
+    {
+      "id": "d",
+      "text": "Lower the model's temperature so that its answers are more consistent.",
+      "isCorrect": false,
+      "explanation": "Temperature controls how random the output is, not what information the model can use."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified AI Practitioner",
+    "examCode": "AIF-C01",
+    "targetDifficulty": "FOUNDATIONAL",
+    "objective": "Describe when to use Retrieval Augmented Generation instead of fine-tuning to give a foundation model access to company data."
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "rag-notes",
+      "text": "Retrieval Augmented Generation (RAG) retrieves relevant passages from a knowledge source at query time and adds them to the prompt, so a model can use current information without being retrained.",
+      "source": "calibration notes"
+    },
+    {
+      "chunkId": "fine-tuning-notes",
+      "text": "Fine-tuning changes a model's weights by training it further on example data. Updating what the model knows in this way requires another training run.",
+      "source": "calibration notes"
+    }
+  ]
+}

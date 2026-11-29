@@ -19,7 +19,7 @@ class JudgeTest {
     /** Fake port: returns a canned verdict built from per-criterion labels. */
     private class FakeJudgePort(
         override val modelId: String = JudgeModelPolicy.DEFAULT_JUDGE_MODEL_ID,
-        private val labels: Map<String, JudgeLabel>,
+        private val labels: Map<String, JudgeCriterionLabel>,
         private val overall: JudgeLabel? = null,
     ) : JudgePort {
         var calls = 0
@@ -34,7 +34,7 @@ class JudgeTest {
     }
 
     private val subject = JudgeSubject("S1", "original", "proposal", listOf(JudgeReferenceChunk("c1", "text")), "Associate")
-    private val allPass = rubric.criteria.associate { it.id to JudgeLabel.PASS }
+    private val allPass = rubric.criteria.associate { it.id to JudgeCriterionLabel.PASS }
 
     @Test
     fun `rubric loads, hash matches the recorded one and criteria are the required specific ones`() {
@@ -66,16 +66,16 @@ class JudgeTest {
 
     @Test
     fun `aggregate is FAIL over BORDERLINE over PASS`() {
-        fun r(vararg l: JudgeLabel) = l.mapIndexed { i, x -> JudgeCriterionResult("C$i", x, "e") }
-        assertEquals(JudgeLabel.PASS, JudgeVerdict.aggregate(r(JudgeLabel.PASS, JudgeLabel.PASS)))
-        assertEquals(JudgeLabel.BORDERLINE, JudgeVerdict.aggregate(r(JudgeLabel.PASS, JudgeLabel.BORDERLINE)))
-        assertEquals(JudgeLabel.FAIL, JudgeVerdict.aggregate(r(JudgeLabel.BORDERLINE, JudgeLabel.FAIL, JudgeLabel.PASS)))
+        fun r(vararg l: JudgeCriterionLabel) = l.mapIndexed { i, x -> JudgeCriterionResult("C$i", x, "e") }
+        assertEquals(JudgeLabel.PASS, JudgeVerdict.aggregate(r(JudgeCriterionLabel.PASS, JudgeCriterionLabel.PASS)))
+        assertEquals(JudgeLabel.BORDERLINE, JudgeVerdict.aggregate(r(JudgeCriterionLabel.PASS, JudgeCriterionLabel.BORDERLINE)))
+        assertEquals(JudgeLabel.FAIL, JudgeVerdict.aggregate(r(JudgeCriterionLabel.BORDERLINE, JudgeCriterionLabel.FAIL, JudgeCriterionLabel.PASS)))
     }
 
     @Test
     fun `a PASS that contradicts a failed criterion is not a verdict`() {
         assertFailsWith<IllegalArgumentException> {
-            JudgeVerdict("judge-rubric-v1", JudgeLabel.PASS, "ok", listOf(JudgeCriterionResult("X", JudgeLabel.FAIL, "bad")))
+            JudgeVerdict("judge-rubric-v1", JudgeLabel.PASS, "ok", listOf(JudgeCriterionResult("X", JudgeCriterionLabel.FAIL, "bad")))
         }
         assertFailsWith<IllegalArgumentException> { JudgeVerdict("judge-rubric-v1", JudgeLabel.PASS, " ") }
     }
@@ -85,13 +85,13 @@ class JudgeTest {
         val good = FakeJudgePort(labels = allPass).judge(rubric, subject)
         assertEquals(JudgeLabel.PASS, assertIs<JudgeOutcome.Verdict>(good.outcome).verdict.label)
 
-        val failing = FakeJudgePort(labels = allPass + ("DISTRACTORS_PLAUSIBLE" to JudgeLabel.FAIL)).judge(rubric, subject)
+        val failing = FakeJudgePort(labels = allPass + ("DISTRACTORS_PLAUSIBLE" to JudgeCriterionLabel.FAIL)).judge(rubric, subject)
         assertEquals(JudgeLabel.FAIL, assertIs<JudgeOutcome.Verdict>(failing.outcome).verdict.label)
 
-        val lying = FakeJudgePort(labels = allPass + ("DISTRACTORS_PLAUSIBLE" to JudgeLabel.FAIL), overall = JudgeLabel.PASS).judge(rubric, subject)
+        val lying = FakeJudgePort(labels = allPass + ("DISTRACTORS_PLAUSIBLE" to JudgeCriterionLabel.FAIL), overall = JudgeLabel.PASS).judge(rubric, subject)
         assertEquals(JudgeFailureReason.INCONSISTENT_OUTPUT, assertIs<JudgeOutcome.Failure>(lying.outcome).reason)
 
-        val partial = FakeJudgePort(labels = mapOf("DISTRACTORS_PLAUSIBLE" to JudgeLabel.PASS)).judge(rubric, subject)
+        val partial = FakeJudgePort(labels = mapOf("DISTRACTORS_PLAUSIBLE" to JudgeCriterionLabel.PASS)).judge(rubric, subject)
         assertEquals(JudgeFailureReason.INCOMPLETE_CRITERIA, assertIs<JudgeOutcome.Failure>(partial.outcome).reason)
     }
 

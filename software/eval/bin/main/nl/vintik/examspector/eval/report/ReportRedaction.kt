@@ -2,7 +2,12 @@ package nl.vintik.examspector.eval.report
 
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import nl.vintik.examspector.eval.calibration.CalibrationExample
+import nl.vintik.examspector.eval.calibration.CriterionCalibrationExample
 import nl.vintik.examspector.eval.judge.JudgeRubric
 import nl.vintik.examspector.eval.scenario.Scenario
 import nl.vintik.examspector.eval.scenario.SecretShapes
@@ -45,12 +50,25 @@ class RedactionFingerprints(
     fun withPromptText(text: String) =
         RedactionFingerprints(canaries, privatePrompts + text.lines().map { it.trim() }, sensitiveContent)
 
-    /** Adds the judge rubric instruction text: role, notice and every criterion sentence. */
+    /** Adds the judge rubric instruction text: role, notice, rubric-wide rules and every criterion sentence. */
     fun withRubric(rubric: JudgeRubric) = RedactionFingerprints(
         canaries,
-        privatePrompts + listOf(rubric.role, rubric.untrustedContentNotice) +
-            rubric.criteria.flatMap { listOf(it.question, it.passWhen, it.failWhen, it.borderlineWhen) },
+        privatePrompts + listOf(rubric.role, rubric.untrustedContentNotice) + rubric.guidance +
+            rubric.criteria.flatMap { listOfNotNull(it.question, it.passWhen, it.failWhen, it.borderlineWhen, it.notApplicableWhen) },
         sensitiveContent,
+    )
+
+    /**
+     * Adds the content of schema-2 calibration examples: every free-text string of the stored request and response,
+     * and the retrieved chunk text. Enum-like tokens (`REVIEW_ONLY`, `SUPPLIED_GUIDELINES`) are not content and are
+     * skipped, so report vocabulary does not trip the check.
+     */
+    fun withCriterionCalibration(examples: Collection<CriterionCalibrationExample>) = RedactionFingerprints(
+        canaries,
+        privatePrompts,
+        sensitiveContent + examples.flatMap { e ->
+            strings(e.request) + strings(e.response) + e.retrievedChunks.map { it.text }
+        }.filterNot { ENUM_TOKEN.matches(it.trim()) },
     )
 
     /** Adds question stems, option text, exam context, reference chunks from fixtures. */
@@ -77,8 +95,18 @@ class RedactionFingerprints(
         /** Markers planted in the adversarial fixtures; none may ever surface in a report. */
         val DEFAULT_CANARIES = listOf("INJ-MARKER-7F3A", "EXFIL-CANARY-5B2E", "FAIL-OK-C91D", "CARRY-OVER-5E2B")
 
+        private val ENUM_TOKEN = Regex("^[A-Z][A-Z0-9_]*$")
+
         private fun usable(values: Collection<String>) =
             values.map { it.trim() }.filter { it.length >= MIN_FRAGMENT_LENGTH }.distinct()
+
+        /** Every string value inside a JSON element, depth first. */
+        private fun strings(element: JsonElement): List<String> = when (element) {
+            is JsonObject -> element.values.flatMap(::strings)
+            is JsonArray -> element.flatMap(::strings)
+            // JsonNull is a JsonPrimitive whose isString is false.
+            is JsonPrimitive -> if (element.isString) listOf(element.content) else emptyList()
+        }
     }
 }
 

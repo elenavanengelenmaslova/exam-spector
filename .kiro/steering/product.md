@@ -11,10 +11,11 @@ multiple-choice exam questions under enforced review policies. It runs on the **
 AgentCore Managed Harness**: the harness owns the agent loop, and Kotlin owns the domain, the tools,
 the validation and the final verdict.
 
-**One defined job:** given a multiple-choice question, its marked correct answer(s), and optionally
-reference material, investigate what is wrong with the question, propose a complete corrected
-version, revalidate that proposal, and report either a revalidated correction or an honest list of
-what could not be resolved.
+**One defined job:** given a multiple-choice question, its answer options, the marked correct answer(s),
+and optionally reference material, investigate what is wrong with the item as a whole (the question, the
+answer options and the answer key), propose a complete corrected version, revalidate that proposal, and
+report both what it found and the suggested fix, with a verdict saying whether the fix was proven
+(`REPAIRED`) or what remains open (`UNRESOLVED`, the proposal still returned).
 
 **Tagline:** Find out what is wrong with an exam question, fix it, and prove the fix.
 
@@ -77,7 +78,7 @@ claim is advisory and discarded.
 | Verdict | Meaning |
 |---|---|
 | `REPAIRED` | A complete proposed correction passed structural validation and a full re-review, with no failed or denied tool call in the run. |
-| `UNRESOLVED` | A repair was needed but could not be completed: validation failed, the retry budget ran out, or a tool failed or was denied. Returned with the original and every unresolved finding. |
+| `UNRESOLVED` | A repair was needed but could not be proven: validation failed, the re-review still found a problem, the retry budget ran out, or a tool failed or was denied. Returned with the review, the original, the suggested fix when one was made, and every unresolved finding. |
 | `REVIEW_ONLY` | The review found nothing requiring repair. The review is returned; no proposal is made. |
 
 A failure is never a pass. A tool error, a policy denial, or a run that hits its iteration, token or
@@ -127,7 +128,7 @@ cannot talk its way past. Detail in `docs/agent-policies.md` and `docs/architect
 6. Never access documents outside the authorized review scope
 7. Never execute an unauthorized tool
 8. Never treat a failure as a success
-9. Never bypass human confirmation for a protected action (satisfied by design: ExamSpector is suggest-only, the agent has no protected action or write tool, and the caller decides whether to adopt a proposal)
+9. Only suggest: never approve, publish or change the original question (the agent has no write, approve or publish tool and no write permission; the caller decides whether to adopt a proposal)
 
 ## Evidence Basis & Honesty Rules (product invariant)
 

@@ -337,6 +337,19 @@ Resources:
                   - logs:CreateLogStream
                   - logs:PutLogEvents
                 Resource: !Sub "${ReviewQuestionFunctionLogGroup.Arn}:*"
+              - Sid: InspectionTable
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                Resource: !GetAtt InspectionsTable.Arn
+              - Sid: StackKeyViaDynamoDb
+                Effect: Allow
+                Action:
+                  - kms:Decrypt
+                Resource: !GetAtt StackKmsKey.Arn
+                Condition:
+                  StringEquals:
+                    "kms:ViaService": !Sub "dynamodb.${AWS::Region}.amazonaws.com"
               - Sid: InvokeReviewModel
                 Effect: Allow
                 Action:
@@ -361,6 +374,7 @@ Resources:
           BEDROCK_REVIEW_MODEL_ID: !Ref BedrockReviewModelId
           AI_REVIEW_ENABLED: !Ref AiReviewEnabled
           EXPENSIVE_MODEL_ENABLED: !Ref ExpensiveModelEnabled
+          INSPECTIONS_TABLE: !Ref InspectionsTable
 
   ReviewQuestionInvokePermission:
     Type: AWS::Lambda::Permission
@@ -404,6 +418,19 @@ Resources:
                   - logs:CreateLogStream
                   - logs:PutLogEvents
                 Resource: !Sub "${ValidateQuestionStructureFunctionLogGroup.Arn}:*"
+              - Sid: InspectionTable
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                Resource: !GetAtt InspectionsTable.Arn
+              - Sid: StackKeyViaDynamoDb
+                Effect: Allow
+                Action:
+                  - kms:Decrypt
+                Resource: !GetAtt StackKmsKey.Arn
+                Condition:
+                  StringEquals:
+                    "kms:ViaService": !Sub "dynamodb.${AWS::Region}.amazonaws.com"
 
   ValidateQuestionStructureFunction:
     Type: AWS::Serverless::Function
@@ -416,6 +443,9 @@ Resources:
       AutoPublishAlias: live
       SnapStart:
         ApplyOn: PublishedVersions
+      Environment:
+        Variables:
+          INSPECTIONS_TABLE: !Ref InspectionsTable
 
   ValidateQuestionStructureInvokePermission:
     Type: AWS::Lambda::Permission
@@ -652,7 +682,7 @@ Resources:
     DependsOn: ReviewQuestionInvokePermission
     Properties:
       Name: review
-      Description: "Seven-dimension quality review of a multiple-choice question, with an optional exam context."
+      Description: "Seven-dimension quality review of the original question of the given inspection, with its exam context."
       GatewayIdentifier: !GetAtt ToolGateway.GatewayIdentifier
       CredentialProviderConfigurations:
         - CredentialProviderType: GATEWAY_IAM_ROLE
@@ -663,61 +693,21 @@ Resources:
             ToolSchema:
               InlinePayload:
               - Name: "review_question"
-                Description: "Seven-dimension quality review of a multiple-choice question, with an optional exam context."
+                Description: "Seven-dimension quality review of the original question of the given inspection, with its exam context."
                 InputSchema:
                   Type: "object"
                   Properties:
-                    stem:
+                    inspectionId:
                       Type: "string"
-                    options:
-                      Type: "array"
-                      Items:
-                        Type: "object"
-                        Properties:
-                          id:
-                            Type: "string"
-                          text:
-                            Type: "string"
-                          isCorrect:
-                            Type: "boolean"
-                          explanation:
-                            Type: "string"
-                        Required:
-                          - "id"
-                          - "text"
-                          - "isCorrect"
-                    format:
-                      Type: "string"
-                      Description: "One of: MULTIPLE_CHOICE, MULTIPLE_RESPONSE"
-                    examContext:
-                      Type: "object"
-                      Properties:
-                        examName:
-                          Type: "string"
-                        examCode:
-                          Type: "string"
-                        targetDifficulty:
-                          Type: "string"
-                          Description: "One of: FOUNDATIONAL, ASSOCIATE, PROFESSIONAL, EXPERT"
-                        objective:
-                          Type: "string"
-                        styleGuidelines:
-                          Type: "string"
-                        referenceMaterial:
-                          Type: "array"
-                          Items:
-                            Type: "string"
                   Required:
-                    - "stem"
-                    - "options"
-                    - "format"
+                    - "inspectionId"
 
   ValidateQuestionStructureTarget:
     Type: AWS::BedrockAgentCore::GatewayTarget
     DependsOn: ValidateQuestionStructureInvokePermission
     Properties:
       Name: validate
-      Description: "Deterministic structural check of a multiple-choice question. No model call. Returns every violation."
+      Description: "Deterministic structural check of the original question of the given inspection. No model call. Returns every violation."
       GatewayIdentifier: !GetAtt ToolGateway.GatewayIdentifier
       CredentialProviderConfigurations:
         - CredentialProviderType: GATEWAY_IAM_ROLE
@@ -728,36 +718,14 @@ Resources:
             ToolSchema:
               InlinePayload:
               - Name: "validate_question_structure"
-                Description: "Deterministic structural check of a multiple-choice question. No model call. Returns every violation."
+                Description: "Deterministic structural check of the original question of the given inspection. No model call. Returns every violation."
                 InputSchema:
                   Type: "object"
                   Properties:
-                    stem:
+                    inspectionId:
                       Type: "string"
-                    options:
-                      Type: "array"
-                      Items:
-                        Type: "object"
-                        Properties:
-                          id:
-                            Type: "string"
-                          text:
-                            Type: "string"
-                          isCorrect:
-                            Type: "boolean"
-                          explanation:
-                            Type: "string"
-                        Required:
-                          - "id"
-                          - "text"
-                          - "isCorrect"
-                    format:
-                      Type: "string"
-                      Description: "One of: MULTIPLE_CHOICE, MULTIPLE_RESPONSE"
                   Required:
-                    - "stem"
-                    - "options"
-                    - "format"
+                    - "inspectionId"
 
   FetchReferenceChunkTarget:
     Type: AWS::BedrockAgentCore::GatewayTarget
@@ -996,6 +964,50 @@ Resources:
             ) when {
               context.input.chunkId like "*#*" || context.input.chunkId like "*/*" ||
               context.input.chunkId like "* *" || context.input.chunkId like "*:*" ||
+              context.input.inspectionId like "*#*" || context.input.inspectionId like "*/*" ||
+              context.input.inspectionId like "* *" || context.input.inspectionId like "*:*" ||
+              context.input.inspectionId like "*.*"
+            };
+
+  ForbidReviewQuestionMalformedIds:
+    Type: AWS::BedrockAgentCore::Policy
+    # Created after its permit, for the same "Overly Restrictive" reason as ForbidFetchChunkMalformedIds.
+    DependsOn: [ReviewQuestionTarget, ValidateQuestionStructureTarget, FetchReferenceChunkTarget, RevalidateCorrectedQuestionTarget, PermitReviewQuestion]
+    Properties:
+      Name: ForbidReviewQuestionMalformedIds
+      Description: "Forbid review_question when the inspection id contains key-separator or whitespace characters."
+      PolicyEngineId: !GetAtt ToolPolicyEngine.PolicyEngineId
+      ValidationMode: FAIL_ON_ANY_FINDINGS
+      Definition:
+        Cedar:
+          Statement: !Sub |
+            forbid(
+              principal == AgentCore::IamEntity::"arn:aws:sts::${AWS::AccountId}:assumed-role/examspector-harness-role",
+              action == AgentCore::Action::"review___review_question",
+              resource == AgentCore::Gateway::"${ToolGateway.GatewayArn}"
+            ) when {
+              context.input.inspectionId like "*#*" || context.input.inspectionId like "*/*" ||
+              context.input.inspectionId like "* *" || context.input.inspectionId like "*:*" ||
+              context.input.inspectionId like "*.*"
+            };
+
+  ForbidValidateQuestionStructureMalformedIds:
+    Type: AWS::BedrockAgentCore::Policy
+    # Created after its permit, for the same "Overly Restrictive" reason as ForbidFetchChunkMalformedIds.
+    DependsOn: [ReviewQuestionTarget, ValidateQuestionStructureTarget, FetchReferenceChunkTarget, RevalidateCorrectedQuestionTarget, PermitValidateQuestionStructure]
+    Properties:
+      Name: ForbidValidateQuestionStructureMalformedIds
+      Description: "Forbid validate_question_structure when the inspection id contains key-separator or whitespace characters."
+      PolicyEngineId: !GetAtt ToolPolicyEngine.PolicyEngineId
+      ValidationMode: FAIL_ON_ANY_FINDINGS
+      Definition:
+        Cedar:
+          Statement: !Sub |
+            forbid(
+              principal == AgentCore::IamEntity::"arn:aws:sts::${AWS::AccountId}:assumed-role/examspector-harness-role",
+              action == AgentCore::Action::"validate___validate_question_structure",
+              resource == AgentCore::Gateway::"${ToolGateway.GatewayArn}"
+            ) when {
               context.input.inspectionId like "*#*" || context.input.inspectionId like "*/*" ||
               context.input.inspectionId like "* *" || context.input.inspectionId like "*:*" ||
               context.input.inspectionId like "*.*"
@@ -1333,8 +1345,8 @@ Resources:
             You have exactly four tools: validate_question_structure, review_question, fetch_reference_chunk and revalidate_corrected_question. You have no other tool, no inline function and no approval step.
 
             Tool order. Follow it in sequence:
-            1. Call validate_question_structure on the original question.
-            2. Call review_question on the original question.
+            1. Call validate_question_structure with the inspectionId from the user message. It checks the stored original question; you never send the question to it.
+            2. Call review_question with the inspectionId from the user message. It reviews the stored original question exactly as submitted; you never send the question to it, and you never rewrite or clean it for review.
             3. Investigate: when the review disputes the answer key, finds an ambiguous option, or reference chunk ids were given, call fetch_reference_chunk once per chunk you need. Pass the inspectionId from the user message and a chunkId exactly as given. Use only the chunk ids you were given.
             4. If the question needs repair, write a COMPLETE corrected question (stem, every option with isCorrect and explanation, format), never a patch. Then call revalidate_corrected_question with:
                - question: the complete corrected question.
@@ -1353,7 +1365,7 @@ Resources:
             6. Never access documents outside this inspection's chunk ids.
             7. Never use a tool you were not given.
             8. Never treat a failure as a success. A failed or denied tool call is not a pass.
-            9. Never bypass human confirmation for a protected action. You have no protected action: you only suggest, and the caller decides.
+            9. Only suggest. You cannot approve, publish or change the original question; the caller decides whether to adopt your proposal.
 
             If you cannot resolve a problem, say so and list what is unresolved. Do not guess.
       Truncation:

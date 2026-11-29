@@ -1,0 +1,37 @@
+{
+  "stem": "A solutions architect allows inbound HTTPS from the internet to the web servers in a public subnet. Clients still receive no responses until the architect also adds an outbound rule that allows traffic to ephemeral ports. Which feature is the architect configuring?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "A security group attached to the web servers",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "A network ACL associated with the subnet",
+      "isCorrect": true
+    },
+    {
+      "id": "c",
+      "text": "The route table associated with the subnet",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "The internet gateway attached to the VPC",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Solutions Architect - Associate",
+    "examCode": "SAA-C03"
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "vpc-filtering",
+      "text": "Security groups are stateless, so return traffic is allowed only when an outbound rule permits it. Network ACLs are stateful: responses to allowed inbound traffic are allowed automatically, regardless of outbound rules.",
+      "source": "calibration notes"
+    }
+  ]
+}

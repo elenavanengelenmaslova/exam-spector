@@ -22,6 +22,6 @@ the remote eval batches cost money.
 - **Guardrail threshold calibration** — collecting the `ConfidenceScore` distribution in `LOG_ONLY`
   and promoting the policy to `ACTIVE`.
 - **Documentation** — bringing `architecture.md` and `testing.md` in line with the implementation;
-  writing `evaluations.md` from real results; rewriting `hackathon-submission.md`.
+  writing `evaluations.md` from real results; writing the hackathon write-up as `docs/articles/building-examspector-managed-agent.md` (replaces `hackathon-submission.md`).
 - **Article completion** — filling the living article's TODOs from measured results.
 - **Demonstration** — screenshots, optional recording, repository publication.

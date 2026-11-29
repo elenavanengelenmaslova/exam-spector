@@ -1,0 +1,35 @@
+{
+  "stem": "A retailer's MySQL-based order system is used worldwide. Writes happen in one AWS Region, customers in two other Regions need low-latency local reads, and if the primary Region fails, a secondary Region must be able to take over writes quickly with minimal application changes. Which solution meets these requirements?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon Aurora MySQL with a global database across the three Regions",
+      "isCorrect": true,
+      "explanation": "An Aurora global database replicates from one primary Region to read-only secondary Regions, and a secondary Region can be promoted to take writes if the primary Region fails."
+    },
+    {
+      "id": "b",
+      "text": "Amazon RDS for MySQL with a Multi-AZ deployment in the primary Region",
+      "isCorrect": false,
+      "explanation": "Multi-AZ protects against an Availability Zone failure within one Region; it does not serve reads in other Regions."
+    },
+    {
+      "id": "c",
+      "text": "Amazon DynamoDB with global tables replicated to the three Regions",
+      "isCorrect": false,
+      "explanation": "DynamoDB is a NoSQL database, so moving a MySQL application to it needs significant application changes."
+    },
+    {
+      "id": "d",
+      "text": "Amazon Redshift with cross-Region snapshot copy to the other Regions",
+      "isCorrect": false,
+      "explanation": "Redshift is a data warehouse for analytics, not an order-processing database."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Cloud Practitioner",
+    "examCode": "CLF-C02",
+    "targetDifficulty": "FOUNDATIONAL"
+  }
+}

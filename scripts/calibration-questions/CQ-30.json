@@ -1,0 +1,42 @@
+{
+  "stem": "A developer is building a REST API with Amazon API Gateway and AWS Lambda. The API must reject clients that send more requests than an agreed rate, and it must reject callers that do not present a valid token from an Amazon Cognito user pool. Which actions should the developer take?",
+  "format": "MULTIPLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Configure throttling limits in a usage plan for the API stage.",
+      "isCorrect": true,
+      "explanation": "Usage plan throttling makes API Gateway reject requests above the set rate with a 429 response."
+    },
+    {
+      "id": "b",
+      "text": "Add an Amazon Cognito user pool authorizer to the API methods.",
+      "isCorrect": true,
+      "explanation": "A Cognito user pool authorizer rejects requests that do not carry a valid token from the user pool."
+    },
+    {
+      "id": "c",
+      "text": "Turn on API caching with a five-minute TTL for the API stage.",
+      "isCorrect": false,
+      "explanation": "Caching stores responses to reduce latency; it neither limits the request rate nor checks tokens."
+    },
+    {
+      "id": "d",
+      "text": "Turn on AWS X-Ray active tracing for the API stage and methods.",
+      "isCorrect": false,
+      "explanation": "X-Ray traces requests for troubleshooting; it does not reject any request."
+    },
+    {
+      "id": "e",
+      "text": "Turn on CORS for the API resources that browser clients call.",
+      "isCorrect": false,
+      "explanation": "CORS controls which browser origins may call the API; it neither limits the request rate nor checks tokens."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Developer - Associate",
+    "examCode": "DVA-C02",
+    "targetDifficulty": "ASSOCIATE",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; single-answer items have four options; multiple-response items end with '(Select TWO.)' and have five options; options are parallel in form and similar in length."
+  }
+}

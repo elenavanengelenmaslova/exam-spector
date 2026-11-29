@@ -1,3 +1,5 @@
+> Archived: QuestionDoctor-era article. ExamSpector's write-up is [`../building-examspector-managed-agent.md`](../building-examspector-managed-agent.md).
+
 # Building a Serverless AI Exam Question Reviewer with Kotlin and Amazon Bedrock
 
 > **Status:** Living draft — maintained alongside Stage 1 implementation. Sections carry `TODO` markers

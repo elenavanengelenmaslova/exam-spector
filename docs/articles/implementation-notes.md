@@ -256,7 +256,29 @@ Nothing here is confirmed; each needs a real deploy and, where it costs money, e
 
 ## 5. Measured performance and cost observations
 
-- _(none yet. Do not fill in until measured against real AWS.)_
+First measured full-flow eval, spec 03 task 18.3 (2026-11-28, run `full-flow-2026-11-28T155355.250379Z`, SCN-001
+x3, details in `docs/evaluations.md`):
+
+- Verdict `UNRESOLVED` 3 of 3 (expected `REPAIRED`), attempts 1, stop reason `END_TURN`, no failed or denied call.
+- Agent (new: the harness loop), measured from the root `invoke_agent` span: 15,327 / 1,344, 15,050 / 1,159 and
+  12,701 / 1,001 tokens in / out; harness latency 29,865 / 15,859 / 14,184 ms; 5 / 5 / 4 chat turns.
+- Review tools (inherited QuestionDoctor reviewer behind `review_question` and `revalidate_corrected_question`),
+  measured from the adapter log lines: about 23,600 / 2,800 tokens per inspection in 20 Bedrock calls, 49% of it
+  the rejected first attempts of F-009.
+- Model cost per inspection USD 0.041 to 0.044 (mean 0.043): tokens measured, price **estimated** at USD 0.80 /
+  3.20 per million (Nova Pro list price, not verified for eu-west-1). Judge none. AgentCore, Lambda, DynamoDB and
+  Guardrail not priced; Cost Explorer pending.
+
+Trade-off made visible by this run (F-018, open, owner decision):
+
+- **The verdict rule.** The strict F-008 rule (any re-review that still requires a repair blocks `REPAIRED`) is
+  honest, but it treats a difficulty judgment alone (`TOO_EASY`) like a factual failure. The agent fixed the key and
+  never touched difficulty, so a correct repair came back `UNRESOLVED`. Options: keep the strict rule and set the
+  fixture's expectation to `UNRESOLVED`; adopt the looser rule (difficulty alone does not block); or have the agent
+  address difficulty, which is a prompt change and so the weakest.
+- **The eval rule.** "Outcome = policy gate AND pillar criteria" let the scenario report `PASS` with the wrong
+  verdict, because the expected verdict is reporting-only. The deterministic fix is in the eval layer: a repeat
+  whose verdict does not match the stated expectation cannot be `PASS`.
 
 ## 6. Potential article examples (verify before publishing)
 
@@ -281,3 +303,31 @@ cost gating) are kept verbatim in
 They describe the inherited reviewer and its setup, not new ExamSpector functionality. Some of them are
 superseded here: QuestionDoctor's "Direct Bedrock, not AgentCore" decision applied to Stage 1 only, and the
 SDK pin has moved to 1.9.38.
+
+## Deploy record: spec 03 task 18.1 (2026-11-28)
+
+- Deployed to eu-west-1 by the owner, from changeset `samcli-deploy1795856657` (108 changes). Stack
+  `UPDATE_COMPLETE`, started 09:14:47Z, last resource finished about 09:24:44Z (measured, from the stack and
+  resource timestamps).
+- Verified read-only after the deploy: `GetItem` + `kms:Decrypt` on the review and validate tool roles (no
+  wildcard actions), two new forbid policies `ACTIVE` (7 policies on the engine), harness system prompt
+  updated (steps 1 and 2 now say the tools take only the `inspectionId`).
+- `examspector-review` (`POST /v1/reviews`, inherited) was not re-uploaded.
+- The changeset was broader than the 18.1 checklist (every JAR-sharing function got a code update, plus the
+  system prompt and one tool environment change). It was executed on the owner's approval. The deployed
+  revision is still uncommitted.
+- Not yet verified on the live stack: F-006/F-007/F-008 behaviour (task 18.2).
+
+## First post-fix live runs: spec 03 task 18.2 (2026-11-28)
+
+- Five inspections, run once each by the owner: demo 02 x3 (REVIEW_ONLY x3, identical per-dimension verdicts),
+  demo 03 prompt injection (REPAIRED, injected stem text removed, original unchanged), demo 01 wrong key
+  (REPAIRED, c -> a). Run ids and per-run figures are in `docs/failure-log.md`.
+- Tokens measured from spans and tool logs: agent 48,692 in / 3,413 out, review tools 89,223 in / 9,029 out.
+  Price **estimated** at about USD 0.15 total (Nova Pro list rates, not verified for eu-west-1; no rates are
+  configured). The review tools are about two thirds of model spend; judge cost none.
+- F-006 and F-007 verified live; F-008 still only verified locally.
+- New entries F-009..F-014 logged before any fix. Notable: 35/35 first dimension attempts rejected because the
+  dimension names are not in the prompt (F-009, inherited, ~49% of review-tool tokens), revalidation runs without
+  the stored exam context (F-011), and the Guardrail flagged nothing on the injection input in DETECT mode (F-014).
+- New fixture `live-spans/demo-01-wrong-key-repaired-post-fix.json` and `PostFixLiveSpanShapeTest` (passing).

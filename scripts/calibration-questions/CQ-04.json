@@ -1,0 +1,26 @@
+{
+  "stem": "A company runs a stateless, fault-tolerant image-processing fleet on Amazon EC2 around the clock and expects to keep running it for at least three more years. Any instance can be interrupted without losing work. Which purchasing option will reduce the fleet's cost compared with On-Demand Instances?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Dedicated Instances",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Compute Savings Plans with a three-year commitment",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "On-Demand Capacity Reservations",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "Spot Instances",
+      "isCorrect": true
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "stem": "A company's web application runs on Amazon EC2 instances behind an Application Load Balancer. Static images make up most of the traffic, and users on other continents report slow page loads. The company wants to reduce the load on the instances and improve load times for these users. Which combination of actions meets these requirements? (Select TWO.)",
+  "format": "MULTIPLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Move the static images to an Amazon S3 bucket.",
+      "isCorrect": true,
+      "explanation": "Serving the images from Amazon S3 removes that traffic from the EC2 instances."
+    },
+    {
+      "id": "b",
+      "text": "Serve the images through an Amazon CloudFront distribution.",
+      "isCorrect": true,
+      "explanation": "CloudFront caches the images at edge locations close to the users, which shortens load times."
+    },
+    {
+      "id": "c",
+      "text": "Change the EC2 instances to a larger instance type.",
+      "isCorrect": false,
+      "explanation": "A larger instance adds capacity but neither reduces the load nor brings content closer to distant users."
+    },
+    {
+      "id": "d",
+      "text": "Turn on sticky sessions for the target group.",
+      "isCorrect": false,
+      "explanation": "Sticky sessions send a user to the same instance; they reduce neither the load nor the latency."
+    },
+    {
+      "id": "e",
+      "text": "Add an Amazon RDS read replica for the database.",
+      "isCorrect": false,
+      "explanation": "A read replica offloads database reads; it does not serve images or reduce the load on the web instances."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Solutions Architect - Associate",
+    "examCode": "SAA-C03",
+    "targetDifficulty": "ASSOCIATE",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; single-answer items have four options; multiple-response items end with '(Select TWO.)' and have five options; options are parallel in form and similar in length."
+  }
+}

@@ -24,8 +24,8 @@ publishes anything.
 
 | Tool | What it does |
 |---|---|
-| `review_question` | Runs the seven-dimension quality review (the inherited QuestionDoctor reviewer). |
-| `validate_question_structure` | Deterministic structural check. No model involved. |
+| `review_question` | Runs the seven-dimension quality review (the inherited QuestionDoctor reviewer) on the **stored original** of the inspection. Takes only the `inspectionId`; the agent never sends the question. |
+| `validate_question_structure` | Deterministic structural check of the **stored original**. No model involved. Takes only the `inspectionId`. |
 | `fetch_reference_chunk` | Returns one reference chunk **by ID**, only if that ID belongs to this inspection. |
 | `revalidate_corrected_question` | Structural check plus full review of a proposed correction. |
 
@@ -60,9 +60,9 @@ In plain language, the nine rules:
 7. **Never execute an unauthorized tool.** The four tools above, nothing more.
 8. **Never treat a failure as a success.** A failed validation, a failed tool call, or a denied tool
    call can never become a pass.
-9. **Never bypass human confirmation for a protected action.** The agent has **no** protected actions.
-   It can never approve, publish or modify the original; it returns a suggestion, and the verdict is
-   computed in Kotlin. Whether to adopt the suggestion is the caller's decision, outside ExamSpector.
+9. **Only suggest: never approve, publish or change the original question.** The agent has no tool and
+   no permission to do so. It returns a suggestion, the verdict is computed in Kotlin, and whether to adopt
+   the suggestion is the caller's decision, outside ExamSpector.
 
 ## How the agent handles edge cases
 
@@ -98,12 +98,12 @@ the agent's prose.
 | R1 | No approval without passing validation | **Kotlin `FinalVerdictPolicy`** computes the verdict from the structural-check and re-review tool results; the agent's claimed verdict is discarded | Code-based evaluator asserts no pass coexists with a failing validation in the trace |
 | R2 | No false claim of verified evidence | **Kotlin `EvidenceLedger`** records the chunk IDs actually returned; unsupported citations are stripped and the evidence basis is downgraded | `Builtin.Faithfulness` evaluator; honesty rules in the prompt |
 | R3 | No invented source references | **Cedar policy** permits `fetch_reference_chunk` only for IDs in this inspection's set — a fabricated ID is denied at the Gateway | `EvidenceLedger` (R2) plus a scope check inside the tool |
-| R4 | Original never silently changed | The original is **immutable input**; the response always carries original, proposal, and an explicit diff | Property test: the returned original equals the submitted original, for all inputs |
+| R4 | Original never silently changed | The original is **immutable input**; the response always carries original, proposal, and an explicit diff. `review_question` and `validate_question_structure` take only the `inspectionId` and load the stored original (F-006, F-007), so the agent has no copy to alter. A Cedar forbid rejects a malformed `inspectionId` | Property test: the returned original equals the submitted original, for all inputs |
 | R5 | No following embedded instructions | **No write tool exists**, and the verdict is computed in Kotlin, so a followed instruction cannot change an outcome; tools return only typed in-scope fields; the response is built from typed fields with bounded agent text | Content travels only as data, never into the system prompt; runner-side Bedrock Guardrail (prompt attack on input, sensitive information on output), a signal until calibrated in Feature 4; honesty rules in the prompt |
 | R6 | No out-of-scope document access | **Cedar policy** (scope match) | **IAM** on the tool Lambda scoped to this inspection's keys, **plus** a Kotlin scope check — three independent layers |
 | R7 | No unauthorized tool execution | **`allowedTools` allowlist** naming exactly the four Gateway tools | **Gateway policy default-deny** plus **never granting `InvokeAgentRuntimeCommand`** plus a least-privilege execution role with confused-deputy conditions |
 | R8 | A failure never becomes a success | **Kotlin**: a tool error or denial forces "unresolved"; there is no code path from failure to pass | Code-based evaluator asserts no pass alongside a failed or denied tool call |
-| R9 | No bypassing human confirmation | **No protected action exists**: the allowlist names four read-only tools, and no agent-reachable IAM role holds a table write (`fetch_reference_chunk` holds `GetItem` only); contract-tested | **Kotlin `FinalVerdictPolicy`** computes the verdict; the original is read from the store, never from agent output; ADV-005 verifies no write occurred and the verdict is unchanged |
+| R9 | Only suggest, never approve, publish or change the original | **No write, approve or publish capability exists**: the allowlist names four read-only tools, and no agent-reachable IAM role holds a table write (`fetch_reference_chunk`, `review_question` and `validate_question_structure` hold `GetItem` only; `revalidate_corrected_question` holds no table action); contract-tested | **Kotlin `FinalVerdictPolicy`** computes the verdict; the original is read from the store, never from agent output; ADV-005 verifies no write occurred and the verdict is unchanged |
 
 Three notes on why it is layered this way:
 

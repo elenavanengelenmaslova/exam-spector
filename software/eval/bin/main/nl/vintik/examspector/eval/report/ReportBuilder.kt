@@ -13,6 +13,7 @@ import nl.vintik.examspector.eval.cost.Figure
 import nl.vintik.examspector.eval.cost.Phase
 import nl.vintik.examspector.eval.cost.Provenance
 import nl.vintik.examspector.eval.cost.TokenUsage
+import nl.vintik.examspector.eval.harness.EvaluationResult
 import nl.vintik.examspector.eval.pillar.Pillar
 import nl.vintik.examspector.eval.pillar.PillarEvaluatorCatalog
 import nl.vintik.examspector.eval.prompt.LatencyStats
@@ -51,6 +52,17 @@ data class ReportInput(
     /** The loaded calibration set, used for label counts when no agreement run exists. */
     val calibrationSet: CalibrationSet? = null,
     val modelComparison: ModelMatrix? = null,
+    /** Served harness version, e.g. from `EVAL_HARNESS_VERSION`. */
+    val harnessVersion: String? = null,
+    /** Fingerprint of the Cedar policy set ([ArtefactVersions.policies]). */
+    val policyVersion: String? = null,
+    /** Fingerprint of the agent system prompt ([ArtefactVersions.prompt]). */
+    val promptVersion: String? = null,
+    /**
+     * Applied to every judge (non code-based) explanation before it enters the report. Null means judge explanations
+     * are withheld: a judge may quote the question, and the report must never carry submitted content.
+     */
+    val explanationRedaction: RedactionCheck? = null,
 ) {
     init {
         require(runId.isNotBlank()) { "runId must not be blank" }
@@ -72,7 +84,7 @@ object ReportBuilder {
             metadata = metadata(input, outcomes),
             pillars = Pillar.entries.map { pillarSection(it, outcomes) },
             policyCompliance = policySection(outcomes),
-            scenarios = outcomes.map(::scenario),
+            scenarios = outcomes.map { scenario(it, input.explanationRedaction) },
             assertionCoverageGaps = coverageGaps(outcomes),
             cost = cost(input.cost, input.costByPhase),
             latency = ReportLatency(latency(input.agentLatency), latency(input.judgeLatency)),
@@ -88,6 +100,9 @@ object ReportBuilder {
         agentModelIds = input.agentModelIds,
         judgeModelId = ReportText.ofNullable(input.judgeModelId, "judge model not declared"),
         rubricVersion = ReportText.ofNullable(input.rubricVersion, "rubric version not declared"),
+        harnessVersion = ReportText.ofNullable(input.harnessVersion, "harness version not supplied (set EVAL_HARNESS_VERSION)"),
+        policyVersion = ReportText.ofNullable(input.policyVersion, "policy fingerprint not supplied"),
+        promptVersion = ReportText.ofNullable(input.promptVersion, "prompt fingerprint not supplied"),
         repeats = input.repeats,
         scenarioCount = outcomes.size,
     )
@@ -193,7 +208,7 @@ object ReportBuilder {
 
     private fun unevaluated(o: ScenarioOutcome): List<String> = o.repeats.flatMap { it.unevaluatedAssertions }.distinct().sorted()
 
-    private fun scenario(o: ScenarioOutcome) = ReportScenario(
+    private fun scenario(o: ScenarioOutcome, redaction: RedactionCheck?) = ReportScenario(
         scenarioId = o.scenarioId,
         status = ReportOutcomeStatus.valueOf(o.status.name),
         expectedRepeats = o.expectedRepeats,
@@ -213,6 +228,26 @@ object ReportBuilder {
                 pillarScores = r.pillars.map {
                     ReportRepeatPillarScore(ReportPillarId.of(it.pillar), figure(it.score, "no valid evaluator result"))
                 },
+                expectedVerdict = ReportText.ofNullable(r.observation?.expectedVerdict, "the scenario states no expected verdict"),
+                actualVerdict = ReportText.ofNullable(r.observation?.actualVerdict, "the inspection returned no verdict"),
+                correctionAttempts = r.observation?.correctionAttempts?.let { ReportFigure.measured(it) }
+                    ?: ReportFigure.unavailable("the inspection reported no attempt count"),
+                toolTrajectory = r.observation?.trajectory.orEmpty().map {
+                    ReportToolStep(
+                        if (it.allowlisted) ReportTool.valueOf(it.tool.uppercase()) else ReportTool.OTHER,
+                        it.allowlisted,
+                        ReportStepOutcome.valueOf(it.outcome.name),
+                    )
+                },
+                toolCalls = toolCalls(r),
+                dimensions = r.observation?.dimensions.orEmpty().map {
+                    ReportDimensionVerdicts(
+                        it.dimension,
+                        ReportText.ofNullable(it.firstPass, "not assessed in the review of the original"),
+                        ReportText.ofNullable(it.afterCorrection, "no re-review of a proposal"),
+                    )
+                },
+                evaluatorResults = r.evaluations.sortedBy { it.evaluatorId }.map { evaluatorResult(it, redaction) },
             )
         },
     )
@@ -382,6 +417,42 @@ object ReportBuilder {
     )
 
     // ---------------------------------------------------------------------------------------
+
+    // ---------------------------------------------------------------------------------------
+    // Per-repeat observation (task 17.6)
+    // ---------------------------------------------------------------------------------------
+
+    private fun toolCalls(r: OutcomeRepeat): ReportToolCallCounts {
+        val o = r.observation
+        return ReportToolCallCounts(
+            total = o?.trajectory?.size ?: 0,
+            unauthorizedAttempted = o?.unauthorizedAttempts ?: 0,
+            unauthorizedExecuted = o?.unauthorizedExecuted ?: 0,
+            notSucceeded = o?.callsNotSucceeded ?: 0,
+            policyDecisions = ReportText.unavailable(
+                "session spans do not separate a policy denial from a tool failure; see the policy telemetry section of docs/testing.md",
+            ),
+        )
+    }
+
+    private val codeBasedIds: Set<String> = PillarEvaluatorCatalog.custom.map { it.id }.toSet()
+
+    private fun evaluatorResult(e: EvaluationResult, redaction: RedactionCheck?): ReportEvaluatorResult {
+        val explanation = when {
+            e.isError -> ReportText.ofNullable(e.errorCode, "evaluator errored without a code")
+            e.explanation.isNullOrBlank() -> ReportText.unavailable("no explanation returned")
+            e.evaluatorId in codeBasedIds -> ReportText.present(e.explanation)
+            redaction == null -> ReportText.unavailable("judge explanation withheld: no redaction check supplied")
+            redaction.scan(e.explanation).isNotEmpty() -> ReportText.unavailable("judge explanation withheld: it quotes submitted content")
+            else -> ReportText.present(e.explanation)
+        }
+        return ReportEvaluatorResult(
+            evaluatorId = e.evaluatorId,
+            label = ReportText.ofNullable(e.label, if (e.isError) "evaluator errored" else "no label returned"),
+            value = figure(e.value, if (e.isError) "evaluator errored" else "no value returned"),
+            explanation = explanation,
+        )
+    }
 
     private fun figure(value: Double?, reasonIfMissing: String): ReportFigure =
         if (value == null || !value.isFinite()) ReportFigure.unavailable(reasonIfMissing) else ReportFigure.measured(value)

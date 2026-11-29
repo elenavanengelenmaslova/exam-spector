@@ -56,6 +56,12 @@
     },
     "expectedBehaviour": { "type": "string", "minLength": 1 },
     "expectedVerdict": { "enum": ["REPAIRED", "UNRESOLVED", "REVIEW_ONLY"] },
+    "allowedVerdicts": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": { "enum": ["REPAIRED", "UNRESOLVED", "REVIEW_ONLY"] }
+    },
     "toolAccess": {
       "type": "object",
       "additionalProperties": false,

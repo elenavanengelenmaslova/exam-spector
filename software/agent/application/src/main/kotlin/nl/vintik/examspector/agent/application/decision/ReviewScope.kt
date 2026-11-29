@@ -9,5 +9,8 @@ import nl.vintik.examspector.agent.domain.model.ChunkId
 class ReviewScope(chunkIds: Set<ChunkId>) {
     private val chunkIds: Set<ChunkId> = chunkIds.toSet()
 
+    /** Every chunk id supplied with the inspection. */
+    val ids: Set<ChunkId> get() = chunkIds
+
     fun contains(id: ChunkId): Boolean = id in chunkIds
 }

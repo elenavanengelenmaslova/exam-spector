@@ -1,0 +1,42 @@
+{
+  "stem": "What does Amazon EC2 Auto Scaling do?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "It changes the instance type of running EC2 instances automatically.",
+      "isCorrect": false,
+      "explanation": "Auto Scaling launches and terminates instances; it does not resize a running instance."
+    },
+    {
+      "id": "b",
+      "text": "It distributes incoming traffic across EC2 instances.",
+      "isCorrect": false,
+      "explanation": "Distributing incoming traffic is the job of Elastic Load Balancing."
+    },
+    {
+      "id": "c",
+      "text": "It copies EBS snapshots to another Region on a schedule.",
+      "isCorrect": false,
+      "explanation": "Scheduled cross-Region snapshot copies are handled by Amazon Data Lifecycle Manager or AWS Backup, not by Auto Scaling."
+    },
+    {
+      "id": "d",
+      "text": "It adds or removes EC2 instances automatically based on demand or a schedule.",
+      "isCorrect": true,
+      "explanation": "Auto Scaling adjusts the number of instances in a group by using scaling policies or scheduled actions."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Solutions Architect - Professional",
+    "examCode": "SAP-C02",
+    "targetDifficulty": "PROFESSIONAL"
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "asg-notes",
+      "text": "Amazon EC2 Auto Scaling launches and terminates EC2 instances in an Auto Scaling group to keep the group at its desired capacity, using scaling policies or scheduled actions.",
+      "source": "calibration notes"
+    }
+  ]
+}

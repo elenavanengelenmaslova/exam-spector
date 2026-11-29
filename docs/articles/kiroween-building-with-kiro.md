@@ -44,7 +44,7 @@ What the specs changed in practice (examples to expand, each verifiable in the s
 - Spec 01's design was corrected twice before code existed ("Correction A": per-inspection reference
   scope cannot be a Cedar policy, it is the store key plus `GetItem`-only access; "Correction B":
   inspections are asynchronous instead of raising the API Gateway timeout). See
-  `building-examspector-managed-agent.md` §4.4.
+  `building-examspector-managed-agent.md` section 4 ("Two corrections to the first design").
 - Spec 03's task list was found, on execution, to have placed its eval code in three modules; the work
   was merged into one `software:eval` module before continuing.
 
