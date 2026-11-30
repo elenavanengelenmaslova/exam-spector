@@ -98,7 +98,7 @@ Done when: every pillar has a real, measured report, and every failure observed 
 - Run the adversarial suite against the live stack; confirm each block is an infrastructure
   decision in policy telemetry, not a verbal refusal
 - Documentation aligned with the implementation: `architecture.md`, `testing.md`,
-  `agent-policies.md`, `evaluations.md`, `hackathon-submission.md`
+  `agent-policies.md`, `evaluations.md`, and the article `articles/building-examspector-managed-agent.md` (replaces `hackathon-submission.md`)
 - Living article completed from measured results; prepared in the repo and published to AWS
   Builder Center by hand, never automatically
 - Screenshots and optional recording; repository made **public under Apache 2.0** after the

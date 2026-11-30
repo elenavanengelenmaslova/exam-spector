@@ -29,6 +29,7 @@ import nl.vintik.examspector.agent.application.decision.ToolResult
 import nl.vintik.examspector.agent.application.port.Inspection
 import nl.vintik.examspector.agent.application.port.InspectionId
 import nl.vintik.examspector.agent.application.port.ReferenceChunk
+import nl.vintik.examspector.agent.application.port.OriginalQuestionPort
 import nl.vintik.examspector.agent.application.port.ReferenceChunkPort
 import nl.vintik.examspector.agent.domain.model.ChunkId
 import nl.vintik.examspector.agent.domain.model.EvidenceCitation
@@ -102,6 +103,13 @@ class ToolWireContractTest {
             store[inspectionId.value to chunkId.value]
     }
 
+    /** The stored original, as `DynamoOriginalQuestionStore` returns it. */
+    private class FakeOriginals(private val stored: Map<String, QuestionUnderReview>) : OriginalQuestionPort {
+        override suspend fun original(inspectionId: InspectionId): QuestionUnderReview? = stored[inspectionId.value]
+    }
+
+    private val originals = FakeOriginals(mapOf(inspectionId to original))
+
     private val chunks = FakeChunks(
         mapOf((inspectionId to "chunk-s3") to ReferenceChunk(ChunkId("chunk-s3"), "CHUNK-TEXT-SENTINEL", "guide")),
     )
@@ -121,7 +129,8 @@ class ToolWireContractTest {
         },
     )
 
-    private val originalEvent = questionMap(original.stem, correct = "a", withExplanations = false)
+    /** The review and validate tools take only the inspection id (F-006, F-007): the question is loaded from the store. */
+    private val originalEvent: Map<String, Any?> = mapOf("inspectionId" to inspectionId)
     private val proposalStem = "Which AWS service provides object storage in the cloud?"
     private val revalidateEvent: Map<String, Any?> = mapOf(
         "question" to questionMap(proposalStem, correct = "b", withExplanations = true),
@@ -131,8 +140,8 @@ class ToolWireContractTest {
 
     private fun fetchEvent(chunkId: String) = mapOf("inspectionId" to inspectionId, "chunkId" to chunkId)
 
-    private fun validate(event: Map<String, Any?>) = ValidateQuestionStructureHandler().handle(event)
-    private fun review(event: Map<String, Any?>) = ReviewQuestionHandler(reviews).handle(event)
+    private fun validate(event: Map<String, Any?>) = ValidateQuestionStructureHandler(originals).handle(event)
+    private fun review(event: Map<String, Any?>) = ReviewQuestionHandler(reviews, originals).handle(event)
     private fun fetch(event: Map<String, Any?>) = FetchReferenceChunkHandler(chunks).handle(event)
     private fun revalidate(event: Map<String, Any?>) = RevalidateCorrectedQuestionHandler(reviews).handle(event)
 
@@ -247,7 +256,7 @@ class ToolWireContractTest {
     fun `a tool exception is a FAILED INTERNAL envelope and is observed as a failure`() {
         val throwing = mockk<ReviewQuestionUseCase>()
         coEvery { throwing.execute(any()) } throws IllegalStateException("boom")
-        val output = ReviewQuestionHandler(throwing).handle(originalEvent)
+        val output = ReviewQuestionHandler(throwing, originals).handle(originalEvent)
         assertEquals("FAILED", output["status"])
         Delivery.entries.forEach { delivery ->
             val call = observe("review_question", originalEvent, output, delivery)

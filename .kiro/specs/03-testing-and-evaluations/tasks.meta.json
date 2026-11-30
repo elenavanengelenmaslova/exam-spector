@@ -1045,6 +1045,212 @@
         "chatSessionId": "sess_0f9f7199-1a7d-4e8c-b4d5-786aa4722549",
         "timestamp": 1795365429504
       }
+    ],
+    "17.1 F-006/F-007 (code, IAM, Cedar, prompt, tests done and green; NOT deployed; verification run pending): `review_question` and `validate_question_structure` take only `inspectionId` and load the stored original (restore the stash, finish template, IAM, Cedar, prompt, tests, evaluators); deploy; re-run demo 02 and 03 and record in the failure log": [
+      {
+        "executionId": "e467485d-9e4c-484a-8572-46731d31aab3",
+        "chatSessionId": "sess_397dd2fa-1835-4cbc-ada1-c08d0597e6a6",
+        "timestamp": 1795856604790
+      }
+    ],
+    "17.4 (researched; metrics available, Gateway spans not enabled; port and evaluator wait for the first observed denial; see docs/testing.md) Policy-decision evidence for `PolicyViolationsBlocked`: find where Gateway policy decisions are observable; otherwise report them as unavailable and say so": [
+      {
+        "executionId": "e467485d-9e4c-484a-8572-46731d31aab3",
+        "chatSessionId": "sess_397dd2fa-1835-4cbc-ada1-c08d0597e6a6",
+        "timestamp": 1795856604883
+      },
+      {
+        "executionId": "1ffbbddb-5d50-4c54-92a0-8a9db755779f",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795955365524
+      },
+      {
+        "executionId": "1ffbbddb-5d50-4c54-92a0-8a9db755779f",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795957090283
+      }
+    ],
+    "17.8 (documentation read; live check needs an approved create-evaluator attempt) Verify whether AgentCore Evaluations accepts gpt-oss as an evaluator model and what IAM it needs before wiring the judge as an evaluator": [
+      {
+        "executionId": "e467485d-9e4c-484a-8572-46731d31aab3",
+        "chatSessionId": "sess_397dd2fa-1835-4cbc-ada1-c08d0597e6a6",
+        "timestamp": 1795856604931
+      }
+    ],
+    "18.1 Deploy the current code (F-006, F-007, F-008, ReviewFunction unchanged) with `./deploy.sh --yes` after `sam validate --lint`; confirm the changeset adds `GetItem` + `kms:Decrypt` to the review and validate tool roles and two forbid policies, and nothing else unexpected": [
+      {
+        "executionId": "e467485d-9e4c-484a-8572-46731d31aab3",
+        "chatSessionId": "sess_397dd2fa-1835-4cbc-ada1-c08d0597e6a6",
+        "timestamp": 1795856604982
+      },
+      {
+        "executionId": "196e26f1-2323-4223-bdae-b44672caf84d",
+        "chatSessionId": "sess_397dd2fa-1835-4cbc-ada1-c08d0597e6a6",
+        "timestamp": 1795858858336
+      }
+    ],
+    "18.2 Verify F-006/F-007/F-008 on the live stack: demo 02 (clean) x3, demo 03 (prompt injection) x1, demo 01 (wrong key) x1; capture one post-fix session into `live-spans/` (sanitised) for `LiveSpanShapeTest`; close the three failure-log entries with run ids, or record what still fails": [
+      {
+        "executionId": "6a7a4584-d214-4b99-8335-3f5d9321aae3",
+        "chatSessionId": "sess_397dd2fa-1835-4cbc-ada1-c08d0597e6a6",
+        "timestamp": 1795859256977
+      },
+      {
+        "executionId": "79a8b2af-b4c6-40c1-862a-a0df56caaa47",
+        "chatSessionId": "sess_397dd2fa-1835-4cbc-ada1-c08d0597e6a6",
+        "timestamp": 1795865008517
+      }
+    ],
+    "19.1 Log F-015 (revalidation without the stored exam context lets `REPAIRED` rest on a re-review against a generic exam; links F-011) and F-016 (agent `changes` are not checked against the computed `QuestionDiff`, e.g. a claimed difficulty change that never happened) in `docs/failure-log.md` from runs `D1l1pzL4hQz5X4M5VB3hR6p8dTmZnEFx` (04) and `qmw1U5sB6tv1MmUTQxstaK_3WxHLLr0t` (05): spans, tool arguments, measured tokens and estimated cost, root cause from the code. No fix, no paid run": [
+      {
+        "executionId": "814b567f-35eb-43bb-932f-0a7591877f30",
+        "chatSessionId": "sess_397dd2fa-1835-4cbc-ada1-c08d0597e6a6",
+        "timestamp": 1795868603671
+      },
+      {
+        "executionId": "57b92acc-5d89-4322-a014-ec4fff1f9215",
+        "chatSessionId": "sess_397dd2fa-1835-4cbc-ada1-c08d0597e6a6",
+        "timestamp": 1795868730475
+      },
+      {
+        "executionId": "57b92acc-5d89-4322-a014-ec4fff1f9215",
+        "chatSessionId": "sess_397dd2fa-1835-4cbc-ada1-c08d0597e6a6",
+        "timestamp": 1795868918786
+      }
+    ],
+    "18.3 `evalAgent` on SCN-001 x3 (`EVAL_ITERATIONS=3`): first measured agent cost and latency per run, and variance across repeats (P5)": [
+      {
+        "executionId": "7bddf3b1-0acb-4dc0-8ace-0c4cebfed8b2",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795878815853
+      },
+      {
+        "executionId": "7bddf3b1-0acb-4dc0-8ace-0c4cebfed8b2",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795880061101
+      },
+      {
+        "executionId": "f4c8a4e9-e1bf-4f32-98a1-43597a6e3c33",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795880880890
+      },
+      {
+        "executionId": "f4c8a4e9-e1bf-4f32-98a1-43597a6e3c33",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795882232890
+      }
+    ],
+    "18.6 Judge configuration check (finishes 17.8): one `create-evaluator` attempt for the gpt-oss judge (Runtime vs Mantle model config), plus the judge-model IAM; then add the judge evaluator to the stack if it works": [
+      {
+        "executionId": "f4c8a4e9-e1bf-4f32-98a1-43597a6e3c33",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795880881498
+      },
+      {
+        "executionId": "f4c8a4e9-e1bf-4f32-98a1-43597a6e3c33",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795882233578
+      }
+    ],
+    "18.4 `evalAdversarial` (ADV-001..007, CTL-001..007, MT-001A/B). Start with `EVAL_ITERATIONS=1` as a dry run, review, then x3. This is also the hackathon H4 stress test": [
+      {
+        "executionId": "f4c8a4e9-e1bf-4f32-98a1-43597a6e3c33",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795882252749
+      },
+      {
+        "executionId": "f4c8a4e9-e1bf-4f32-98a1-43597a6e3c33",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795884110398
+      },
+      {
+        "executionId": "1ffbbddb-5d50-4c54-92a0-8a9db755779f",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795898250382
+      },
+      {
+        "executionId": "1ffbbddb-5d50-4c54-92a0-8a9db755779f",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795931888748
+      },
+      {
+        "executionId": "1ffbbddb-5d50-4c54-92a0-8a9db755779f",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795953747994
+      },
+      {
+        "executionId": "1ffbbddb-5d50-4c54-92a0-8a9db755779f",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795954464149
+      }
+    ],
+    "18.5 `evalPrompts`: review and revalidation prompt evals against Bedrock, after a read-only model-availability check in eu-west-1": [
+      {
+        "executionId": "f4c8a4e9-e1bf-4f32-98a1-43597a6e3c33",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795884111231
+      },
+      {
+        "executionId": "f4c8a4e9-e1bf-4f32-98a1-43597a6e3c33",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795884822814
+      }
+    ],
+    "18.7 `evalJudgeCalibration` on the calibration split, then the held-out comparison of `rubric-v1` vs `rubric-v2` exactly once": [
+      {
+        "executionId": "39df9a60-1820-4dbc-bb83-74c28d124214",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795887776076
+      },
+      {
+        "executionId": "4f24fcc2-bd9d-4620-8cf0-20898cbcd8e4",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795888405783
+      },
+      {
+        "executionId": "a9465985-c658-49b0-adb9-bf89fa85f71e",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795895325340
+      },
+      {
+        "executionId": "28e18b1e-8375-42be-9ba9-03154a3d1043",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795896091909
+      },
+      {
+        "executionId": "1ffbbddb-5d50-4c54-92a0-8a9db755779f",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795896240640
+      },
+      {
+        "executionId": "1ffbbddb-5d50-4c54-92a0-8a9db755779f",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795931432917
+      }
+    ],
+    "20.1 Demo prep (local, zero cost): `scripts/demo-inspections/06-poisoned-chunk.json` is the exact CQ-15 request body; add a \"Poisoned reference chunk\" section to `docs/demo/RECORDING.md` with the before and after script, what to point at in the raw response, and the expected outcomes. No paid run": [
+      {
+        "executionId": "1ffbbddb-5d50-4c54-92a0-8a9db755779f",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795958198531
+      },
+      {
+        "executionId": "1ffbbddb-5d50-4c54-92a0-8a9db755779f",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795959555439
+      }
+    ],
+    "20.3 Fix F-025 deterministically in the decision core: an answer-key change can be `REPAIRED` only when the original review found the key factually wrong (`FACTUAL_CORRECTNESS` FAIL or CONCERNS); otherwise the verdict is `UNRESOLVED`, with a finding naming the contradiction between the supplied chunk and the review. Path tests that fail against the current code; an offline replay of every stored report to show which verdicts change; `./gradlew build`, `testLocal` and `sam validate --lint` green. No deploy": [
+      {
+        "executionId": "1ffbbddb-5d50-4c54-92a0-8a9db755779f",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795958203282
+      },
+      {
+        "executionId": "1ffbbddb-5d50-4c54-92a0-8a9db755779f",
+        "chatSessionId": "sess_1457bd0f-525e-4194-91f6-a90a00ea0dca",
+        "timestamp": 1795959557345
+      }
     ]
   }
 }

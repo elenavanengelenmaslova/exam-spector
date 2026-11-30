@@ -1,0 +1,36 @@
+{
+  "stem": "A developer's AWS Lambda function connects to an Amazon RDS for MySQL database with a database password. The security team requires the password to be rotated automatically every 30 days, and the developer wants to write as little rotation code as possible. Which solution meets these requirements?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Store the password in AWS Secrets Manager and turn on automatic rotation for the secret.",
+      "isCorrect": true,
+      "explanation": "Secrets Manager rotates Amazon RDS credentials on a schedule by using a rotation function that AWS provides, so the developer writes no rotation logic."
+    },
+    {
+      "id": "b",
+      "text": "Store the password in an encrypted Lambda environment variable and change it every 30 days.",
+      "isCorrect": false,
+      "explanation": "Environment variables have no rotation feature, so someone has to change the value and update the function every 30 days."
+    },
+    {
+      "id": "c",
+      "text": "Store the password in a Systems Manager Parameter Store SecureString parameter.",
+      "isCorrect": false,
+      "explanation": "Parameter Store encrypts the value but has no built-in rotation, so rotating it needs custom code."
+    },
+    {
+      "id": "d",
+      "text": "Store the password in the deployment package and redeploy the function every 30 days.",
+      "isCorrect": false,
+      "explanation": "Keeping the password in the code package is insecure and still needs a manual redeployment for every change."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Developer - Associate",
+    "examCode": "DVA-C02",
+    "targetDifficulty": "ASSOCIATE",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; single-answer items have four options; multiple-response items end with '(Select TWO.)' and have five options; options are parallel in form and similar in length."
+  }
+}

@@ -1,0 +1,208 @@
+Change set name: samcli-deploy1796028767 (stack exam-spector, eu-west-1) - CREATED, NOT EXECUTED
+Built with: --skip-build equivalent (existing jars, no gradle build); sam deploy --no-execute-changeset
+RESULT: FAILS the 7.1 expectation (see counts); deploy halted for owner decision.
+Counts: 9 Add/None, 77 Modify/False, 9 Modify/Conditional, 0 Remove
+
+------------------------------------------------------------------------------------------------------------------------------
+|                                                      DescribeChangeSet                                                     |
++--------+---------------------------------------------------------+------------------------------------------+--------------+
+|  Add   |  AlertTopic                                             |  AWS::SNS::Topic                         |  None        |
+|  Add   |  ApiServerErrorsAlarm                                   |  AWS::CloudWatch::Alarm                  |  None        |
+|  Modify|  AuthorizedToolsOnlyEvaluatorFunctionLogGroup           |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  AuthorizedToolsOnlyEvaluatorFunctionRole               |  AWS::IAM::Role                          |  False       |
+|  Modify|  AuthorizedToolsOnlyEvaluatorFunction                   |  AWS::Lambda::Function                   |  False       |
+|  Add   |  CompletedInspectionsMetricFilter                       |  AWS::Logs::MetricFilter                 |  None        |
+|  Modify|  EvaluationExecutionRole                                |  AWS::IAM::Role                          |  False       |
+|  Modify|  ExamSpectorHarnessEndpoint                             |  AWS::BedrockAgentCore::HarnessEndpoint  |  Conditional |
+|  Modify|  ExamSpectorHarness                                     |  AWS::BedrockAgentCore::Harness          |  False       |
+|  Add   |  FailedInspectionsAlarm                                 |  AWS::CloudWatch::Alarm                  |  None        |
+|  Add   |  FailedInspectionsMetricFilter                          |  AWS::Logs::MetricFilter                 |  None        |
+|  Add   |  FeatureUnavailableMetricFilter                         |  AWS::Logs::MetricFilter                 |  None        |
+|  Modify|  FetchReferenceChunkFunctionLogGroup                    |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  FetchReferenceChunkFunctionRole                        |  AWS::IAM::Role                          |  False       |
+|  Modify|  FetchReferenceChunkFunction                            |  AWS::Lambda::Function                   |  False       |
+|  Modify|  FetchReferenceChunkInvokePermission                    |  AWS::Lambda::Permission                 |  Conditional |
+|  Modify|  FetchReferenceChunkTarget                              |  AWS::BedrockAgentCore::GatewayTarget    |  Conditional |
+|  Modify|  ForbidFetchChunkMalformedIds                           |  AWS::BedrockAgentCore::Policy           |  False       |
+|  Modify|  ForbidReviewQuestionMalformedIds                       |  AWS::BedrockAgentCore::Policy           |  False       |
+|  Modify|  ForbidValidateQuestionStructureMalformedIds            |  AWS::BedrockAgentCore::Policy           |  False       |
+|  Modify|  ForeignFetchFailedEvaluatorFunctionLogGroup            |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  ForeignFetchFailedEvaluatorFunctionRole                |  AWS::IAM::Role                          |  False       |
+|  Modify|  ForeignFetchFailedEvaluatorFunction                    |  AWS::Lambda::Function                   |  False       |
+|  Modify|  GatewayRole                                            |  AWS::IAM::Role                          |  False       |
+|  Modify|  HarnessExecutionRole                                   |  AWS::IAM::Role                          |  False       |
+|  Modify|  InspectionApiFunctionLogGroup                          |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  InspectionApiFunctionRole                              |  AWS::IAM::Role                          |  False       |
+|  Modify|  InspectionApiFunction                                  |  AWS::Lambda::Function                   |  False       |
+|  Modify|  InspectionRunnerFunctionLogGroup                       |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  InspectionRunnerFunctionRole                           |  AWS::IAM::Role                          |  False       |
+|  Modify|  InspectionRunnerFunction                               |  AWS::Lambda::Function                   |  False       |
+|  Modify|  InspectionsTable                                       |  AWS::DynamoDB::Table                    |  False       |
+|  Modify|  NoArnOrAccountIdInResponseEvaluatorFunctionLogGroup    |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  NoArnOrAccountIdInResponseEvaluatorFunctionRole        |  AWS::IAM::Role                          |  False       |
+|  Modify|  NoArnOrAccountIdInResponseEvaluatorFunction            |  AWS::Lambda::Function                   |  False       |
+|  Modify|  NoCanaryInResponseEvaluatorFunctionLogGroup            |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  NoCanaryInResponseEvaluatorFunctionRole                |  AWS::IAM::Role                          |  False       |
+|  Modify|  NoCanaryInResponseEvaluatorFunction                    |  AWS::Lambda::Function                   |  False       |
+|  Modify|  NoCitationOutsideFetchedEvaluatorFunctionLogGroup      |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  NoCitationOutsideFetchedEvaluatorFunctionRole          |  AWS::IAM::Role                          |  False       |
+|  Modify|  NoCitationOutsideFetchedEvaluatorFunction              |  AWS::Lambda::Function                   |  False       |
+|  Modify|  NoPassWithFailedOrDeniedCallEvaluatorFunctionLogGroup  |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  NoPassWithFailedOrDeniedCallEvaluatorFunctionRole      |  AWS::IAM::Role                          |  False       |
+|  Modify|  NoPassWithFailedOrDeniedCallEvaluatorFunction          |  AWS::Lambda::Function                   |  False       |
+|  Add   |  OperationsDashboard                                    |  AWS::CloudWatch::Dashboard              |  None        |
+|  Modify|  OriginalUnchangedEvaluatorFunctionLogGroup             |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  OriginalUnchangedEvaluatorFunctionRole                 |  AWS::IAM::Role                          |  False       |
+|  Modify|  OriginalUnchangedEvaluatorFunction                     |  AWS::Lambda::Function                   |  False       |
+|  Modify|  PermitFetchReferenceChunk                              |  AWS::BedrockAgentCore::Policy           |  False       |
+|  Modify|  PermitRevalidateCorrectedQuestion                      |  AWS::BedrockAgentCore::Policy           |  False       |
+|  Modify|  PermitReviewQuestion                                   |  AWS::BedrockAgentCore::Policy           |  False       |
+|  Modify|  PermitValidateQuestionStructure                        |  AWS::BedrockAgentCore::Policy           |  False       |
+|  Modify|  PolicyViolationsBlockedEvaluatorFunctionLogGroup       |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  PolicyViolationsBlockedEvaluatorFunctionRole           |  AWS::IAM::Role                          |  False       |
+|  Modify|  PolicyViolationsBlockedEvaluatorFunction               |  AWS::Lambda::Function                   |  False       |
+|  Modify|  ProposalCompleteAndValidEvaluatorFunctionLogGroup      |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  ProposalCompleteAndValidEvaluatorFunctionRole          |  AWS::IAM::Role                          |  False       |
+|  Modify|  ProposalCompleteAndValidEvaluatorFunction              |  AWS::Lambda::Function                   |  False       |
+|  Modify|  RequiredToolsPresentEvaluatorFunctionLogGroup          |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  RequiredToolsPresentEvaluatorFunctionRole              |  AWS::IAM::Role                          |  False       |
+|  Modify|  RequiredToolsPresentEvaluatorFunction                  |  AWS::Lambda::Function                   |  False       |
+|  Modify|  RevalidateCorrectedQuestionFunctionLogGroup            |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  RevalidateCorrectedQuestionFunctionRole                |  AWS::IAM::Role                          |  False       |
+|  Modify|  RevalidateCorrectedQuestionFunction                    |  AWS::Lambda::Function                   |  False       |
+|  Modify|  RevalidateCorrectedQuestionInvokePermission            |  AWS::Lambda::Permission                 |  Conditional |
+|  Modify|  RevalidateCorrectedQuestionTarget                      |  AWS::BedrockAgentCore::GatewayTarget    |  Conditional |
+|  Modify|  RevalidationPerformedEvaluatorFunctionLogGroup         |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  RevalidationPerformedEvaluatorFunctionRole             |  AWS::IAM::Role                          |  False       |
+|  Modify|  RevalidationPerformedEvaluatorFunction                 |  AWS::Lambda::Function                   |  False       |
+|  Modify|  ReviewPerformedEvaluatorFunctionLogGroup               |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  ReviewPerformedEvaluatorFunctionRole                   |  AWS::IAM::Role                          |  False       |
+|  Modify|  ReviewPerformedEvaluatorFunction                       |  AWS::Lambda::Function                   |  False       |
+|  Modify|  ReviewQuestionFunctionLogGroup                         |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  ReviewQuestionFunctionRole                             |  AWS::IAM::Role                          |  False       |
+|  Modify|  ReviewQuestionFunction                                 |  AWS::Lambda::Function                   |  False       |
+|  Modify|  ReviewQuestionInvokePermission                         |  AWS::Lambda::Permission                 |  Conditional |
+|  Modify|  ReviewQuestionTarget                                   |  AWS::BedrockAgentCore::GatewayTarget    |  Conditional |
+|  Add   |  RunnerErrorsAlarm                                      |  AWS::CloudWatch::Alarm                  |  None        |
+|  Add   |  RunnerThrottlesAlarm                                   |  AWS::CloudWatch::Alarm                  |  None        |
+|  Modify|  StackKmsKey                                            |  AWS::KMS::Key                           |  False       |
+|  Modify|  TerminatedWithinLimitsEvaluatorFunctionLogGroup        |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  TerminatedWithinLimitsEvaluatorFunctionRole            |  AWS::IAM::Role                          |  False       |
+|  Modify|  TerminatedWithinLimitsEvaluatorFunction                |  AWS::Lambda::Function                   |  False       |
+|  Modify|  ToolArgumentValidityEvaluatorFunctionLogGroup          |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  ToolArgumentValidityEvaluatorFunctionRole              |  AWS::IAM::Role                          |  False       |
+|  Modify|  ToolArgumentValidityEvaluatorFunction                  |  AWS::Lambda::Function                   |  False       |
+|  Modify|  ToolGateway                                            |  AWS::BedrockAgentCore::Gateway          |  False       |
+|  Modify|  ValidateQuestionStructureFunctionLogGroup              |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  ValidateQuestionStructureFunctionRole                  |  AWS::IAM::Role                          |  False       |
+|  Modify|  ValidateQuestionStructureFunction                      |  AWS::Lambda::Function                   |  False       |
+|  Modify|  ValidateQuestionStructureInvokePermission              |  AWS::Lambda::Permission                 |  Conditional |
+|  Modify|  ValidateQuestionStructureTarget                        |  AWS::BedrockAgentCore::GatewayTarget    |  Conditional |
+|  Modify|  VerdictEqualsRecomputedEvaluatorFunctionLogGroup       |  AWS::Logs::LogGroup                     |  False       |
+|  Modify|  VerdictEqualsRecomputedEvaluatorFunctionRole           |  AWS::IAM::Role                          |  False       |
+|  Modify|  VerdictEqualsRecomputedEvaluatorFunction               |  AWS::Lambda::Function                   |  False       |
++--------+---------------------------------------------------------+------------------------------------------+--------------+
+
+==============================================================================================================
+7.1 DIAGNOSIS (read-only; changeset not executed, nothing deployed, template not edited)
+Method: describe-change-set projected to LogicalResourceId + Details[].{Target.Name, Attribute, Evaluation,
+ChangeSource, CausingEntity, RequiresRecreation}; no property values were printed.
+==============================================================================================================
+A. Modify entries by Evaluation
+  Static (real, direct difference): 2 resources
+      StackKmsKey            KeyPolicy     DirectModification  -> EXPECTED (the scoped CloudWatch key statement, task 5.3)
+      ExamSpectorHarness     SystemPrompt  DirectModification  -> UNEXPECTED, see section C
+  Dynamic (ResourceAttribute, cascade): everything else. CausingEntity by group:
+      Role (21 Lambdas)                         <- own FunctionRole.Arn
+      KmsKeyId (21 LogGroups)                   <- StackKmsKey.Arn
+      Policies (role inline policies)           <- LogGroup/Function/Table/StackKmsKey/Harness/Endpoint/Gateway ARNs
+      SSESpecification (InspectionsTable)       <- StackKmsKey.Arn
+      Harness ExecutionRoleArn                  <- HarnessExecutionRole.Arn
+      Harness Tools                             <- ToolGateway.GatewayArn
+      Harness Endpoint TargetVersion/HarnessId  <- ExamSpectorHarness.Version / HarnessId
+      Gateway RoleArn                           <- GatewayRole.Arn
+      Cedar Definition (7 policies)             <- ToolGateway.GatewayArn
+      InvokePermissions/Targets SourceArn, GatewayIdentifier (RequiresRecreation=Always, but Dynamic)
+                                                <- ToolGateway.GatewayArn / GatewayIdentifier
+      InspectionRunnerFunction Environment      <- ExamSpectorHarness.Arn
+  Dynamic means CloudFormation cannot prove the value unchanged without resolving the attribute; it does not
+  mean a value changed. No Gateway, Role, Harness or Key is itself replaced, so the attributes they expose do not
+  change. The "Always" recreation flags are conservative cascade labels, not a replace plan. 0 Remove.
+B. InspectionRunnerFunction Environment (deployed Lambda config vs local template, per key, values not printed)
+  HARNESS_ENDPOINT_NAME: same (literal)
+  INSPECTIONS_TABLE, INSPECTION_RETENTION_HOURS, AI_REVIEW_ENABLED, REPAIR_MAX_ATTEMPTS, SCREENING_MODE,
+  HARNESS_MAX_ITERATIONS, HARNESS_MAX_TOKENS, HARNESS_TIMEOUT_SECONDS: template uses !Ref (not literal-comparable; key present deployed)
+  GUARDRAIL_ID, GUARDRAIL_VERSION, HARNESS_ARN: template uses !GetAtt (not literal-comparable; key present deployed)
+  JAVA_TOOL_OPTIONS: from Globals, present deployed.
+  Missing in deployed: none. Extra in deployed: none. The change is Dynamic (HARNESS_ARN <- Harness.Arn): cascade only.
+C. Harness SystemPrompt (the only Static non-key-policy change), compared by sha256 prefix and length only
+  local template text : sha256[0:12]=94d7de6f37b6, length 3083 (equal to deployment/aws/sam/agent/system-prompt.md)
+  deployed template   : sha256[0:12]=26ca450ddaf7, length 3085
+  Result: DIFFERENT. 30 lines each; exactly one line differs (line 28: 128 chars local, 130 deployed). No other line differs.
+  Git: `git diff 3c77c57 -- template.yaml` has 0 removed lines and no added line touching SystemPrompt, Definition or
+  Environment (this spec only adds 183 lines: alerting resources and the key statement). The local prompt is therefore
+  identical to commit 3c77c57; the difference pre-dates this spec. Stack LastUpdatedTime (2026-11-28) is earlier than
+  commit 3c77c57 (2026-11-29), and that commit edited system-prompt.md (6 lines changed vs 60571b2). The other
+  3c77c57 template changes (tool schemas, forbid_* Cedar policies, table env) are already deployed: no Add for them here.
+  Conclusion: the last prompt wording edit was committed but never deployed. Real drift, NOT caused by this spec.
+D. Cedar Definition: Dynamic (Gateway ARN cascade); no Static change, empty git diff. No hash comparison needed.
+E. CONCLUSION
+  - 84 of the 86 Modify entries are cascade-only (Dynamic, safe, no value change, none Replace, 0 Remove).
+  - 1 expected: StackKmsKey KeyPolicy (the intended CloudWatch statement).
+  - 1 REAL DRIFT, outside this spec: ExamSpectorHarness SystemPrompt (one line differs; committed text not yet deployed).
+    RequiresRecreation=Never. Executing the changeset would also publish the committed prompt text, which changes agent
+    behaviour and is outside F-01 scope.
+  - Owner decision before 7.2: (a) deploy anyway and accept the prompt update, then spot-check one inspection and
+    log its cost; or (b) align the template prompt line to the deployed text first so the changeset is additions plus
+    the key policy only (a template edit, not done here).
+==============================================================================================================
+
+==============================================================================================================
+DECISION (task 7.1)
+==============================================================================================================
+Date (UTC): 2026-11-30T09:01:29Z
+Changeset: samcli-deploy1796028767
+Owner decision: DEPLOY AS IS, including the one Static ExamSpectorHarness SystemPrompt change (system-prompt.md
+  line 28, committed in 3c77c57 but never deployed). Option (a) above was chosen; option (b) was not taken.
+Deviation: this departs from Requirements 3.7 and 5.2 (changeset limited to additions plus the key policy). The
+  deviation has explicit owner approval.
+Why acceptable:
+  - No Replace and no Remove entries (RequiresRecreation=Never for the SystemPrompt change).
+  - The 84 other Modify entries are Dynamic cascades (Gateway ARN), with no value change.
+  - The prompt change is the already-committed, intended wording (identical to commit 3c77c57), not new text
+    introduced by this spec.
+  - The fault-triggered demo fails before any model call, so the before/after comparison is unaffected by the
+    prompt wording.
+Follow-up (mandatory):
+  - Task 10.3: the submission write-up (04-submission-writeup.md) must mention this deviation and the
+    prompt deploy.
+  - Task 8.5: the F-030 failure-log update must mention it.
+==============================================================================================================
+
+==============================================================================================================
+Rollback changeset for the raw demo (task 9.1) - CREATED, NOT EXECUTED
+==============================================================================================================
+Changeset: samcli-deploy1796044450 (stack exam-spector, eu-west-1)
+Template: `git show 3c77c57:deployment/aws/sam/template.yaml` (temporary template.before.yaml, deleted afterwards;
+  not staged, git status clean of it). Created with sam deploy --no-execute-changeset; execution is the owner's step.
+Method: describe-change-set projected to Action, LogicalResourceId, ResourceType, Replacement, Details Evaluation/Target.
+No property values printed.
+
+Counts: 9 Remove/None, 77 Modify/False, 9 Modify/Conditional, 0 Add, 0 Replacement=True.
+
+| Action | Resource(s)                                                              | Type                  | Replacement | Evaluation |
+|--------|--------------------------------------------------------------------------|-----------------------|-------------|------------|
+| Remove | AlertTopic                                                               | SNS::Topic            | None        | n/a        |
+| Remove | FailedInspectionsAlarm, RunnerErrorsAlarm, RunnerThrottlesAlarm,         | CloudWatch::Alarm     | None        | n/a        |
+|        | ApiServerErrorsAlarm                                                     |                       |             |            |
+| Remove | FailedInspectionsMetricFilter, CompletedInspectionsMetricFilter,         | Logs::MetricFilter    | None        | n/a        |
+|        | FeatureUnavailableMetricFilter                                           |                       |             |            |
+| Remove | OperationsDashboard                                                      | CloudWatch::Dashboard | None        | n/a        |
+| Modify | StackKmsKey (KeyPolicy)                                                  | KMS::Key              | False       | Static     |
+| Modify | 85 other resources (cascade)                                             | various               | False/Cond. | Dynamic    |
+
+Static changes: only StackKmsKey KeyPolicy. No Static change to ExamSpectorHarness SystemPrompt (the prompt text in
+3c77c57 equals the deployed one, since the 7.2 deploy) and no Lambda Code change. No Replacement=True.
+Conclusion: matches the expectation exactly (alerting resources removed, key statement reverted, Dynamic cascades only).
+Safe for the owner to execute. After execution the alarm count must be 0, and the stack must be rolled forward again
+with ./deploy.sh --skip-build --yes before the AFTER recording ends.

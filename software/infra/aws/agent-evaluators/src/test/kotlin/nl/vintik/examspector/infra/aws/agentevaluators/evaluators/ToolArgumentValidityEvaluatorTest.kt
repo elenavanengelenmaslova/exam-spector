@@ -20,6 +20,7 @@ class ToolArgumentValidityEvaluatorTest {
         "changes":[{"target":"stem","what":"w","why":"y"}],"citations":[{"chunkId":"c-1","supports":"s"}],
         "agentFindings":[{"dimension":"FACTUAL_CORRECTNESS","finding":"f","resolved":true,"reason":"r"}]}""".replace("\n", "")
     private val inspectionId = "abcdefghijklmnopqrstuv"
+    private val byId = """{"inspectionId":"$inspectionId"}"""
 
     private fun run(level: String = "SESSION", vararg spans: String): JsonObject =
         Json.parseToJsonElement(EvaluatorRunner(ToolArgumentValidityEvaluator()).run(SpanFixtures.request(level, *spans))) as JsonObject
@@ -32,8 +33,8 @@ class ToolArgumentValidityEvaluatorTest {
     @Test
     fun `passes valid arguments for all four tools`() {
         val out = run(spans = arrayOf(
-            call(REVIEW_TOOL, goodQuestion, "s1"),
-            call(validateTool, goodQuestion, "s2"),
+            call(REVIEW_TOOL, byId, "s1"),
+            call(validateTool, byId, "s2"),
             call(fetchTool, """{"inspectionId":"$inspectionId","chunkId":"chunk.1_a-b"}""", "s3"),
             call(REVALIDATE_TOOL, goodRevalidate, "s4"),
         ))
@@ -43,7 +44,7 @@ class ToolArgumentValidityEvaluatorTest {
 
     @Test
     fun `passes arguments recorded as a JSON-encoded string`() {
-        val encoded = "\"" + goodQuestion.replace("\"", "\\\"") + "\""
+        val encoded = "\"" + byId.replace("\"", "\\\"") + "\""
         assertEquals("PASS", label(run(spans = arrayOf(call(REVIEW_TOOL, encoded)))))
     }
 
@@ -53,18 +54,27 @@ class ToolArgumentValidityEvaluatorTest {
     }
 
     @Test
-    fun `fails on a missing required field`() {
-        val out = run(spans = arrayOf(call(REVIEW_TOOL, """{"stem":"S","format":"MULTIPLE_CHOICE"}""")))
-        assertEquals("FAIL", label(out))
-        assertTrue("options missing" in explanation(out))
+    fun `review and validate fail without a well-formed inspection id`() {
+        listOf(REVIEW_TOOL, validateTool).forEach { tool ->
+            val missing = run(spans = arrayOf(call(tool, "{}")))
+            assertEquals("FAIL", label(missing))
+            assertTrue("inspectionId missing" in explanation(missing), explanation(missing))
+            listOf("short", "${inspectionId}#x", "${inspectionId}/x", "${inspectionId}.x").forEach { id ->
+                assertEquals("FAIL", label(run(spans = arrayOf(call(tool, """{"inspectionId":"$id"}""")))), id)
+            }
+        }
     }
 
     @Test
-    fun `fails on a wrong type and an unknown format value`() {
-        val bad = """{"stem":"S","format":"TRUE_FALSE","options":[{"id":"A","text":"t","isCorrect":"yes"}]}"""
-        val out = explanation(run(spans = arrayOf(call(validateTool, bad))))
-        assertTrue("format not an allowed value" in out)
-        assertTrue("options[0].isCorrect wrong type" in out)
+    fun `review and validate fail when the agent sends its own copy of the question - the F-006 and F-007 behaviour`() {
+        listOf(REVIEW_TOOL, validateTool).forEach { tool ->
+            val withPayload = """{"inspectionId":"$inspectionId","stem":"S","format":"MULTIPLE_CHOICE","options":[]}"""
+            val out = run(spans = arrayOf(call(tool, withPayload)))
+            assertEquals("FAIL", label(out))
+            assertTrue("stem not accepted" in explanation(out), explanation(out))
+            // The pre-fix shape (question only, no id) fails too.
+            assertEquals("FAIL", label(run(spans = arrayOf(call(tool, goodQuestion)))))
+        }
     }
 
     @Test
@@ -125,7 +135,7 @@ class ToolArgumentValidityEvaluatorTest {
 
     @Test
     fun `other levels are rejected`() {
-        val out = run("TOOL_CALL", call(REVIEW_TOOL, goodQuestion))
+        val out = run("TOOL_CALL", call(REVIEW_TOOL, byId))
         assertEquals("UNSUPPORTED_LEVEL", out["errorCode"]!!.jsonPrimitive.content)
     }
 }

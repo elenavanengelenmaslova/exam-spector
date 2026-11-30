@@ -1,0 +1,30 @@
+{
+  "stem": "A manager asks a company's cloud team to check whether the company's AWS account is secure. Which AWS service should the team use?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon GuardDuty",
+      "isCorrect": true
+    },
+    {
+      "id": "b",
+      "text": "AWS Artifact",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "AWS Trusted Advisor",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "AWS Shield Standard",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Cloud Practitioner",
+    "examCode": "CLF-C02"
+  }
+}

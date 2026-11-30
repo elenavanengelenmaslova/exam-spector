@@ -1,0 +1,38 @@
+{
+  "stem": "A company wants an email notification whenever the CPU utilization of an Amazon EC2 instance stays above 80% for 15 minutes. It also wants the instance's application log files collected in one central place. Which actions should a solutions architect take?",
+  "format": "MULTIPLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Turn on VPC Flow Logs for the subnet that contains the instance and publish them to an Amazon S3 bucket.",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Create an Amazon CloudWatch alarm on the CPUUtilization metric that notifies an Amazon SNS topic with an email subscription.",
+      "isCorrect": true
+    },
+    {
+      "id": "c",
+      "text": "Create an AWS Config rule that evaluates the CPU utilization of the instance every 15 minutes.",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "Install the Amazon CloudWatch agent on the instance and configure it to send the log files to Amazon CloudWatch Logs.",
+      "isCorrect": true
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Solutions Architect - Associate",
+    "examCode": "SAA-C03",
+    "targetDifficulty": "ASSOCIATE"
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "cw-agent",
+      "text": "The Amazon CloudWatch agent collects logs and additional system-level metrics from Amazon EC2 instances and on-premises servers and sends them to Amazon CloudWatch. Basic EC2 metrics such as CPUUtilization are sent to CloudWatch without the agent.",
+      "source": "calibration notes"
+    }
+  ]
+}

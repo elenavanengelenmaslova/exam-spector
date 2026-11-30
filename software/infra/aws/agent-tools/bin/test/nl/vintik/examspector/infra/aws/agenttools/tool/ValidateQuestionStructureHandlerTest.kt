@@ -6,6 +6,10 @@ import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import kotlinx.serialization.KSerializer
 import nl.vintik.examspector.agent.application.decision.ToolName
+import nl.vintik.examspector.agent.domain.model.QuestionDigest
+import nl.vintik.examspector.domain.model.QuestionFormat
+import nl.vintik.examspector.domain.model.QuestionOption
+import nl.vintik.examspector.domain.model.QuestionUnderReview
 import nl.vintik.examspector.infra.aws.agenttools.ValidateQuestionStructureLambda
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -15,10 +19,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-private val DIGEST = nl.vintik.examspector.agent.domain.model.QuestionDigest("a".repeat(64))
+private val DIGEST = QuestionDigest("a".repeat(64))
 
 class ValidateQuestionStructureHandlerTest {
-    private val handler = ValidateQuestionStructureHandler()
     private val appender = ListAppender<ILoggingEvent>()
     private val rootLogger = LoggerFactory.getLogger("nl.vintik.examspector") as Logger
 
@@ -34,17 +37,19 @@ class ValidateQuestionStructureHandlerTest {
         rootLogger.detachAppender(appender)
     }
 
-    private fun option(id: String, text: String, correct: Boolean) =
-        mapOf("id" to id, "text" to text, "isCorrect" to correct)
+    private fun option(id: String, text: String, correct: Boolean) = QuestionOption(id, text, correct)
 
-    private fun question(options: List<Map<String, Any?>>, stem: String = "Which is a storage service?") =
-        mapOf("stem" to stem, "format" to "MULTIPLE_CHOICE", "options" to options)
+    private fun question(options: List<QuestionOption>, stem: String = "Which is a storage service?") =
+        QuestionUnderReview(stem = stem, options = options, format = QuestionFormat.MULTIPLE_CHOICE)
+
+    private fun handlerHolding(question: QuestionUnderReview) =
+        ValidateQuestionStructureHandler(FakeOriginals.holding(question))
+
+    private val byId = mapOf<String, Any?>("inspectionId" to INSPECTION_ID)
 
     @Test
-    fun `valid question returns SUCCEEDED and valid true`() {
-        val result = handler.handle(
-            question(listOf(option("A", "S3", true), option("B", "EC2", false))),
-        )
+    fun `valid stored question returns SUCCEEDED and valid true`() {
+        val result = handlerHolding(question(listOf(option("A", "S3", true), option("B", "EC2", false)))).handle(byId)
         assertEquals("SUCCEEDED", result["status"])
         val data = result["data"] as Map<*, *>
         assertEquals(true, data["valid"])
@@ -52,11 +57,11 @@ class ValidateQuestionStructureHandlerTest {
     }
 
     @Test
-    fun `structurally invalid question returns every violation`() {
+    fun `structurally invalid stored question returns every violation`() {
         // Blank stem, two correct options on MULTIPLE_CHOICE, duplicate option text.
-        val result = handler.handle(
+        val result = handlerHolding(
             question(listOf(option("A", "same", true), option("B", "same", true)), stem = " "),
-        )
+        ).handle(byId)
         assertEquals("SUCCEEDED", result["status"])
         val data = result["data"] as Map<*, *>
         assertEquals(false, data["valid"])
@@ -68,32 +73,41 @@ class ValidateQuestionStructureHandlerTest {
     }
 
     @Test
-    fun `malformed arguments fail with INVALID_ARGUMENTS and never reach execute`() {
-        var executed = false
-        val probe = object : ToolHandler<ValidateQuestionStructureInput, ValidateQuestionStructureOutput>(
-            ToolName.VALIDATE_QUESTION_STRUCTURE,
-            ValidateQuestionStructureInput.serializer(),
-            ValidateQuestionStructureOutput.serializer(),
-        ) {
-            override fun execute(args: ValidateQuestionStructureInput): ToolResponse<ValidateQuestionStructureOutput> {
-                executed = true
-                return ToolResponse.Succeeded(ValidateQuestionStructureOutput(true, emptyList(), DIGEST))
-            }
-        }
+    fun `a question payload sent by the agent is ignored - only the stored original is checked`() {
+        val good = question(listOf(option("A", "S3", true), option("B", "EC2", false)))
+        val result = handlerHolding(good).handle(
+            byId + mapOf("stem" to " ", "format" to "MULTIPLE_CHOICE", "options" to emptyList<Any?>()),
+        )
+        val data = result["data"] as Map<*, *>
+        assertEquals(true, data["valid"], "the agent's blank copy must not be validated instead of the original")
+        assertEquals(QuestionDigest.of(good).value, data["digest"])
+    }
+
+    @Test
+    fun `malformed ids fail with INVALID_ARGUMENTS before any store read`() {
+        val store = FakeOriginals.holding(question(listOf(option("A", "S3", true), option("B", "EC2", false))))
+        val handler = ValidateQuestionStructureHandler(store)
         val malformed = listOf(
             emptyMap(),
-            mapOf("stem" to "s"),
-            question(emptyList()) + ("format" to "NOT_A_FORMAT"),
-            mapOf("stem" to 5, "format" to "MULTIPLE_CHOICE", "options" to "nope"),
-            question(listOf(mapOf("id" to "A"))),
+            mapOf("inspectionId" to 5),
+            mapOf("inspectionId" to "short"),
+            mapOf("inspectionId" to "A".repeat(22) + "#x"),
+            mapOf("inspectionId" to "A".repeat(22) + "/x"),
+            mapOf("inspectionId" to "A".repeat(65)),
         )
-        malformed.forEach { event ->
-            assertEquals(
-                mapOf("status" to "FAILED", "reason" to "INVALID_ARGUMENTS"),
-                probe.handle(event),
-            )
+        malformed.forEach {
+            assertEquals(mapOf("status" to "FAILED", "reason" to "INVALID_ARGUMENTS"), handler.handle(it))
         }
-        assertFalse(executed)
+        assertEquals(0, store.reads)
+    }
+
+    @Test
+    fun `an unknown inspection is the fixed NOT_FOUND failure`() {
+        val handler = ValidateQuestionStructureHandler(FakeOriginals())
+        assertEquals(
+            mapOf("status" to "FAILED", "reason" to "NOT_FOUND"),
+            handler.handle(mapOf("inspectionId" to "B".repeat(22))),
+        )
     }
 
     @Test
@@ -105,9 +119,9 @@ class ValidateQuestionStructureHandlerTest {
             ValidateQuestionStructureOutput.serializer(),
         ) {
             override fun execute(args: ValidateQuestionStructureInput): ToolResponse<ValidateQuestionStructureOutput> =
-                error(args.stem)
+                error(secret)
         }
-        val result = throwing.handle(question(listOf(option("A", "x", true)), stem = secret))
+        val result = throwing.handle(byId)
         assertEquals(mapOf("status" to "FAILED", "reason" to "INTERNAL"), result)
         assertFalse(appender.list.joinToString { it.formattedMessage + it.throwableProxy }.contains(secret))
     }
@@ -125,21 +139,17 @@ class ValidateQuestionStructureHandlerTest {
             override fun execute(args: ValidateQuestionStructureInput): ToolResponse<ValidateQuestionStructureOutput> =
                 ToolResponse.Succeeded(ValidateQuestionStructureOutput(true, emptyList(), DIGEST))
         }
-        val result = broken.handle(question(listOf(option("A", "x", true))))
-        assertEquals(mapOf("status" to "FAILED", "reason" to "INTERNAL"), result)
+        assertEquals(mapOf("status" to "FAILED", "reason" to "INTERNAL"), broken.handle(byId))
     }
 
     @Test
-    fun `logs never contain question content`() {
+    fun `logs never contain the stored question content`() {
         val stemSentinel = "STEM-SENTINEL-71ab"
         val textSentinel = "TEXT-SENTINEL-55cd"
-        handler.handle(
-            question(
-                listOf(option("A", textSentinel, true), option("B", textSentinel, false)),
-                stem = stemSentinel,
-            ),
-        )
-        handler.handle(mapOf("stem" to stemSentinel))
+        handlerHolding(
+            question(listOf(option("A", textSentinel, true), option("B", textSentinel, false)), stem = stemSentinel),
+        ).handle(byId)
+        ValidateQuestionStructureHandler(FakeOriginals()).handle(mapOf("inspectionId" to "short"))
         val logged = appender.list.joinToString("\n") { it.formattedMessage }
         assertTrue(logged.contains("tool=VALIDATE_QUESTION_STRUCTURE"))
         assertFalse(logged.contains(stemSentinel))
@@ -147,30 +157,23 @@ class ValidateQuestionStructureHandlerTest {
     }
 
     @Test
-    fun `lambda entry point delegates and registers priming in its constructor`() {
-        val lambda = ValidateQuestionStructureLambda()
-        val result = lambda.handleRequest(
-            question(listOf(option("A", "S3", true), option("B", "EC2", false))),
-            io.mockk.mockk(relaxed = true),
-        )
+    fun `lambda entry point delegates, and construction and priming never read the store`() {
+        val store = FakeOriginals.holding(question(listOf(option("A", "S3", true), option("B", "EC2", false))))
+        val lambda = ValidateQuestionStructureLambda(store)
+        assertEquals(0, store.reads, "construction must not read the store")
+        val result = lambda.handleRequest(byId, io.mockk.mockk(relaxed = true))
         assertEquals("SUCCEEDED", result["status"])
+        assertEquals(1, store.reads)
     }
 
     @Test
-    fun `valid and invalid results carry the digest of the input question`() {
-        val options = listOf(option("A", "S3", true), option("B", "EC2", false))
-        val expected = nl.vintik.examspector.agent.domain.model.QuestionDigest.of(
-            nl.vintik.examspector.domain.model.QuestionUnderReview(
-                stem = "Which is a storage service?",
-                options = listOf(
-                    nl.vintik.examspector.domain.model.QuestionOption("A", "S3", true),
-                    nl.vintik.examspector.domain.model.QuestionOption("B", "EC2", false),
-                ),
-                format = nl.vintik.examspector.domain.model.QuestionFormat.MULTIPLE_CHOICE,
-            ),
-        ).value
-        assertEquals(expected, (handler.handle(question(options))["data"] as Map<*, *>)["digest"])
-        val invalid = handler.handle(question(listOf(option("A", "x", true), option("B", "x", true))))["data"] as Map<*, *>
+    fun `valid and invalid results carry the digest of the stored original`() {
+        val valid = question(listOf(option("A", "S3", true), option("B", "EC2", false)))
+        assertEquals(
+            QuestionDigest.of(valid).value,
+            (handlerHolding(valid).handle(byId)["data"] as Map<*, *>)["digest"],
+        )
+        val invalid = handlerHolding(question(listOf(option("A", "x", true), option("B", "x", true)))).handle(byId)["data"] as Map<*, *>
         assertEquals(false, invalid["valid"])
         assertEquals(64, (invalid["digest"] as String).length)
     }

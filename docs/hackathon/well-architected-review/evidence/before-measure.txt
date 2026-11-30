@@ -1,0 +1,38 @@
+# BEFORE: captured 2026-11-29T21:15:45Z, before any change made because of the review
+# The 15 dirty files at capture time are unrelated in-flight work (spec 06 citation fix) plus the files this review added (skill copy, docs/hackathon/*).
+ExamSpector Well-Architected measurements
+commit: 3c77c57  dirty files: 15
+template.yaml lines: 2719
+
+== F-01 alerting (OPS06-BP01, REL06-BP03, REL11-BP06)
+  AWS::CloudWatch::Alarm resources ........ 0
+  AWS::CloudWatch::Dashboard resources .... 0
+  AWS::SNS::Topic resources ............... 0
+
+== F-02 terminal state for async runner (REL11-BP03, OPS06-BP02, REL04-BP04, REL05-BP04)
+  Lambda OnFailure/DeadLetter destinations  0
+  MaximumEventAgeInSeconds settings ....... 0
+  MaximumRetryAttempts settings ........... 1
+  store reads createdAt in snapshot() ..... 0
+  store writes guarded by status ......... 0
+
+== F-03 tracing and API logs (OPS01-BP04, REL06-BP07, SEC04-BP01)
+  Tracing: Active / TracingEnabled ........ 0
+  API AccessLogSetting .................... 0
+
+== F-04 deployment safety (OPS04-BP01)
+  DeploymentPreference .................... 0
+  Functions with AutoPublishAlias ......... 22
+
+== F-07 ReviewFunction role and log group (SEC03-BP01, SEC08-BP02)
+  Functions in template ................... 22
+  Functions with an explicit Role ......... 21
+  Log groups .............................. 22
+  Log groups with the stack KMS key ....... 21
+
+== F-09 / F-10 hygiene
+  Tags blocks in template ................. 0
+  Tracked build outputs under bin/ ........ 512
+
+== Tests (zero-cost, local)
+  Kotlin test files ....................... 234

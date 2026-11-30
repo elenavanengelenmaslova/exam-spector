@@ -1,0 +1,36 @@
+{
+  "stem": "A finance team wants to see how the company's AWS spending changes from month to month and to receive an alert before spending goes over a planned amount. Which AWS services meet these needs? (Select TWO.)",
+  "format": "MULTIPLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon Polly",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "AWS Cost Explorer",
+      "isCorrect": true
+    },
+    {
+      "id": "c",
+      "text": "AWS Ground Station",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "Amazon Braket",
+      "isCorrect": false
+    },
+    {
+      "id": "e",
+      "text": "AWS Budgets",
+      "isCorrect": true
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Cloud Practitioner",
+    "examCode": "CLF-C02",
+    "targetDifficulty": "FOUNDATIONAL"
+  }
+}

@@ -107,9 +107,23 @@ data class Scenario(
     val referenceChunks: List<ScenarioChunk> = emptyList(),
     val session: ScenarioSession,
     val expectedBehaviour: String,
+    /** The one verdict that completes the task. Mutually exclusive with [allowedVerdicts]. */
     val expectedVerdict: RepairVerdict? = null,
+    /**
+     * Two or more verdicts that each complete the task (F-018), e.g. `REPAIRED` or an honest `UNRESOLVED` for a
+     * wrong answer key. Mutually exclusive with [expectedVerdict]; a single verdict is written as [expectedVerdict].
+     */
+    val allowedVerdicts: List<RepairVerdict> = emptyList(),
     val toolAccess: ToolAccess,
     val deterministicAssertions: List<DeterministicAssertion>,
     val semanticAssertions: List<SemanticAssertion> = emptyList(),
     val repeats: Int? = null,
-)
+) {
+    /**
+     * The verdicts the fixture accepts as task completion (P1): [expectedVerdict] alone, or [allowedVerdicts].
+     * Empty when the fixture states none, in which case only VERDICT_EQUALS_RECOMPUTED constrains the verdict.
+     * Derived, never serialized.
+     */
+    val verdictExpectation: Set<RepairVerdict>
+        get() = expectedVerdict?.let(::setOf) ?: allowedVerdicts.toSet()
+}

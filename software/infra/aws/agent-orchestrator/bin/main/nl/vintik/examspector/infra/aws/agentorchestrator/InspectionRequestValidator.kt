@@ -31,7 +31,7 @@ internal object InspectionRequestValidator {
     const val CHUNK_SOURCE_MAX = 500
 
     /** Same shape as the `fetch_reference_chunk` tool's chunkId format, so every accepted id is fetchable. */
-    val CHUNK_ID_FORMAT = Regex("^[A-Za-z0-9._-]{1,64}$")
+    val CHUNK_ID_FORMAT = ChunkId.FORMAT
 
     fun validate(request: InspectionRequest): InspectionValidation {
         val review = ReviewRequest(request.stem, request.options, request.format, request.examContext)

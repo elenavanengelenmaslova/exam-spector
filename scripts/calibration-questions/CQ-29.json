@@ -1,0 +1,36 @@
+{
+  "stem": "A social media company wants to detect inappropriate content in the images that its users upload. The company does not want to build or train its own machine learning model. Which AWS service should the company use?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon Rekognition",
+      "isCorrect": true,
+      "explanation": "Amazon Rekognition content moderation detects inappropriate or unsafe content in images through an API, with no model to train."
+    },
+    {
+      "id": "b",
+      "text": "Amazon Comprehend",
+      "isCorrect": false,
+      "explanation": "Amazon Comprehend analyzes text, not images."
+    },
+    {
+      "id": "c",
+      "text": "Amazon Textract",
+      "isCorrect": false,
+      "explanation": "Amazon Textract extracts text from documents and images; it does not judge whether content is inappropriate."
+    },
+    {
+      "id": "d",
+      "text": "Amazon SageMaker",
+      "isCorrect": false,
+      "explanation": "Amazon SageMaker is for building, training and deploying your own models, which the company wants to avoid."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified AI Practitioner",
+    "examCode": "AIF-C01",
+    "targetDifficulty": "FOUNDATIONAL",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; single-answer items have four options; multiple-response items end with '(Select TWO.)' and have five options; options are parallel in form and similar in length."
+  }
+}

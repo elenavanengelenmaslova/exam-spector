@@ -1,3 +1,5 @@
+> Archived: QuestionDoctor-era submission. ExamSpector's write-up is docs/articles/building-examspector-managed-agent.md.
+
 # QuestionDoctor — Serverless AI Exam-Question Reviewer
 
 **Hackathon submission write-up.** Built with Kotlin + Amazon Bedrock on fully serverless AWS, with
@@ -67,7 +69,7 @@ later.)
 
 ### Solution-design diagram
 
-![QuestionDoctor solution design](../architecture/SolutionDesign.png)
+![QuestionDoctor solution design](../../architecture/SolutionDesign.png)
 
 Deployment: AWS SAM. Manual sam deploy. No CI/CD pipelines
 
@@ -129,6 +131,46 @@ It also shows the security posture live: an **unsigned** request to the same end
 
 > Narration cue: emphasise that each revision is driven by the service's *own* feedback, and that the
 > evidence basis is labelled honestly (model knowledge vs supplied guidelines).
+
+## 5. Judge calibration
+
+> New for ExamSpector's evaluation layer, not part of the inherited QuestionDoctor reviewer described above.
+
+**Why we calibrate.** Some quality criteria can't be checked in code: is the fix really a fix, are the
+distractors plausible, is the difficulty right for the exam. An LLM judge scores those. The judge is
+probabilistic too, so its scores aren't ground truth. A human-labelled set comes first, and the judge is
+measured against it before any judged result is trusted.
+
+**Method.**
+
+- **Labels on real outputs, per criterion.** Each example is the exact submitted JSON and the exact
+  `GET /v1/inspections/{id}` response from the deployed stack: 39 outputs from 39 different questions. Every
+  example is labelled on all eleven criteria of `judge-rubric-v3`. The overall label is derived (any FAIL is
+  FAIL, then any BORDERLINE is BORDERLINE, otherwise PASS) and is never chosen separately.
+- **Who labelled.** To save time, the assistant drafted the labels under the owner's written rules. The owner
+  reviewed one example's labels (CQ-14) and the overall label of three more.
+- **Calibration and held-out split.** 27 tuning and 12 held-out examples, stratified by the derived label, with
+  one question never on both sides. The held-out split is read exactly once, to compare `judge-rubric-v2` with
+  `judge-rubric-v3`.
+- **Frozen before the judge.** The SHA-256 of the set and the split were recorded before the first judge call. A
+  label is never changed after seeing judge scores.
+- **Judge outside the agent's family.** The judge is gpt-oss-120b; the agent is Amazon Nova Pro. That's a
+  precaution against shared failure modes, not a substitute for calibration.
+
+**Status: judge run on the frozen set; judge agreement with assistant-drafted labels; 1 of 39 owner-reviewed
+per criterion; NOT HUMAN-CALIBRATED.** The tuning run under `judge-rubric-v3` had an overall agreement of 74.1%
+(20/27), with false passes 1/22 and false fails 6/10, and 0 invalid outputs. On the 12 held-out examples, read
+once, overall false passes went from 2/10 under v2 to 0/10 under v3, and agreement from 7/12 to 9/12. The code
+reports `IMPROVED_FALSE_PASSES` and claims no improvement, because the labels are not owner-reviewed. Judge cost:
+51 calls, USD 0.0817 (tokens measured, price estimated). The main weakness found: the judge failed the evidence
+criterion on every output whose house-style guidelines were supplied without a chunk, and it passed most form
+clues (an over-long key, a grammatical cue, a missing "Select TWO"). Until the owner reviews the labels, no judge
+score appears in the article as a quality result. Detail: [`docs/evaluations.md`](../../evaluations.md), "18.7 judge
+calibration".
+
+Labels, progress, interesting results and corrections are logged in
+[`docs/articles/hackathon-log.md`](../hackathon-log.md); the procedure is in
+[`docs/testing.md`](../../testing.md).
 
 ---
 

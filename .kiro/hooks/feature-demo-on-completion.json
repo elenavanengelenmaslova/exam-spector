@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Propose the feature demo when a spec is complete",
+      "trigger": "PostTaskExec",
+      "description": "After a spec task completes, check whether every task in that spec is now done. If so, activate the transparent-demo skill and propose (free scenes: record) the feature demo in docs/demo/<spec-folder>/.",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task just completed. Read that spec's tasks.md (spec_name in the hook input). If any required task (not marked optional) is still unchecked, reply exactly 'Feature not complete yet: no demo' and stop. If every required task is checked, the feature is complete:\n1. Activate the transparent-demo skill.\n2. Create or update docs/demo/<spec-folder>/README.md from the skill's templates/feature-demo.md, with 3 to 6 scenes chosen from the spec's requirements.md and tasks.md. Each scene names its requirement and is labelled free or paid, with an estimate marked as estimated.\n3. Write the plan for every scene. Record the free scenes now with the skill's record.sh; the secret scan must pass before anything is copied into the repo. Write each scene's markdown quoted only from its transcript.\n4. For paid scenes, do not run them. List them with their cost and ask the owner to approve, one at a time.\nNever mark a scene recorded unless its files exist. Never use mock data, pre-written result captions, or a hidden command."
+      }
+    }
+  ]
+}

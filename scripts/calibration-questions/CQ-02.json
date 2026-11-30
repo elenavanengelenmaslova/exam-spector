@@ -1,0 +1,44 @@
+{
+  "stem": "A company has 40 VPCs in one AWS Region across several AWS accounts, and an on-premises data center connected through AWS Direct Connect. Every VPC must reach every other VPC and the data center, and no CIDR ranges overlap. The network team wants to manage routing centrally instead of maintaining many point-to-point connections. Which solution meets these requirements with the LEAST operational overhead?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Create VPC peering connections between every pair of VPCs, and create a private virtual interface from the data center to each VPC's virtual private gateway.",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Create a Site-to-Site VPN connection from each VPC to the data center, and route all VPC-to-VPC traffic through the on-premises routers.",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "Create a transit gateway, share it with the other accounts through AWS RAM, attach every VPC, and connect it to a Direct Connect gateway through a transit virtual interface.",
+      "isCorrect": true
+    },
+    {
+      "id": "d",
+      "text": "Create an AWS PrivateLink endpoint service in each VPC, create interface endpoints for it in every other VPC, and expose those endpoints to the data center.",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Solutions Architect - Professional",
+    "examCode": "SAP-C02",
+    "targetDifficulty": "PROFESSIONAL",
+    "objective": "Design network connectivity for multi-account and hybrid environments with centrally managed routing."
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "tgw-hub",
+      "text": "AWS Transit Gateway is a regional hub that connects VPCs and on-premises networks through attachments, with routing managed centrally in transit gateway route tables. A transit gateway can be shared with other AWS accounts by using AWS Resource Access Manager (AWS RAM).",
+      "source": "calibration notes"
+    },
+    {
+      "chunkId": "dx-transit",
+      "text": "To reach a transit gateway over AWS Direct Connect, create a transit virtual interface to a Direct Connect gateway and associate the Direct Connect gateway with the transit gateway.",
+      "source": "calibration notes"
+    }
+  ]
+}

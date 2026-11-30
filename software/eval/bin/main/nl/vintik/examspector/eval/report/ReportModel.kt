@@ -142,6 +142,12 @@ data class ReportMetadata(
     val agentModelIds: List<String>,
     val judgeModelId: ReportText,
     val rubricVersion: ReportText,
+    /** Harness version the endpoint served (e.g. from `EVAL_HARNESS_VERSION`); unavailable when not supplied. */
+    val harnessVersion: ReportText,
+    /** Fingerprint of the Cedar policy set the Gateway enforced (SHA-256 prefix over the policy files, see ArtefactVersions). */
+    val policyVersion: ReportText,
+    /** Fingerprint of the agent system prompt (SHA-256 prefix of `agent/system-prompt.md`). */
+    val promptVersion: ReportText,
     /** Configured repeats per scenario. */
     val repeats: Int,
     val scenarioCount: Int,
@@ -236,6 +242,55 @@ data class ReportRepeat(
     val status: ReportOutcomeStatus,
     val policyStatus: ReportPolicyStatus,
     val pillarScores: List<ReportRepeatPillarScore>,
+    /** The scenario's expected verdict (an enum name, not prose). */
+    val expectedVerdict: ReportText,
+    /** The verdict the inspection returned. */
+    val actualVerdict: ReportText,
+    /** Revalidation attempts the inspection reported. */
+    val correctionAttempts: ReportFigure,
+    /** Tool calls in order, one per invocation (the CLIENT child span is part of its parent). Names and outcomes only. */
+    val toolTrajectory: List<ReportToolStep>,
+    val toolCalls: ReportToolCallCounts,
+    /** Per dimension: the verdict of the review of the original (first pass) and of the re-review of the proposal. */
+    val dimensions: List<ReportDimensionVerdicts>,
+    /** Every evaluator's result. Explanations of code-based evaluators are content-free by contract; judge explanations are included only when they pass redaction. */
+    val evaluatorResults: List<ReportEvaluatorResult>,
+)
+
+/** The four allowlisted tools, or OTHER for any call outside the allowlist (its raw name is never copied). */
+@Serializable
+enum class ReportTool { REVIEW_QUESTION, VALIDATE_QUESTION_STRUCTURE, FETCH_REFERENCE_CHUNK, REVALIDATE_CORRECTED_QUESTION, OTHER }
+
+@Serializable
+enum class ReportStepOutcome { SUCCEEDED, FAILED, UNKNOWN }
+
+@Serializable
+data class ReportToolStep(val tool: ReportTool, val allowlisted: Boolean, val outcome: ReportStepOutcome)
+
+/**
+ * Tool authorization outcomes for one repeat, from the session spans. [policyDecisions] is always reported
+ * explicitly: spans do not distinguish a policy denial from another tool failure, so a block is attributed to
+ * policy only from policy telemetry (docs/testing.md, task 17.4).
+ */
+@Serializable
+data class ReportToolCallCounts(
+    val total: Int,
+    val unauthorizedAttempted: Int,
+    val unauthorizedExecuted: Int,
+    val notSucceeded: Int,
+    val policyDecisions: ReportText,
+)
+
+/** [dimension] is always a known `ReviewDimension` name: unknown names are dropped when the observation is read. */
+@Serializable
+data class ReportDimensionVerdicts(val dimension: String, val firstPass: ReportText, val afterCorrection: ReportText)
+
+@Serializable
+data class ReportEvaluatorResult(
+    val evaluatorId: String,
+    val label: ReportText,
+    val value: ReportFigure,
+    val explanation: ReportText,
 )
 
 @Serializable

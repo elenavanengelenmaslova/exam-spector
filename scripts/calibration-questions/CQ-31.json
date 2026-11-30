@@ -1,0 +1,26 @@
+{
+  "stem": "A company stores application logs in Amazon CloudWatch Logs and wants each log event to be deleted automatically 30 days after it is written, to control storage cost. What should the company configure?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Set the retention period of the log group to 30 days.",
+      "isCorrect": true
+    },
+    {
+      "id": "b",
+      "text": "Create a metric filter on the log group with a 30-day period.",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "Schedule a CloudWatch Logs Insights query on the log group every 30 days.",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "Add an Amazon S3 Lifecycle expiration rule to the log group.",
+      "isCorrect": false
+    }
+  ]
+}

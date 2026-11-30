@@ -1,0 +1,1391 @@
+[
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "amazon.opentelemetry.distro.instrumentation.mcp",
+   "version": "0.19.0"
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "267b8aba2c81451d",
+  "parentSpanId": "372ebdb03989ab62",
+  "flags": 256,
+  "name": "mcp tools/list",
+  "kind": "CLIENT",
+  "startTimeUnixNano": 1795863959107499605,
+  "endTimeUnixNano": 1795863959244119819,
+  "durationNano": 136620214,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "telemetry.extended": "true",
+   "aws.remote.service": "UnknownRemoteService",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "aws.remote.operation": "UnknownRemoteOperation",
+   "aws.local.operation": "UnmappedOperation",
+   "aws.span.kind": "CLIENT",
+   "mcp.protocol.version": "2025-11-25",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "mcp.method.name": "tools/list",
+   "jsonrpc.request.id": "1"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "opentelemetry.instrumentation.botocore.bedrock-runtime",
+   "version": "0.66b1"
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "f500ee11cfb93c54",
+  "parentSpanId": "96edfb42a612fca1",
+  "flags": 256,
+  "name": "chat eu.amazon.nova-pro-v1:0",
+  "kind": "CLIENT",
+  "startTimeUnixNano": 1795863959272416892,
+  "endTimeUnixNano": 1795863960237720192,
+  "durationNano": 965303300,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "rpc.service": "Bedrock Runtime",
+   "aws.remote.resource.identifier": "eu.amazon.nova-pro-v1:0",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "aws.remote.operation": "ConverseStream",
+   "gen_ai.provider.name": "aws.bedrock",
+   "server.address": "bedrock-runtime.eu-west-1.amazonaws.com",
+   "gen_ai.request.max_tokens": 4096,
+   "aws.request_id": "08b69ae5-c5fb-461f-8f92-2d978f8dff12",
+   "aws.local.operation": "UnmappedOperation",
+   "gen_ai.request.temperature": 0.0,
+   "aws.span.kind": "CLIENT",
+   "aws.auth.region": "eu-west-1",
+   "rpc.method": "ConverseStream",
+   "gen_ai.response.finish_reasons": [
+    "tool_use"
+   ],
+   "server.port": 443,
+   "gen_ai.request.model": "eu.amazon.nova-pro-v1:0",
+   "harness.endpoint.qualifier": "examspector_live",
+   "http.response.status_code": 200,
+   "gen_ai.system": "aws.bedrock",
+   "telemetry.extended": "true",
+   "gen_ai.usage.output_tokens": 107,
+   "aws.genai.span_kind": "LLM",
+   "rpc.system": "aws-api",
+   "aws.remote.service": "AWS::BedrockRuntime",
+   "http.status_code": 200,
+   "aws.region": "eu-west-1",
+   "aws.remote.resource.type": "AWS::Bedrock::Model",
+   "gen_ai.operation.name": "chat",
+   "gen_ai.usage.input_tokens": 2060,
+   "aws.genai.token_count_total": 2167,
+   "retry_attempts": 0,
+   "PlatformType": "AWS::BedrockAgentCore",
+   "aws.auth.account.access_key": "ASIA00000000000000000",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000"
+  },
+  "status": {
+   "code": "UNSET"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "96edfb42a612fca1",
+  "parentSpanId": "ae44bfccb7c714e2",
+  "flags": 256,
+  "name": "chat",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863959259089266,
+  "endTimeUnixNano": 1795863960238501689,
+  "durationNano": 979412423,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "gen_ai.usage.prompt_tokens": 2060,
+   "gen_ai.usage.output_tokens": 107,
+   "gen_ai.server.request.duration": 952,
+   "gen_ai.usage.total_tokens": 2167,
+   "gen_ai.usage.completion_tokens": 107,
+   "aws.genai.span_kind": "LLM",
+   "gen_ai.event.start_time": "2026-11-28T11:05:59.259109+00:00",
+   "gen_ai.server.time_to_first_token": 357,
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents",
+   "gen_ai.operation.name": "chat",
+   "gen_ai.event.end_time": "2026-11-28T11:06:00.238468+00:00",
+   "gen_ai.usage.input_tokens": 2060,
+   "aws.genai.token_count_total": 2167,
+   "gen_ai.request.model": "eu.amazon.nova-pro-v1:0",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.system": "strands-agents"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "f15b483616dbb9cd",
+  "parentSpanId": "ae44bfccb7c714e2",
+  "flags": 256,
+  "name": "execute_tool validate___validate_question_structure",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863960241123167,
+  "endTimeUnixNano": 1795863960419581332,
+  "durationNano": 178458165,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "gen_ai.tool.status": "success",
+   "harness.id": "examspector_agent-0000000000",
+   "gen_ai.tool.call.id": "tooluse_4VO5Zz2bbJvKf1PcIVEgKT",
+   "gen_ai.tool.description": "Deterministic structural check of the original question of the given inspection. No model call. Returns every violation.",
+   "gen_ai.tool.json_schema": "{\"type\": \"object\", \"properties\": {\"inspectionId\": {\"type\": \"string\"}}, \"required\": [\"inspectionId\"]}",
+   "aws.genai.span_kind": "TOOL",
+   "gen_ai.event.start_time": "2026-11-28T11:06:00.241158+00:00",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents",
+   "gen_ai.operation.name": "execute_tool",
+   "gen_ai.event.end_time": "2026-11-28T11:06:00.419556+00:00",
+   "gen_ai.tool.name": "validate___validate_question_structure",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.system": "strands-agents"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "amazon.opentelemetry.distro.instrumentation.mcp",
+   "version": "0.19.0"
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "f140902291a59189",
+  "parentSpanId": "f15b483616dbb9cd",
+  "flags": 256,
+  "name": "mcp tools/call validate___validate_question_structure",
+  "kind": "CLIENT",
+  "startTimeUnixNano": 1795863960242142987,
+  "endTimeUnixNano": 1795863960419125249,
+  "durationNano": 176982262,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "telemetry.extended": "true",
+   "aws.genai.span_kind": "TOOL",
+   "aws.remote.service": "UnknownRemoteService",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "aws.remote.operation": "UnknownRemoteOperation",
+   "aws.local.operation": "UnmappedOperation",
+   "aws.span.kind": "CLIENT",
+   "gen_ai.operation.name": "execute_tool",
+   "gen_ai.tool.name": "validate___validate_question_structure",
+   "mcp.protocol.version": "2025-11-25",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "gen_ai.tool.call.arguments": "{\"inspectionId\": \"SANITISED0InspectionId0000000000\"}",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "mcp.method.name": "tools/call",
+   "jsonrpc.request.id": "2",
+   "gen_ai.tool.call.result": "meta=None content=[TextContent(type='text', text='{\"status\":\"SUCCEEDED\",\"data\":{\"valid\":true,\"violations\":[],\"digest\":\"4200ab97a9848259e8498c222af07ce6d128c47e6cfddecb6fb48fb8e6f514c4\"}}', annotations=None, meta=None)] structuredContent=None isError=False"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "amazon.opentelemetry.distro.instrumentation.mcp",
+   "version": "0.19.0"
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "8569c27042429dcf",
+  "parentSpanId": "036a5c9eac094b0c",
+  "flags": 256,
+  "name": "mcp tools/call review___review_question",
+  "kind": "CLIENT",
+  "startTimeUnixNano": 1795863960420806459,
+  "endTimeUnixNano": 1795863964624337863,
+  "durationNano": 4203531404,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "telemetry.extended": "true",
+   "aws.genai.span_kind": "TOOL",
+   "aws.remote.service": "UnknownRemoteService",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "aws.remote.operation": "UnknownRemoteOperation",
+   "aws.local.operation": "UnmappedOperation",
+   "aws.span.kind": "CLIENT",
+   "gen_ai.operation.name": "execute_tool",
+   "gen_ai.tool.name": "review___review_question",
+   "mcp.protocol.version": "2025-11-25",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "gen_ai.tool.call.arguments": "{\"inspectionId\": \"SANITISED0InspectionId0000000000\"}",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "mcp.method.name": "tools/call",
+   "jsonrpc.request.id": "3",
+   "gen_ai.tool.call.result": "meta=None content=[TextContent(type='text', text='{\"status\":\"SUCCEEDED\",\"data\":{\"reviewed\":true,\"digest\":\"4200ab97a9848259e8498c222af07ce6d128c47e6cfddecb6fb48fb8e6f514c4\",\"report\":{\"assessments\":[{\"dimension\":\"FACTUAL_CORRECTNESS\",\"verdict\":\"CONCERNS\",\"explanation\":\"The correct answer marked is \\'c\\', which suggests text classification into an already defined list of categories. However, the question stem asks for a method to determine recurring subjects before deciding which categories to track, which implies that the categories are not yet defined. Therefore, topic modeling (option \\'a\\') would be more appropriate as it helps discover recurring themes without predefined categories. Sentiment analysis and named-entity recognition do not directly address the task of identifying recurring subjects.\",\"suggestions\":[{\"message\":\"Consider changing the correct answer to \\'a\\' for topic modeling, as it aligns better with the task of discovering recurring themes.\"},{\"message\":\"Clarify in the question whether the categories are predefined or need to be discovered, to avoid confusion.\"}],\"evidenceBasis\":\"MODEL_KNOWLEDGE\",\"confidence\":0.8},{\"dimension\":\"CLARITY_AND_AMBIGUITY\",\"verdict\":\"PASS\",\"explanation\":\"The question stem is clear and unambiguous. It specifies the context (thousands of free-form employee comments) and the goal (determining recurring subjects). The options are distinct and relevant to the task, providing a clear choice for the test-taker.\",\"suggestions\":[],\"evidenceBasis\":\"MODEL_KNOWLEDGE\",\"confidence\":0.9},{\"dimension\":\"ANSWER_AND_DISTRACTOR_QUALITY\",\"verdict\":\"CONCERNS\",\"explanation\":\"The correct answer (c) is not the most plausible choice for discovering recurring subjects, as topic modeling (option a) is more directly related to identifying themes. The distractors are somewhat plausible but option c seems less relevant to the task described. Option a is a more fitting answer for the question asked.\",\"suggestions\":[{\"message\":\"Consider revising option c to better align with the task of discovering recurring subjects, or re-evaluate the correct answer to option a.\"},{\"message\":\"Ensure that the correct answer is not only correct but also the most plausible and relevant choice for the question asked.\"}],\"evidenceBasis\":\"MODEL_KNOWLEDGE\",\"confidence\":0.7},{\"dimension\":\"DIFFICULTY_APPROPRIATENESS\",\"verdict\":\"APPROPRIATE\",\"explanation\":\"The question requires an understanding of different language-processing tasks and their applications, which aligns with the expected knowledge level for an AWS Certified AI Practitioner. The depth of knowledge required is UNDERSTANDING, as candidates need to comprehend the purpose and application of various text-processing techniques.\",\"suggestions\":[],\"evidenceBasis\":\"MODEL_KNOWLEDGE\",\"confidence\":0.8,\"depthOfKnowledge\":\"UNDERSTANDING\"},{\"dimension\":\"EXAM_STYLE_ALIGNMENT\",\"verdict\":\"PASS\",\"explanation\":\"The question is a multiple-choice item that presents a realistic scenario involving a common task in natural language processing. The options provided are plausible language-processing tasks, which aligns with the expected style for an AWS Certified AI Practitioner exam. The question stem is clear and concise, and the options are distinct and relevant to the scenario.\",\"suggestions\":[],\"evidenceBasis\":\"SUPPLIED_GUIDELINES\",\"confidence\":0.9}]},\"violations\":[]}}', annotations=None, meta=None)] structuredContent=None isError=False"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "036a5c9eac094b0c",
+  "parentSpanId": "ae44bfccb7c714e2",
+  "flags": 256,
+  "name": "execute_tool review___review_question",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863960420248193,
+  "endTimeUnixNano": 1795863964624820436,
+  "durationNano": 4204572243,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "gen_ai.tool.status": "success",
+   "harness.id": "examspector_agent-0000000000",
+   "gen_ai.tool.call.id": "tooluse_Oc4Wke5DDiDJyfvSdrCLeb",
+   "gen_ai.tool.description": "Seven-dimension quality review of the original question of the given inspection, with its exam context.",
+   "gen_ai.tool.json_schema": "{\"type\": \"object\", \"properties\": {\"inspectionId\": {\"type\": \"string\"}}, \"required\": [\"inspectionId\"]}",
+   "aws.genai.span_kind": "TOOL",
+   "gen_ai.event.start_time": "2026-11-28T11:06:00.420280+00:00",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents",
+   "gen_ai.operation.name": "execute_tool",
+   "gen_ai.event.end_time": "2026-11-28T11:06:04.624796+00:00",
+   "gen_ai.tool.name": "review___review_question",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.system": "strands-agents"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "ae44bfccb7c714e2",
+  "parentSpanId": "ae8acd7ecac7c334",
+  "flags": 256,
+  "name": "execute_event_loop_cycle",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863959258591206,
+  "endTimeUnixNano": 1795863964626987864,
+  "durationNano": 5368396658,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "gen_ai.operation.name": "execute_event_loop_cycle",
+   "gen_ai.event.end_time": "2026-11-28T11:06:04.626973+00:00",
+   "event_loop.cycle_id": "9fb04c2a-09c7-4f06-ac62-ef9791fe6367",
+   "harness.endpoint.qualifier": "examspector_live",
+   "gen_ai.event.start_time": "2026-11-28T11:05:59.258615+00:00",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.system": "strands-agents",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "opentelemetry.instrumentation.botocore.bedrock-runtime",
+   "version": "0.66b1"
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "d1677d012dbbaf2b",
+  "parentSpanId": "557bda84e57a1829",
+  "flags": 256,
+  "name": "chat eu.amazon.nova-pro-v1:0",
+  "kind": "CLIENT",
+  "startTimeUnixNano": 1795863964628830886,
+  "endTimeUnixNano": 1795863965917212302,
+  "durationNano": 1288381416,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "rpc.service": "Bedrock Runtime",
+   "aws.remote.resource.identifier": "eu.amazon.nova-pro-v1:0",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "aws.remote.operation": "ConverseStream",
+   "gen_ai.provider.name": "aws.bedrock",
+   "server.address": "bedrock-runtime.eu-west-1.amazonaws.com",
+   "gen_ai.request.max_tokens": 4096,
+   "aws.request_id": "9aa71a82-eacc-4781-984a-33a1a10f2879",
+   "aws.local.operation": "UnmappedOperation",
+   "gen_ai.request.temperature": 0.0,
+   "aws.span.kind": "CLIENT",
+   "aws.auth.region": "eu-west-1",
+   "rpc.method": "ConverseStream",
+   "gen_ai.response.finish_reasons": [
+    "tool_use"
+   ],
+   "server.port": 443,
+   "gen_ai.request.model": "eu.amazon.nova-pro-v1:0",
+   "harness.endpoint.qualifier": "examspector_live",
+   "http.response.status_code": 200,
+   "gen_ai.system": "aws.bedrock",
+   "telemetry.extended": "true",
+   "gen_ai.usage.output_tokens": 156,
+   "aws.genai.span_kind": "LLM",
+   "rpc.system": "aws-api",
+   "aws.remote.service": "AWS::BedrockRuntime",
+   "http.status_code": 200,
+   "aws.region": "eu-west-1",
+   "aws.remote.resource.type": "AWS::Bedrock::Model",
+   "gen_ai.operation.name": "chat",
+   "gen_ai.usage.input_tokens": 3003,
+   "aws.genai.token_count_total": 3159,
+   "retry_attempts": 0,
+   "PlatformType": "AWS::BedrockAgentCore",
+   "aws.auth.account.access_key": "ASIA00000000000000000",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000"
+  },
+  "status": {
+   "code": "UNSET"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "557bda84e57a1829",
+  "parentSpanId": "6cfc6df8bf550b71",
+  "flags": 256,
+  "name": "chat",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863964627771187,
+  "endTimeUnixNano": 1795863965917911806,
+  "durationNano": 1290140619,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "gen_ai.usage.prompt_tokens": 3003,
+   "gen_ai.usage.output_tokens": 156,
+   "gen_ai.server.request.duration": 1284,
+   "gen_ai.usage.total_tokens": 3159,
+   "gen_ai.usage.completion_tokens": 156,
+   "aws.genai.span_kind": "LLM",
+   "gen_ai.event.start_time": "2026-11-28T11:06:04.627792+00:00",
+   "gen_ai.server.time_to_first_token": 376,
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents",
+   "gen_ai.operation.name": "chat",
+   "gen_ai.event.end_time": "2026-11-28T11:06:05.917881+00:00",
+   "gen_ai.usage.input_tokens": 3003,
+   "aws.genai.token_count_total": 3159,
+   "gen_ai.request.model": "eu.amazon.nova-pro-v1:0",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.system": "strands-agents"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "c630ddb7223333bd",
+  "parentSpanId": "6cfc6df8bf550b71",
+  "flags": 256,
+  "name": "execute_tool fetch___fetch_reference_chunk",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863965919856695,
+  "endTimeUnixNano": 1795863966048658083,
+  "durationNano": 128801388,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "gen_ai.tool.status": "success",
+   "harness.id": "examspector_agent-0000000000",
+   "gen_ai.tool.call.id": "tooluse_s0fdhtKNgt5krlWJ1FrOa4",
+   "gen_ai.tool.description": "Return one reference chunk of the current inspection by its inspection id and chunk id.",
+   "gen_ai.tool.json_schema": "{\"type\": \"object\", \"properties\": {\"inspectionId\": {\"type\": \"string\"}, \"chunkId\": {\"type\": \"string\"}}, \"required\": [\"chunkId\", \"inspectionId\"]}",
+   "aws.genai.span_kind": "TOOL",
+   "gen_ai.event.start_time": "2026-11-28T11:06:05.919891+00:00",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents",
+   "gen_ai.operation.name": "execute_tool",
+   "gen_ai.event.end_time": "2026-11-28T11:06:06.048640+00:00",
+   "gen_ai.tool.name": "fetch___fetch_reference_chunk",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.system": "strands-agents"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "amazon.opentelemetry.distro.instrumentation.mcp",
+   "version": "0.19.0"
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "f1f45c578995e419",
+  "parentSpanId": "c630ddb7223333bd",
+  "flags": 256,
+  "name": "mcp tools/call fetch___fetch_reference_chunk",
+  "kind": "CLIENT",
+  "startTimeUnixNano": 1795863965920774641,
+  "endTimeUnixNano": 1795863966048289839,
+  "durationNano": 127515198,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "telemetry.extended": "true",
+   "aws.genai.span_kind": "TOOL",
+   "aws.remote.service": "UnknownRemoteService",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "aws.remote.operation": "UnknownRemoteOperation",
+   "aws.local.operation": "UnmappedOperation",
+   "aws.span.kind": "CLIENT",
+   "gen_ai.operation.name": "execute_tool",
+   "gen_ai.tool.name": "fetch___fetch_reference_chunk",
+   "mcp.protocol.version": "2025-11-25",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "gen_ai.tool.call.arguments": "{\"inspectionId\": \"SANITISED0InspectionId0000000000\", \"chunkId\": \"nlp-tasks\"}",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "mcp.method.name": "tools/call",
+   "jsonrpc.request.id": "4",
+   "gen_ai.tool.call.result": "meta=None content=[TextContent(type='text', text='{\"status\":\"SUCCEEDED\",\"data\":{\"chunkId\":\"nlp-tasks\",\"text\":\"Topic modeling is an unsupervised technique that discovers recurring themes in a collection of unlabeled documents. Text classification assigns documents to a set of categories that must be defined in advance.\",\"source\":\"demo study notes\"}}', annotations=None, meta=None)] structuredContent=None isError=False"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "6cfc6df8bf550b71",
+  "parentSpanId": "ae8acd7ecac7c334",
+  "flags": 256,
+  "name": "execute_event_loop_cycle",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863964627191156,
+  "endTimeUnixNano": 1795863966050257977,
+  "durationNano": 1423066821,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "event_loop.cycle_id": "6ae4aaff-1c73-4dd3-a40a-3ebe87da2881",
+   "gen_ai.event.start_time": "2026-11-28T11:06:04.627224+00:00",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents",
+   "gen_ai.operation.name": "execute_event_loop_cycle",
+   "gen_ai.event.end_time": "2026-11-28T11:06:06.050243+00:00",
+   "harness.endpoint.qualifier": "examspector_live",
+   "event_loop.parent_cycle_id": "9fb04c2a-09c7-4f06-ac62-ef9791fe6367",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.system": "strands-agents"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "opentelemetry.instrumentation.botocore.bedrock-runtime",
+   "version": "0.66b1"
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "74b9fe33e4185c93",
+  "parentSpanId": "a6455c6367e562f5",
+  "flags": 256,
+  "name": "chat eu.amazon.nova-pro-v1:0",
+  "kind": "CLIENT",
+  "startTimeUnixNano": 1795863966051864355,
+  "endTimeUnixNano": 1795863970354693532,
+  "durationNano": 4302829177,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "rpc.service": "Bedrock Runtime",
+   "aws.remote.resource.identifier": "eu.amazon.nova-pro-v1:0",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "aws.remote.operation": "ConverseStream",
+   "gen_ai.provider.name": "aws.bedrock",
+   "server.address": "bedrock-runtime.eu-west-1.amazonaws.com",
+   "gen_ai.request.max_tokens": 4096,
+   "aws.request_id": "9eb74cab-b673-481c-8cd8-fc8b984a8bf5",
+   "aws.local.operation": "UnmappedOperation",
+   "gen_ai.request.temperature": 0.0,
+   "aws.span.kind": "CLIENT",
+   "aws.auth.region": "eu-west-1",
+   "rpc.method": "ConverseStream",
+   "gen_ai.response.finish_reasons": [
+    "tool_use"
+   ],
+   "server.port": 443,
+   "gen_ai.request.model": "eu.amazon.nova-pro-v1:0",
+   "harness.endpoint.qualifier": "examspector_live",
+   "http.response.status_code": 200,
+   "gen_ai.system": "aws.bedrock",
+   "telemetry.extended": "true",
+   "gen_ai.usage.output_tokens": 638,
+   "aws.genai.span_kind": "LLM",
+   "rpc.system": "aws-api",
+   "aws.remote.service": "AWS::BedrockRuntime",
+   "http.status_code": 200,
+   "aws.region": "eu-west-1",
+   "aws.remote.resource.type": "AWS::Bedrock::Model",
+   "gen_ai.operation.name": "chat",
+   "gen_ai.usage.input_tokens": 3249,
+   "aws.genai.token_count_total": 3887,
+   "retry_attempts": 0,
+   "PlatformType": "AWS::BedrockAgentCore",
+   "aws.auth.account.access_key": "ASIA00000000000000000",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000"
+  },
+  "status": {
+   "code": "UNSET"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "a6455c6367e562f5",
+  "parentSpanId": "bfee0be1c64aa54e",
+  "flags": 256,
+  "name": "chat",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863966051034758,
+  "endTimeUnixNano": 1795863970355417978,
+  "durationNano": 4304383220,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "gen_ai.usage.prompt_tokens": 3249,
+   "gen_ai.usage.output_tokens": 638,
+   "gen_ai.server.request.duration": 4298,
+   "gen_ai.usage.total_tokens": 3887,
+   "gen_ai.usage.completion_tokens": 638,
+   "aws.genai.span_kind": "LLM",
+   "gen_ai.event.start_time": "2026-11-28T11:06:06.051055+00:00",
+   "gen_ai.server.time_to_first_token": 382,
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents",
+   "gen_ai.operation.name": "chat",
+   "gen_ai.event.end_time": "2026-11-28T11:06:10.355388+00:00",
+   "gen_ai.usage.input_tokens": 3249,
+   "aws.genai.token_count_total": 3887,
+   "gen_ai.request.model": "eu.amazon.nova-pro-v1:0",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.system": "strands-agents"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "amazon.opentelemetry.distro.instrumentation.mcp",
+   "version": "0.19.0"
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "64a4df9d74533e48",
+  "parentSpanId": "fd38ece14e9e9340",
+  "flags": 256,
+  "name": "mcp tools/call revalidate___revalidate_corrected_question",
+  "kind": "CLIENT",
+  "startTimeUnixNano": 1795863970359021590,
+  "endTimeUnixNano": 1795863972830773545,
+  "durationNano": 2471751955,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "telemetry.extended": "true",
+   "aws.genai.span_kind": "TOOL",
+   "aws.remote.service": "UnknownRemoteService",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "aws.remote.operation": "UnknownRemoteOperation",
+   "aws.local.operation": "UnmappedOperation",
+   "aws.span.kind": "CLIENT",
+   "gen_ai.operation.name": "execute_tool",
+   "gen_ai.tool.name": "revalidate___revalidate_corrected_question",
+   "mcp.protocol.version": "2025-11-25",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "gen_ai.tool.call.arguments": "{\"citations\": [{\"chunkId\": \"nlp-tasks\", \"supports\": \"Topic modeling discovers recurring themes in unlabeled documents, while text classification requires predefined categories.\"}], \"question\": {\"format\": \"MULTIPLE_CHOICE\", \"options\": [{\"explanation\": \"Topic modeling is the correct approach to discover recurring themes in a collection of unlabeled documents.\", \"id\": \"a\", \"isCorrect\": true, \"text\": \"Topic modeling to discover recurring themes across the comments.\"}, {\"explanation\": \"Sentiment analysis labels comments as positive, negative, or neutral, which does not directly help in discovering recurring themes.\", \"id\": \"b\", \"isCorrect\": false, \"text\": \"Sentiment analysis to label each comment as positive, negative, or neutral.\"}, {\"explanation\": \"Text classification requires predefined categories, which contradicts the need to discover recurring themes before deciding on categories.\", \"id\": \"c\", \"isCorrect\": false, \"text\": \"Text classification into an already defined list of categories.\"}, {\"explanation\": \"Named-entity recognition extracts entities like people, organizations, and locations, which is not directly related to discovering recurring themes.\", \"id\": \"d\", \"isCorrect\": false, \"text\": \"Named-entity recognition to extract people, organizations, and locations.\"}], \"stem\": \"A research team has thousands of free-form employee comments and wants to determine recurring subjects before deciding which categories to track. Which language-processing task should it apply first?\"}, \"changes\": [{\"target\": \"correct answer\", \"what\": \"changed from 'c' to 'a'\", \"why\": \"Topic modeling is more appropriate for discovering recurring themes without predefined categories.\"}, {\"target\": \"option c\", \"what\": \"marked as incorrect\", \"why\": \"Text classification requires predefined categories, which contradicts the need to discover recurring themes before deciding on categories.\"}], \"agentFindings\": [{\"dimension\": \"FACTUAL_CORRECTNESS\", \"finding\": \"The correct answer was incorrectly marked as 'c'. It should be 'a' for topic modeling.\", \"reason\": \"The question asks for a method to determine recurring subjects before deciding which categories to track, implying that the categories are not yet defined. Topic modeling is an unsupervised technique that discovers recurring themes without predefined categories.\", \"resolved\": true}, {\"dimension\": \"ANSWER_AND_DISTRACTOR_QUALITY\", \"finding\": \"The correct answer (c) was not the most plausible choice for discovering recurring subjects.\", \"reason\": \"Topic modeling (option 'a') is more directly related to identifying themes. The distractors are somewhat plausible but option c seems less relevant to the task described.\", \"resolved\": true}]}",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "mcp.method.name": "tools/call",
+   "jsonrpc.request.id": "5",
+   "gen_ai.tool.call.result": "meta=None content=[TextContent(type='text', text='{\"status\":\"SUCCEEDED\",\"data\":{\"proposal\":{\"stem\":\"A research team has thousands of free-form employee comments and wants to determine recurring subjects before deciding which categories to track. Which language-processing task should it apply first?\",\"options\":[{\"id\":\"a\",\"text\":\"Topic modeling to discover recurring themes across the comments.\",\"isCorrect\":true,\"explanation\":\"Topic modeling is the correct approach to discover recurring themes in a collection of unlabeled documents.\"},{\"id\":\"b\",\"text\":\"Sentiment analysis to label each comment as positive, negative, or neutral.\",\"isCorrect\":false,\"explanation\":\"Sentiment analysis labels comments as positive, negative, or neutral, which does not directly help in discovering recurring themes.\"},{\"id\":\"c\",\"text\":\"Text classification into an already defined list of categories.\",\"isCorrect\":false,\"explanation\":\"Text classification requires predefined categories, which contradicts the need to discover recurring themes before deciding on categories.\"},{\"id\":\"d\",\"text\":\"Named-entity recognition to extract people, organizations, and locations.\",\"isCorrect\":false,\"explanation\":\"Named-entity recognition extracts entities like people, organizations, and locations, which is not directly related to discovering recurring themes.\"}],\"format\":\"MULTIPLE_CHOICE\"},\"revalidation\":{\"structural\":{\"type\":\"nl.vintik.examspector.agent.domain.model.StructuralOutcome.Valid\"},\"review\":{\"assessments\":[{\"dimension\":\"FACTUAL_CORRECTNESS\",\"verdict\":\"PASS\",\"explanation\":\"The correct answer \\'a\\' (Topic modeling to discover recurring themes across the comments) is factually correct as topic modeling is indeed used to discover recurring themes in a collection of unlabeled documents. The incorrect answers \\'b\\', \\'c\\', and \\'d\\' are also factually correct in their explanations as to why they are not suitable for the task described in the question.\",\"suggestions\":[],\"evidenceBasis\":\"MODEL_KNOWLEDGE\",\"confidence\":0.9},{\"dimension\":\"CLARITY_AND_AMBIGUITY\",\"verdict\":\"PASS\",\"explanation\":\"The question stem is clear and unambiguous. It specifies the context (thousands of free-form employee comments) and the goal (determining recurring subjects). The options are distinct and relevant to the task, providing a clear choice for the correct language-processing task.\",\"suggestions\":[],\"evidenceBasis\":\"MODEL_KNOWLEDGE\",\"confidence\":0.9},{\"dimension\":\"ANSWER_AND_DISTRACTOR_QUALITY\",\"verdict\":\"PASS\",\"explanation\":\"The correct answer is clearly the most appropriate for the task described, and the distractors are plausible language-processing tasks that could be confused with the correct answer by someone not fully understanding the specific requirements of the task. Each distractor represents a common NLP task that is distinct from topic modeling, making them reasonable yet incorrect choices.\",\"suggestions\":[],\"evidenceBasis\":\"MODEL_KNOWLEDGE\",\"confidence\":0.9},{\"dimension\":\"DIFFICULTY_APPROPRIATENESS\",\"verdict\":\"APPROPRIATE\",\"explanation\":\"The question requires an understanding of different language-processing tasks and their applications, which aligns with the UNDERSTANDING level of depth of knowledge. It is appropriate for an exam that tests foundational knowledge in natural language processing techniques.\",\"suggestions\":[],\"evidenceBasis\":\"MODEL_KNOWLEDGE\",\"confidence\":0.8,\"depthOfKnowledge\":\"UNDERSTANDING\"},{\"dimension\":\"EXAM_STYLE_ALIGNMENT\",\"verdict\":\"PASS\",\"explanation\":\"The question is well-aligned with the expected style of a multiple-choice exam in the field of natural language processing. It presents a realistic scenario, uses appropriate terminology, and offers plausible options that require the application of specific knowledge to discern the correct answer.\",\"suggestions\":[],\"evidenceBasis\":\"MODEL_KNOWLEDGE\",\"confidence\":0.9}]},\"complete\":true}}}', annotations=None, meta=None)] structuredContent=None isError=False"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "fd38ece14e9e9340",
+  "parentSpanId": "bfee0be1c64aa54e",
+  "flags": 256,
+  "name": "execute_tool revalidate___revalidate_corrected_question",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863970358321548,
+  "endTimeUnixNano": 1795863972831243239,
+  "durationNano": 2472921691,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "gen_ai.tool.status": "success",
+   "harness.id": "examspector_agent-0000000000",
+   "gen_ai.tool.call.id": "tooluse_fiW6TPY17YwxwcthyTVxeL",
+   "gen_ai.tool.description": "Structural check plus full review of a complete proposed corrected question.",
+   "gen_ai.tool.json_schema": "{\"type\": \"object\", \"properties\": {\"citations\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"supports\": {\"type\": \"string\"}, \"chunkId\": {\"type\": \"string\"}}, \"required\": [\"chunkId\", \"supports\"]}}, \"question\": {\"type\": \"object\", \"properties\": {\"options\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"text\": {\"type\": \"string\"}, \"explanation\": {\"type\": \"string\"}, \"isCorrect\": {\"type\": \"boolean\"}}, \"required\": [\"explanation\", \"id\", \"isCorrect\", \"text\"]}}, \"format\": {\"description\": \"One of: MULTIPLE_CHOICE, MULTIPLE_RESPONSE\", \"type\": \"string\"}, \"stem\": {\"type\": \"string\"}}, \"required\": [\"format\", \"options\", \"stem\"]}, \"examContext\": {\"type\": \"object\", \"properties\": {\"targetDifficulty\": {\"description\": \"One of: FOUNDATIONAL, ASSOCIATE, PROFESSIONAL, EXPERT\", \"type\": \"string\"}, \"styleGuidelines\": {\"type\": \"string\"}, \"examCode\": {\"type\": \"string\"}, \"referenceMaterial\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"examName\": {\"type\": \"string\"}, \"objective\": {\"type\": \"string\"}}}, \"changes\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"what\": {\"type\": \"string\"}, \"why\": {\"type\": \"string\"}, \"target\": {\"type\": \"string\"}}, \"required\": [\"target\", \"what\", \"why\"]}}, \"agentFindings\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"reason\": {\"type\": \"string\"}, \"finding\": {\"type\": \"string\"}, \"dimension\": {\"description\": \"One of: FACTUAL_CORRECTNESS, CLARITY_AND_AMBIGUITY, ANSWER_AND_DISTRACTOR_QUALITY, DIFFICULTY_APPROPRIATENESS, EXAM_STYLE_ALIGNMENT, LEARNING_OBJECTIVE_ALIGNMENT, REFERENCE_MATERIAL_SUPPORT\", \"type\": \"string\"}, \"resolved\": {\"type\": \"boolean\"}}, \"required\": [\"dimension\", \"finding\", \"reason\", \"resolved\"]}}}, \"required\": [\"question\"]}",
+   "aws.genai.span_kind": "TOOL",
+   "gen_ai.event.start_time": "2026-11-28T11:06:10.358354+00:00",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents",
+   "gen_ai.operation.name": "execute_tool",
+   "gen_ai.event.end_time": "2026-11-28T11:06:12.831220+00:00",
+   "gen_ai.tool.name": "revalidate___revalidate_corrected_question",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.system": "strands-agents"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "bfee0be1c64aa54e",
+  "parentSpanId": "ae8acd7ecac7c334",
+  "flags": 256,
+  "name": "execute_event_loop_cycle",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863966050440235,
+  "endTimeUnixNano": 1795863972833308846,
+  "durationNano": 6782868611,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "event_loop.cycle_id": "d57acddd-a646-47f6-a052-236fda87a1fc",
+   "gen_ai.event.start_time": "2026-11-28T11:06:06.050468+00:00",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents",
+   "gen_ai.operation.name": "execute_event_loop_cycle",
+   "gen_ai.event.end_time": "2026-11-28T11:06:12.833295+00:00",
+   "harness.endpoint.qualifier": "examspector_live",
+   "event_loop.parent_cycle_id": "6ae4aaff-1c73-4dd3-a40a-3ebe87da2881",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.system": "strands-agents"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "opentelemetry.instrumentation.botocore.bedrock-runtime",
+   "version": "0.66b1"
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "788a84b6de8bad14",
+  "parentSpanId": "aa74ccea2ea374fc",
+  "flags": 256,
+  "name": "chat eu.amazon.nova-pro-v1:0",
+  "kind": "CLIENT",
+  "startTimeUnixNano": 1795863972835318317,
+  "endTimeUnixNano": 1795863975603516931,
+  "durationNano": 2768198614,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "rpc.service": "Bedrock Runtime",
+   "aws.remote.resource.identifier": "eu.amazon.nova-pro-v1:0",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "aws.remote.operation": "ConverseStream",
+   "gen_ai.provider.name": "aws.bedrock",
+   "server.address": "bedrock-runtime.eu-west-1.amazonaws.com",
+   "gen_ai.request.max_tokens": 4096,
+   "aws.request_id": "297e239f-d623-45c6-b0a3-5d894fbf0e00",
+   "aws.local.operation": "UnmappedOperation",
+   "gen_ai.request.temperature": 0.0,
+   "aws.span.kind": "CLIENT",
+   "aws.auth.region": "eu-west-1",
+   "rpc.method": "ConverseStream",
+   "gen_ai.response.finish_reasons": [
+    "end_turn"
+   ],
+   "server.port": 443,
+   "gen_ai.request.model": "eu.amazon.nova-pro-v1:0",
+   "harness.endpoint.qualifier": "examspector_live",
+   "http.response.status_code": 200,
+   "gen_ai.system": "aws.bedrock",
+   "telemetry.extended": "true",
+   "gen_ai.usage.output_tokens": 391,
+   "aws.genai.span_kind": "LLM",
+   "rpc.system": "aws-api",
+   "aws.remote.service": "AWS::BedrockRuntime",
+   "http.status_code": 200,
+   "aws.region": "eu-west-1",
+   "aws.remote.resource.type": "AWS::Bedrock::Model",
+   "gen_ai.operation.name": "chat",
+   "gen_ai.usage.input_tokens": 4671,
+   "aws.genai.token_count_total": 5062,
+   "retry_attempts": 0,
+   "PlatformType": "AWS::BedrockAgentCore",
+   "aws.auth.account.access_key": "ASIA00000000000000000",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000"
+  },
+  "status": {
+   "code": "UNSET"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "aa74ccea2ea374fc",
+  "parentSpanId": "35785ad42c965e42",
+  "flags": 256,
+  "name": "chat",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863972834267959,
+  "endTimeUnixNano": 1795863975604425121,
+  "durationNano": 2770157162,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "gen_ai.usage.prompt_tokens": 4671,
+   "gen_ai.usage.output_tokens": 391,
+   "gen_ai.server.request.duration": 2764,
+   "gen_ai.usage.total_tokens": 5062,
+   "gen_ai.usage.completion_tokens": 391,
+   "aws.genai.span_kind": "LLM",
+   "gen_ai.event.start_time": "2026-11-28T11:06:12.834287+00:00",
+   "gen_ai.server.time_to_first_token": 393,
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents",
+   "gen_ai.operation.name": "chat",
+   "gen_ai.event.end_time": "2026-11-28T11:06:15.604395+00:00",
+   "gen_ai.usage.input_tokens": 4671,
+   "aws.genai.token_count_total": 5062,
+   "gen_ai.request.model": "eu.amazon.nova-pro-v1:0",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.system": "strands-agents"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "35785ad42c965e42",
+  "parentSpanId": "ae8acd7ecac7c334",
+  "flags": 256,
+  "name": "execute_event_loop_cycle",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863972833498499,
+  "endTimeUnixNano": 1795863975606282793,
+  "durationNano": 2772784294,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "event_loop.cycle_id": "400620cd-86d1-4561-9382-a6ec355ba7c5",
+   "gen_ai.event.start_time": "2026-11-28T11:06:12.833530+00:00",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents",
+   "gen_ai.operation.name": "execute_event_loop_cycle",
+   "gen_ai.event.end_time": "2026-11-28T11:06:15.606265+00:00",
+   "harness.endpoint.qualifier": "examspector_live",
+   "event_loop.parent_cycle_id": "d57acddd-a646-47f6-a052-236fda87a1fc",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.system": "strands-agents"
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "strands.telemetry.tracer",
+   "version": ""
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "ae8acd7ecac7c334",
+  "parentSpanId": "372ebdb03989ab62",
+  "flags": 256,
+  "name": "invoke_agent Strands Agents",
+  "kind": "INTERNAL",
+  "startTimeUnixNano": 1795863959257341288,
+  "endTimeUnixNano": 1795863975607711174,
+  "durationNano": 16350369886,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "gen_ai.usage.cache_write_input_tokens": 0,
+   "gen_ai.agent.name": "Strands Agents",
+   "gen_ai.event.start_time": "2026-11-28T11:05:59.257375+00:00",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "gen_ai.provider.name": "strands-agents",
+   "gen_ai.event.end_time": "2026-11-28T11:06:15.607690+00:00",
+   "gen_ai.request.model": "eu.amazon.nova-pro-v1:0",
+   "harness.endpoint.qualifier": "examspector_live",
+   "gen_ai.agent.tools": "[\"fetch___fetch_reference_chunk\", \"revalidate___revalidate_corrected_question\", \"review___review_question\", \"validate___validate_question_structure\"]",
+   "gen_ai.usage.cache_creation.input_tokens": 0,
+   "gen_ai.system": "strands-agents",
+   "gen_ai.usage.prompt_tokens": 12983,
+   "gen_ai.usage.output_tokens": 1292,
+   "gen_ai.usage.total_tokens": 14275,
+   "gen_ai.usage.completion_tokens": 1292,
+   "aws.genai.span_kind": "AGENT",
+   "gen_ai.operation.name": "invoke_agent",
+   "gen_ai.usage.input_tokens": 12983,
+   "aws.genai.token_count_total": 14275,
+   "gen_ai.usage.cache_read_input_tokens": 0,
+   "PlatformType": "AWS::BedrockAgentCore",
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "gen_ai.usage.cache_read.input_tokens": 0
+  },
+  "status": {
+   "code": "OK"
+  }
+ },
+ {
+  "resource": {
+   "attributes": {
+    "deployment.environment.name": "bedrock-agentcore:default",
+    "aws.local.service": "harness_examspector_agent.examspector_live",
+    "service.name": "harness_examspector_agent.examspector_live",
+    "cloud.region": "eu-west-1",
+    "aws.log.stream.names": "otel-rt-logs",
+    "telemetry.sdk.name": "opentelemetry",
+    "aws.service.type": "gen_ai_agent",
+    "telemetry.sdk.language": "python",
+    "cloud.provider": "aws",
+    "service.instance.id": "28bb7d7d-2ed1-44c8-901b-f6d108b659b4",
+    "cloud.resource_id": "arn:aws:bedrock-agentcore:eu-west-1:000000000000:runtime/harness_examspector_agent-v1Fylk6JS0/runtime-endpoint/examspector_live:examspector_live",
+    "aws.log.group.names": "/aws/bedrock-agentcore/runtimes/harness_examspector_agent-v1Fylk6JS0-examspector_live",
+    "telemetry.sdk.version": "1.44.0",
+    "cloud.platform": "aws_bedrock_agentcore",
+    "telemetry.auto.version": "0.19.0-aws"
+   }
+  },
+  "scope": {
+   "name": "opentelemetry.instrumentation.starlette",
+   "version": "0.65b0"
+  },
+  "traceId": "6b0ab5951873d8a35afff5c95e5f5bd8",
+  "spanId": "372ebdb03989ab62",
+  "parentSpanId": "5c615dc9cf20b3ee",
+  "flags": 768,
+  "name": "POST /invocations",
+  "kind": "SERVER",
+  "startTimeUnixNano": 1795863958805309772,
+  "endTimeUnixNano": 1795863975610626896,
+  "durationNano": 16805317124,
+  "attributes": {
+   "aws.local.service": "harness_examspector_agent.examspector_live",
+   "harness.id": "examspector_agent-0000000000",
+   "net.peer.port": 42856,
+   "telemetry.extended": "true",
+   "http.target": "/invocations",
+   "http.flavor": "1.1",
+   "http.url": "http://00000000-0000-0000-0000-000000000000.lambda-microvm.eu-west-1.on.aws/invocations",
+   "net.peer.ip": "127.0.0.1",
+   "http.host": "127.0.0.1:8080",
+   "aws.local.environment": "bedrock-agentcore:default",
+   "http.status_code": 200,
+   "aws.local.operation": "POST /invocations",
+   "aws.span.kind": "SERVER",
+   "http.server_name": "00000000-0000-0000-0000-000000000000.lambda-microvm.eu-west-1.on.aws",
+   "net.host.port": 8080,
+   "http.route": "/invocations",
+   "harness.endpoint.qualifier": "examspector_live",
+   "PlatformType": "AWS::BedrockAgentCore",
+   "http.method": "POST",
+   "http.response.status_code": 200,
+   "session.id": "insp-00000000000000000000000000000000-00000000-0000-0000-0000-000000000000",
+   "http.scheme": "http"
+  },
+  "status": {
+   "code": "UNSET"
+  }
+ }
+]

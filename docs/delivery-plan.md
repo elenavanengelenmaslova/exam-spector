@@ -211,7 +211,7 @@ block is an infrastructure decision in the policy telemetry, not a verbal refusa
 **F4.3 Documentation** — `docs/architecture.md` and `docs/testing.md` updated to match the
 implementation; `docs/agent-policies.md` (the plain-language rule set and per-rule enforcement, H2 +
 H3); `docs/evaluations.md` (actual results by pillar and calibration findings);
-`docs/hackathon-submission.md` rewritten for ExamSpector. Close out every row of
+the article `docs/articles/building-examspector-managed-agent.md` written for ExamSpector (it replaces `hackathon-submission.md`, archived). Close out every row of
 `hackathon-requirements.md` against a real artefact.
 
 **F4.4 Article completion** — fill the living article's remaining TODOs from measured results:

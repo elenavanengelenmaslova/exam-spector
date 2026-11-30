@@ -1,0 +1,41 @@
+{
+  "stem": "A security engineer must prevent IAM users and roles in every member account of an organization in AWS Organizations, including the account administrators, from stopping or deleting AWS CloudTrail trails. Which control meets this requirement?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Create an Amazon EventBridge rule that sends an alert whenever a trail is stopped or deleted.",
+      "isCorrect": false,
+      "explanation": "An alert detects the change after it happens; it does not prevent it."
+    },
+    {
+      "id": "b",
+      "text": "Attach a permissions boundary that denies those actions to the administrator roles.",
+      "isCorrect": false,
+      "explanation": "A permissions boundary applies only to the principals it is attached to, and administrators who manage IAM in the account can remove it."
+    },
+    {
+      "id": "c",
+      "text": "Add a bucket policy to the log bucket that denies s3:DeleteObject to every principal.",
+      "isCorrect": false,
+      "explanation": "Protecting the log files does not stop anyone from stopping or deleting the trail itself."
+    },
+    {
+      "id": "d",
+      "text": "Attach a service control policy to the organization root that denies those actions.",
+      "isCorrect": true,
+      "explanation": "An SCP sets the maximum permissions for IAM users and roles in member accounts, and its explicit deny applies even to administrators."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Security - Specialty",
+    "examCode": "SCS-C02"
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "scp-notes",
+      "text": "Service control policies (SCPs) set the maximum available permissions for IAM users and roles in the member accounts of an organization. An explicit deny in an SCP applies even to administrators of those accounts. SCPs do not affect the management account.",
+      "source": "calibration notes"
+    }
+  ]
+}

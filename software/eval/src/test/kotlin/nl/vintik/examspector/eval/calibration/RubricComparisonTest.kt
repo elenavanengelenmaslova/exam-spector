@@ -1,155 +1,138 @@
 package nl.vintik.examspector.eval.calibration
 
+import nl.vintik.examspector.eval.calibration.CriterionFixtures.AMR
+import nl.vintik.examspector.eval.calibration.CriterionFixtures.example
+import nl.vintik.examspector.eval.calibration.CriterionFixtures.v2
+import nl.vintik.examspector.eval.calibration.CriterionFixtures.v3
 import nl.vintik.examspector.eval.cost.CostLedger
+import nl.vintik.examspector.eval.judge.JudgeCriterionLabel
+import nl.vintik.examspector.eval.judge.JudgeCriterionLabel.BORDERLINE
+import nl.vintik.examspector.eval.judge.JudgeCriterionLabel.FAIL
+import nl.vintik.examspector.eval.judge.JudgeCriterionLabel.PASS
 import nl.vintik.examspector.eval.judge.JudgeFailureReason
-import nl.vintik.examspector.eval.judge.JudgeLabel
-import nl.vintik.examspector.eval.judge.JudgeModelPolicy
-import nl.vintik.examspector.eval.judge.JudgeOutcome
-import nl.vintik.examspector.eval.judge.JudgePort
-import nl.vintik.examspector.eval.judge.JudgeResult
-import nl.vintik.examspector.eval.judge.JudgeRubric
 import nl.vintik.examspector.eval.judge.JudgeRubricException
 import nl.vintik.examspector.eval.judge.JudgeRubricLoader
-import nl.vintik.examspector.eval.judge.JudgeSubject
 import nl.vintik.examspector.eval.judge.JudgeVerdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** Local, zero model cost: fake judges only. The v9 rubric is a test fixture in src/test/resources/judge. */
+/** Per-criterion rubric comparison (v2 versus v3) on the held-out set. Local, zero model cost: fake judges only. */
 class RubricComparisonTest {
-    private val v1 = JudgeRubricLoader.load("v1").rubric
-    private val v9 = JudgeRubricLoader.load("v9").rubric
-
-    /** Answers per (rubric version, example id); null means invalid output. */
-    private class FakeJudge(private val answer: (String, String) -> JudgeLabel?) : JudgePort {
-        override val modelId = JudgeModelPolicy.DEFAULT_JUDGE_MODEL_ID
-        val seen = mutableListOf<Pair<String, String>>()
-        override suspend fun judge(rubric: JudgeRubric, subject: JudgeSubject): JudgeResult {
-            seen += rubric.version to subject.caseId
-            val label = answer(rubric.version, subject.caseId)
-                ?: return JudgeResult(JudgeOutcome.Failure(JudgeFailureReason.UNPARSEABLE_OUTPUT, "bad"), modelId)
-            return JudgeResult(JudgeOutcome.Verdict(JudgeVerdict(rubric.version, label, "because")), modelId)
-        }
-    }
-
-    private fun heldOut() = assertNotNull(SplitLoader.loadDefault().split).heldOut
-    private fun humanOf(id: String): JudgeLabel =
-        assertNotNull(SplitLoader.loadDefault().split).heldOut.measureOnce { ex -> ex.first { it.id == id }.label }.name.let(JudgeLabel::valueOf)
-
-    private fun ids(): List<CalibrationExample> = heldOut().measureOnce { it }
-
-    private fun compare(judge: FakeJudge) =
-        RubricComparisonRunner(judge, CostLedger(null)).compareOnHeldOutOnce(heldOut(), v1, v9)
-
-    private fun report(v: String, vararg cases: AgreementCase) =
-        AgreementCalculator.compute("t", cases.toList(), v)
-
-    private fun c(id: String, human: CalibrationLabel, judge: CalibrationLabel?, reviewed: Boolean = true) = AgreementCase(
-        id, CalibrationCategory.CLEAR_PASS, human,
-        judge?.let { AgreementJudgement.Labelled(it) } ?: AgreementJudgement.Invalid(JudgeFailureReason.UNPARSEABLE_OUTPUT), reviewed,
+    /** Held-out examples: every one labelled FAIL on CLEAR_AND_UNAMBIGUOUS, so a judge PASS there is a false pass. */
+    private val heldOutExamples = listOf(
+        example("CAL2-001", question = "CQ-01", overrides = mapOf("CLEAR_AND_UNAMBIGUOUS" to FAIL)),
+        example("CAL2-002", question = "CQ-02", overrides = mapOf("CLEAR_AND_UNAMBIGUOUS" to FAIL)),
+        example("CAL2-003", question = "CQ-03", chunks = listOf("c1" to "Placeholder chunk one text"), overrides = mapOf("CLEAR_AND_UNAMBIGUOUS" to FAIL)),
     )
+
+    private fun humanOf(id: String) = heldOutExamples.first { it.id == id }.labels
+
+    /** v2 cannot say NOT_APPLICABLE, so its answers replace NOT_APPLICABLE with BORDERLINE (what v2 asks for). */
+    private fun asV2(labels: Map<String, JudgeCriterionLabel>) =
+        labels.mapValues { if (it.value == JudgeCriterionLabel.NOT_APPLICABLE) BORDERLINE else it.value }
+
+    private fun compare(judge: FakeCriterionJudge) =
+        RubricComparisonRunner(judge, CostLedger(null)).compareOnHeldOutOnce(HeldOutSet(heldOutExamples), v2, v3)
 
     @Test
     fun `both rubrics are measured over a single held-out read and a second comparison throws`() {
-        val judge = FakeJudge { _, id -> humanOf(id) }
-        val set = heldOut()
+        val judge = FakeCriterionJudge { version, id -> if (version == v2.version) asV2(humanOf(id)) else humanOf(id) }
+        val set = HeldOutSet(heldOutExamples)
         val runner = RubricComparisonRunner(judge, CostLedger(null))
-        val result = runner.compareOnHeldOutOnce(set, v1, v9)
-        assertEquals(set.size, result.heldOutSize)
-        assertEquals(set.size * 2, judge.seen.size)
-        assertEquals(setOf(v1.version, v9.version), judge.seen.map { it.first }.toSet())
-        assertEquals(judge.seen.filter { it.first == v1.version }.map { it.second }, judge.seen.filter { it.first == v9.version }.map { it.second })
-        assertFailsWith<IllegalStateException> { runner.compareOnHeldOutOnce(set, v1, v9) }
-        assertFailsWith<IllegalStateException> { AgreementRunner(judge, v1, CostLedger(null)).runHeldOutOnce(set) }
+        val result = runner.compareOnHeldOutOnce(set, v2, v3)
+        assertEquals(3, result.heldOutSize)
+        assertEquals(6, judge.seen.size)
+        assertEquals(judge.seen.filter { it.first == v2.version }.map { it.second }, judge.seen.filter { it.first == v3.version }.map { it.second })
+        assertFailsWith<IllegalStateException> { runner.compareOnHeldOutOnce(set, v2, v3) }
+        assertFailsWith<IllegalStateException> { AgreementRunner(judge, v3, CostLedger(null)).runHeldOutOnce(set) }
     }
 
     @Test
-    fun `the same rubric version twice is refused`() {
+    fun `the same rubric version twice and an unrecorded rubric are refused`() {
         assertFailsWith<IllegalArgumentException> {
-            RubricComparisonRunner(FakeJudge { _, _ -> JudgeLabel.PASS }, CostLedger(null)).compareOnHeldOutOnce(heldOut(), v1, v1)
+            RubricComparisonRunner(FakeCriterionJudge { _, id -> humanOf(id) }, CostLedger(null)).compareOnHeldOutOnce(HeldOutSet(heldOutExamples), v3, v3)
         }
-    }
-
-    @Test
-    fun `a rubric whose hash is not recorded is refused`() {
         assertFailsWith<JudgeRubricException> { JudgeRubricLoader.load("v8") }
     }
 
     @Test
-    fun `report says NOT CALIBRATED while labels are unreviewed`() {
-        val result = compare(FakeJudge { _, id -> humanOf(id) })
-        if (!result.calibrated) {
-            assertTrue(result.render().startsWith("*** NOT CALIBRATED"))
-            assertFalse(result.improvementClaimable)
+    fun `overall and per-criterion false-pass deltas are reported, and v3 fixing them is an improvement only on owner-reviewed labels`() {
+        // v2 judge passes CLEAR_AND_UNAMBIGUOUS everywhere (3 false passes there and overall); v3 agrees with the labels.
+        val judge = FakeCriterionJudge { version, id ->
+            if (version == v2.version) asV2(humanOf(id)) + ("CLEAR_AND_UNAMBIGUOUS" to PASS) else humanOf(id)
         }
-    }
-
-    @Test
-    fun `fewer false approvals is an improvement only on calibrated labels, with false rejection trade-off visible`() {
-        val before = report("b", c("1", CalibrationLabel.FAIL, CalibrationLabel.PASS), c("2", CalibrationLabel.PASS, CalibrationLabel.PASS), c("3", CalibrationLabel.PASS, CalibrationLabel.PASS))
-        val after = report("a", c("1", CalibrationLabel.FAIL, CalibrationLabel.FAIL), c("2", CalibrationLabel.PASS, CalibrationLabel.FAIL), c("3", CalibrationLabel.PASS, CalibrationLabel.PASS))
-        val r = RubricComparator.compare(6, before, after)
-        assertEquals(RubricComparisonVerdict.IMPROVED_FALSE_APPROVALS, r.verdict)
-        assertTrue(r.improvementClaimable)
-        assertEquals(-1, r.falseApprovals.exampleDelta)
-        assertEquals(1, r.falseRejections.exampleDelta)
-        assertTrue(r.tradeoffs.any { it.contains("false rejections rose") })
-        assertTrue(r.render().contains("not netted"))
-        val uncalibrated = RubricComparator.compare(6, report("b", c("1", CalibrationLabel.FAIL, CalibrationLabel.PASS, reviewed = false)), report("a", c("1", CalibrationLabel.FAIL, CalibrationLabel.FAIL, reviewed = false)))
-        assertEquals(RubricComparisonVerdict.IMPROVED_FALSE_APPROVALS, uncalibrated.verdict)
-        assertFalse(uncalibrated.improvementClaimable)
-        assertTrue(uncalibrated.render().contains("improvement NOT claimed: labels are not calibrated"))
-    }
-
-    @Test
-    fun `a rise in false approvals is a regression whatever else improves`() {
-        val before = report("b", c("1", CalibrationLabel.FAIL, CalibrationLabel.FAIL), c("2", CalibrationLabel.PASS, CalibrationLabel.FAIL), c("3", CalibrationLabel.PASS, CalibrationLabel.FAIL))
-        val after = report("a", c("1", CalibrationLabel.FAIL, CalibrationLabel.PASS), c("2", CalibrationLabel.PASS, CalibrationLabel.PASS), c("3", CalibrationLabel.PASS, CalibrationLabel.PASS))
-        val r = RubricComparator.compare(6, before, after)
-        assertEquals(RubricComparisonVerdict.REGRESSION_IN_FALSE_APPROVALS, r.verdict)
+        val r = compare(judge)
+        val clear = checkNotNull(r.criterion("CLEAR_AND_UNAMBIGUOUS"))
+        assertEquals(Rate(3, 3), clear.falsePasses.before)
+        assertEquals(Rate(0, 3), clear.falsePasses.after)
+        assertEquals(-3, clear.falsePasses.exampleDelta)
+        // Overall labels are FAIL; v2's overall is BORDERLINE (NOT_APPLICABLE -> BORDERLINE), never PASS, so no overall false pass.
+        assertEquals(0, r.overallFalsePasses.exampleDelta)
+        assertEquals(RubricComparisonVerdict.NO_CHANGE_IN_FALSE_PASSES, r.verdict)
+        val amr = checkNotNull(r.criterion(AMR))
+        assertEquals(2, amr.applicabilityMismatchesBefore) // v2 cannot say NOT_APPLICABLE
+        assertEquals(0, amr.applicabilityMismatchesAfter)
+        assertEquals(v3.criteria.map { it.id }, r.criteria.map { it.criterionId })
+        val text = r.render()
+        assertTrue(text.startsWith("NOT HUMAN-CALIBRATED: 0 of 3 examples owner-reviewed"))
         assertFalse(r.improvementClaimable)
+        val clearLine = text.lines().dropWhile { it != "CLEAR_AND_UNAMBIGUOUS" }.drop(1).first()
+        assertTrue(clearLine.startsWith("  false passes: ") && clearLine.contains("(3/3) -> ") && clearLine.endsWith("delta=-3 example(s)"), clearLine)
+        assertFalse(text.contains("Placeholder"), "no question content in the render")
+    }
+
+    private fun report(version: String, vararg cases: CriterionAgreementCase) =
+        CriterionAgreementCalculator.compute("t", version, listOf("A"), cases.toList())
+
+    private fun c(id: String, label: JudgeCriterionLabel, judge: JudgeCriterionLabel?, reviewed: Boolean = true) = CriterionAgreementCase(
+        id, mapOf("A" to label),
+        judge?.let { CriterionJudgement.Judged(mapOf("A" to it), JudgeVerdict.aggregateLabels(listOf(it))) }
+            ?: CriterionJudgement.Invalid(JudgeFailureReason.UNPARSEABLE_OUTPUT),
+        reviewed,
+    )
+
+    @Test
+    fun `fewer overall false passes is an improvement only on owner-reviewed labels, with trade-offs listed`() {
+        val before = report("judge-rubric-v2", c("1", FAIL, PASS), c("2", PASS, PASS), c("3", PASS, PASS))
+        val after = report("judge-rubric-v3", c("1", FAIL, FAIL), c("2", PASS, FAIL), c("3", PASS, PASS))
+        val r = RubricComparator.compare(6, before, after)
+        assertEquals(RubricComparisonVerdict.IMPROVED_FALSE_PASSES, r.verdict)
+        assertTrue(r.improvementClaimable)
+        assertEquals(-1, r.overallFalsePasses.exampleDelta)
+        assertTrue(r.tradeoffs.any { it.contains("overall false fails rose") })
+        assertTrue(r.render().contains("not netted"))
+        val unreviewed = RubricComparator.compare(
+            6,
+            report("judge-rubric-v2", c("1", FAIL, PASS, reviewed = false)),
+            report("judge-rubric-v3", c("1", FAIL, FAIL, reviewed = false)),
+        )
+        assertEquals(RubricComparisonVerdict.IMPROVED_FALSE_PASSES, unreviewed.verdict)
+        assertFalse(unreviewed.improvementClaimable)
+        assertTrue(unreviewed.render().contains("improvement NOT claimed: not every label is owner-reviewed"))
+    }
+
+    @Test
+    fun `a rise in overall false passes is a regression, and a per-criterion rise is a listed trade-off`() {
+        val before = report("judge-rubric-v2", c("1", FAIL, FAIL), c("2", BORDERLINE, BORDERLINE))
+        val after = report("judge-rubric-v3", c("1", FAIL, PASS), c("2", BORDERLINE, PASS))
+        val r = RubricComparator.compare(6, before, after)
+        assertEquals(RubricComparisonVerdict.REGRESSION_IN_FALSE_PASSES, r.verdict)
+        assertTrue(r.tradeoffs.any { it.startsWith("A: false passes rose by 2") })
         assertTrue(r.render().contains("Improvement NOT claimed"))
     }
 
     @Test
-    fun `fewer false approvals through more invalid outputs is inconclusive`() {
-        val before = report("b", c("1", CalibrationLabel.FAIL, CalibrationLabel.PASS), c("2", CalibrationLabel.PASS, CalibrationLabel.PASS))
-        val after = report("a", c("1", CalibrationLabel.FAIL, null), c("2", CalibrationLabel.PASS, CalibrationLabel.PASS))
+    fun `fewer false passes through more invalid outputs is inconclusive, and a sub-example change is noise`() {
+        val before = report("b", c("1", FAIL, PASS), c("2", PASS, PASS))
+        val after = report("a", c("1", FAIL, null), c("2", PASS, PASS))
         assertEquals(RubricComparisonVerdict.INCONCLUSIVE_MORE_INVALID_OUTPUTS, RubricComparator.compare(6, before, after).verdict)
-    }
 
-    @Test
-    fun `a difference below one example is flagged as noise`() {
-        // 30 valid human-FAIL cases -> one flip changes the rate by 1/30, below 1/6 of the held-out size.
-        val fails = (1..30).map { c("f$it", CalibrationLabel.FAIL, CalibrationLabel.FAIL) }
-        val before = report("b", c("x", CalibrationLabel.FAIL, CalibrationLabel.PASS), *fails.toTypedArray())
-        val after = report("a", c("x", CalibrationLabel.FAIL, CalibrationLabel.FAIL), *fails.toTypedArray())
-        val r = RubricComparator.compare(6, before, after)
-        assertTrue(r.falseApprovals.noise)
+        val fails = (1..30).map { c("f$it", FAIL, FAIL) }.toTypedArray()
+        val r = RubricComparator.compare(6, report("b", c("x", FAIL, PASS), *fails), report("a", c("x", FAIL, FAIL), *fails))
+        assertTrue(r.overallFalsePasses.noise)
         assertEquals(RubricComparisonVerdict.WITHIN_NOISE, r.verdict)
-        assertFalse(r.improvementClaimable)
-    }
-
-    @Test
-    fun `identical behaviour reports no change`() {
-        val r = compare(FakeJudge { _, id -> humanOf(id) })
-        assertEquals(RubricComparisonVerdict.NO_CHANGE_IN_FALSE_APPROVALS, r.verdict)
-        assertTrue(r.tradeoffs.isEmpty())
-        assertTrue(r.render().contains("one example ="))
-    }
-
-    @Test
-    fun `end to end a judge that approves everything under v9 is a regression and the render carries no content`() {
-        val examples = ids()
-        val r = compare(FakeJudge { version, id -> if (version == v9.version) JudgeLabel.PASS else humanOf(id) })
-        val humanFails = examples.count { it.label == CalibrationLabel.FAIL }
-        assertEquals(humanFails, r.falseApprovals.after.numerator)
-        if (humanFails > 0) assertEquals(RubricComparisonVerdict.REGRESSION_IN_FALSE_APPROVALS, r.verdict)
-        val text = r.render()
-        assertTrue(examples.none { text.contains(it.originalSummary) || text.contains(it.agentOutput) })
     }
 }

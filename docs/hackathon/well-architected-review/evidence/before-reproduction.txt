@@ -1,0 +1,82 @@
+Before-fix reproduction (spec 07, task 2.3) — content-free working record
+==========================================================================
+
+Region: eu-west-1. All times UTC. No ARNs, account ids, hosts or credentials recorded.
+
+Precondition
+  07:42:58Z  scripts/wa-demo/fault.sh status                      -> OFF
+
+Fault on
+  07:42:58Z  DEMO_FAULT_CONFIRM=yes scripts/wa-demo/fault.sh on   -> "propagated after 1 check(s)", ON
+
+Submit (one inspection)
+  Input file: scripts/demo-inspections/01-wrong-answer-key.json
+  Command:    AWS_PROFILE=default scripts/demo-inspection.sh scripts/demo-inspections/01-wrong-answer-key.json
+  (A first attempt at 07:43:08Z without AWS_PROFILE exited 2 at credential resolution, before any
+   HTTP request; nothing was submitted.)
+  07:43:27Z  submit started -> HTTP 202
+  Inspection id: w359sJqDbPMPstC80Nzh3FlSGOczr4XV
+  Polls:      ACCEPTED -> FAILED
+  Result:     Status: FAILED  failure: INTERNAL  stop: None
+  07:43:37Z  terminal status FAILED observed (script reported "Finished in 9s")
+  Elapsed:    9 s (submit to FAILED observed, 5 s poll interval)
+
+Fault off
+  07:43:45Z  DEMO_FAULT_CONFIRM=yes scripts/wa-demo/fault.sh off  -> OFF
+  07:43:45Z  scripts/wa-demo/fault.sh status                      -> OFF
+
+Runner log (/aws/lambda/examspector-inspection-runner), filter '"store=fail"', 07:43:20Z-07:45:00Z
+  One matching line for this inspection; see store-fail-sample.txt.
+  Checked: no content text, no ARN, no account id.
+
+store=complete sample (last 14 days, first match) for task 4.2: see store-complete-sample.txt.
+
+Cost: one inspection that ended FAILED/INTERNAL while the deny-only fault policy was attached; its
+cost was not measured in this record (unavailable).
+
+Task 2.4 record (read-only AWS calls, eu-west-1, queried ~07:44:56Z by system clock) — all values MEASURED unless labelled
+  Inspection id:  w359sJqDbPMPstC80Nzh3FlSGOczr4XV
+  Status/reason:  FAILED / INTERNAL (runner log: "store=fail ... reason=INTERNAL")
+  Elapsed:        9 s submit to FAILED observed (5 s poll interval, so +/- 5 s)
+
+  Command: aws cloudwatch describe-alarms --alarm-name-prefix examspector --query 'MetricAlarms[].[AlarmName,StateValue]' --output text
+  Output:  (empty) -> no alarm fired or exists with that prefix. This is the gap: a FAILED/INTERNAL run is invisible to alarms.
+
+  Command: aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Errors
+           --dimensions FunctionName=examspector-inspection-runner --start-time 2026-11-30T07:40:00Z
+           --end-time 2026-11-30T07:50:00Z --period 60 --statistics Sum
+  Output:  07:43Z  Sum 0.0   (runner Lambda Errors = 0 for the window; the failure was handled and recorded, not thrown)
+  Same query, --metric-name Invocations:
+  Output:  07:43Z  Sum 1.0   (exactly one runner invocation)
+  (Datapoints were present on first query; no re-query needed. Window end 07:50Z is after the query time, so
+   later datapoints in the window were not yet possible; nothing further is expected.)
+
+  Runner log filter ?"store=complete" ?"harness" ?"store=fail", 07:43:20Z-07:45:00Z:
+  Output:  one line only, store=fail for this inspection, reason=INTERNAL. No store=complete and no harness line.
+  Conclusion: no completed harness run is visible for this inspection. (Log absence is indirect evidence, not a
+  Bedrock/AgentCore usage metric; Bedrock usage was not queried.)
+
+  Cost (ESTIMATED, not measured): order of magnitude well under 0.01 USD (less than one cent). Basis: one runner
+  Lambda invocation of a few seconds, one API/POST Lambda invocation plus status polls (~2 GETs), a handful of
+  on-demand DynamoDB writes/reads, a few log lines; no model tokens appear to have been consumed because the
+  harness call was denied. No precise figure is claimed; AWS Cost Explorer was not queried.
+
+Before recording run (spec 07, task 2.7) - the recorded S1 scene, second reproduction
+=====================================================================================
+Source: transcript of docs/demo/07-wa-review-alerting-fix/s1-before (recorded by the owner; times UTC).
+  Recording start (cast header): 2026-11-30T08:11:19Z
+  fault.sh status (precondition)   -> OFF
+  fault.sh on                      -> "propagated after 1 check(s)", ON
+  Inspection id                    -> 1FRYd3_FVNZLYMp-cufjqFzIP4XcYLzG  (scripts/demo-inspections/01-wrong-answer-key.json)
+  Poll                             -> ACCEPTED, FAILED; "Finished in 9s"
+  Final line                       -> "Status: FAILED  failure: INTERNAL  stop: None"
+  describe-alarms --alarm-name-prefix examspector -> (empty output)
+  runner-errors.sh 30              -> "0.0" (runner Lambda Errors Sum, last 30 min)
+  wait-alarm.sh (300 s budget)     -> 08:12:30Z +0s ... 08:17:26Z +297s, every line NO_SUCH_ALARM;
+                                      "timeout after 297s: alarm examspector-failed-inspections not in ALARM",
+                                      "wait-alarm exit status 1"
+  fault.sh off -> OFF ; fault.sh status -> OFF
+  Secret scan (scan.sh on transcript and cast): PASSED. Literal-value checks were skipped in the later re-scan
+  (no credentials in that environment); the owner's run covered them.
+  Cost (ESTIMATED, not measured): no model call (the harness call was denied); one runner invocation, one POST,
+  a few status polls, ~30 describe-alarms calls; well under 0.01 USD. AWS Cost Explorer was not queried.

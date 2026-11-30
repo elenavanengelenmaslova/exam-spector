@@ -1,0 +1,43 @@
+{
+  "stem": "A web application runs on several Amazon EC2 instances behind an Application Load Balancer. A developer must store user session data outside the instances so that any instance can serve any request, with sub-millisecond read latency. Which solution meets these requirements?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Store the session data on each instance's local disk and turn on sticky sessions.",
+      "isCorrect": false,
+      "explanation": "Local storage keeps each session on one instance, so the other instances cannot serve that user's requests."
+    },
+    {
+      "id": "b",
+      "text": "Store the session data in an Amazon ElastiCache (Redis OSS) cluster.",
+      "isCorrect": true,
+      "explanation": "ElastiCache keeps the data in memory with sub-millisecond latency, and every instance can reach it."
+    },
+    {
+      "id": "c",
+      "text": "Store the session data as objects in an Amazon S3 bucket.",
+      "isCorrect": false,
+      "explanation": "Amazon S3 is shared, but its request latency is far above sub-millisecond."
+    },
+    {
+      "id": "d",
+      "text": "Store the session data in a table in an Amazon RDS for MySQL database.",
+      "isCorrect": false,
+      "explanation": "Amazon RDS is shared, but it is a disk-based relational database, not an in-memory store with sub-millisecond reads."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Developer - Associate",
+    "examCode": "DVA-C02",
+    "targetDifficulty": "ASSOCIATE",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; single-answer items have four options; multiple-response items end with '(Select TWO.)' and have five options; options are parallel in form and similar in length."
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "elasticache-notes",
+      "text": "Amazon ElastiCache is a fully managed, in-memory caching service that delivers sub-millisecond latency. It is commonly used as a shared session store for web applications that run on several servers.",
+      "source": "calibration notes"
+    }
+  ]
+}

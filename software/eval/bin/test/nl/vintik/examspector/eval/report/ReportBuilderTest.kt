@@ -165,6 +165,8 @@ class ReportBuilderTest {
             "runId", "generatedAt", "scenarioId", "evaluatorId", "modelId", "phase", "assertionType", "question", "note",
             "reason", "value", "agentModelIds", "evaluatorsWired", "requiredEvaluators", "scenariosWithViolation",
             "scenariosNotEstablished", "unevaluatedAssertions", "erroredEvaluators", "unmappedEvaluators", "scenarioIds",
+            // A ReviewDimension enum name; RunObservation drops anything that is not one.
+            "dimension",
         )
         val offenders = mutableListOf<String>()
         val seen = mutableSetOf<String>()

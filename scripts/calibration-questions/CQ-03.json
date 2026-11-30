@@ -1,0 +1,38 @@
+{
+  "stem": "A data scientist's model scores very well on its training data but poorly on new data that it has not seen before. What is the most likely cause?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Underfitting",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Overfitting: the model has memorized noise and details that are specific to the training examples instead of learning general patterns, so it does not generalize to new data.",
+      "isCorrect": true
+    },
+    {
+      "id": "c",
+      "text": "High bias",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "Too much regularization",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified AI Practitioner",
+    "examCode": "AIF-C01",
+    "targetDifficulty": "FOUNDATIONAL"
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "fit-notes",
+      "text": "Overfitting happens when a model fits its training data too closely and performs poorly on new data. Underfitting happens when a model is too simple to capture the patterns in the data, so it performs poorly even on the training data.",
+      "source": "calibration notes"
+    }
+  ]
+}

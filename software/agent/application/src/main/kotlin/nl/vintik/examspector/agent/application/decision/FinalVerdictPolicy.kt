@@ -48,7 +48,9 @@ data class VerdictOutcome(
  * 5. [RepairDecision] says no repair needed -> REVIEW_ONLY
  * 6. no proposal, or [RevalidationGate] rejects it -> UNRESOLVED
  * 7. latest proposal's structural outcome has a violation -> UNRESOLVED
- * 8. otherwise REPAIRED
+ * 8. the proposal's own re-review still requires a repair ([RepairDecision], the rule applied to the original)
+ *    -> UNRESOLVED (F-008: a re-review that ran to the end but still raises concerns is not a repair)
+ * 9. otherwise REPAIRED
  */
 object FinalVerdictPolicy {
     fun decide(input: VerdictInput): VerdictOutcome =
@@ -65,8 +67,13 @@ object FinalVerdictPolicy {
         val proposal = input.latestProposal ?: return RepairVerdict.UNRESOLVED
         if (!RevalidationGate.admits(proposal)) return RepairVerdict.UNRESOLVED
         if (proposal.revalidation?.structural is StructuralOutcome.Invalid) return RepairVerdict.UNRESOLVED
+        if (stillNeedsRepair(proposal)) return RepairVerdict.UNRESOLVED
         return RepairVerdict.REPAIRED
     }
+
+    /** The same rule that decided the original needed a repair, applied to the proposal's own re-review. */
+    internal fun stillNeedsRepair(proposal: RepairProposal): Boolean =
+        proposal.revalidation?.review?.let { RepairDecision.decide(it) is RepairPath.Repair } == true
 
     /** Field-by-field equality, options in submitted order; the original's null explanation never equals a proposed one. */
     private fun identical(original: QuestionUnderReview, proposed: ProposedQuestion): Boolean =

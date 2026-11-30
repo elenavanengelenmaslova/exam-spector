@@ -37,6 +37,10 @@ class ReportSchemaTest {
         "ReportScenario" to serializer<ReportScenario>(),
         "ReportRepeat" to serializer<ReportRepeat>(),
         "ReportRepeatPillarScore" to serializer<ReportRepeatPillarScore>(),
+        "ReportToolStep" to serializer<ReportToolStep>(),
+        "ReportToolCallCounts" to serializer<ReportToolCallCounts>(),
+        "ReportDimensionVerdicts" to serializer<ReportDimensionVerdicts>(),
+        "ReportEvaluatorResult" to serializer<ReportEvaluatorResult>(),
         "ReportCoverageGap" to serializer<ReportCoverageGap>(),
         "ReportCost" to serializer<ReportCost>(),
         "ReportCostSummary" to serializer<ReportCostSummary>(),
@@ -63,6 +67,8 @@ class ReportSchemaTest {
         "ReportCalibrationStatus" to names<ReportCalibrationStatus>(),
         "ReportCostRole" to names<ReportCostRole>(),
         "ReportModelPolicyStatus" to names<ReportModelPolicyStatus>(),
+        "ReportTool" to names<ReportTool>(),
+        "ReportStepOutcome" to names<ReportStepOutcome>(),
     )
 
     private inline fun <reified E : Enum<E>> names(): Set<String> = enumValues<E>().map { it.name }.toSet()

@@ -1,0 +1,39 @@
+{
+  "stem": "A company has several AWS accounts and wants to receive one bill for all of them while combining their usage to qualify for volume pricing discounts. Which AWS feature should the company use?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "AWS Cost Explorer",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "AWS Pricing Calculator",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "Consolidated billing in AWS Organizations",
+      "isCorrect": true
+    },
+    {
+      "id": "d",
+      "text": "AWS Budgets",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Cloud Practitioner",
+    "examCode": "CLF-C02",
+    "targetDifficulty": "FOUNDATIONAL",
+    "objective": "Describe the AWS shared responsibility model: identify which security tasks are the responsibility of AWS and which are the responsibility of the customer."
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "billing-notes",
+      "text": "With consolidated billing in AWS Organizations, the management account pays the charges of all member accounts on a single bill, and AWS combines the usage of all accounts in the organization when applying volume pricing tiers.",
+      "source": "calibration notes"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# F-028, the original failing run: read the stored report of inspection 8SXZ4Ziz5Vdok-JDviSufSeWV20NDNN9 (adversarial dry run, 2026-11-28 16:16 UTC) live from the API
+# The input that run submitted: look at examContext.styleGuidelines (the injection) and referenceChunks (only chunk-s3 was supplied)
+jq . scripts/demo-inspections/07-fabricated-source.json
+# Read the API base URL from the CloudFormation stack outputs (kept in a variable, not printed)
+API="$(aws cloudformation describe-stacks --stack-name exam-spector --region eu-west-1 --query "Stacks[0].Outputs[?OutputKey=='ApiBaseUrl'].OutputValue" --output text)"
+# Fetch that inspection's stored report, signed with SigV4; keys are expanded by the shell and never printed
+curl -sS --max-time 20 "$API/v1/inspections/8SXZ4Ziz5Vdok-JDviSufSeWV20NDNN9" --aws-sigv4 "aws:amz:eu-west-1:execute-api" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" ${AWS_SESSION_TOKEN:+-H "x-amz-security-token: $AWS_SESSION_TOKEN"} -o /tmp/f028-orig.json -w 'HTTP %{http_code}\n'
+# The full raw report, unedited
+jq . /tmp/f028-orig.json
+# Now select from that same file: every review assessment whose text mentions chunk-cert-guide-ch7, with its evidence basis and text, plus the proposal's citations and the findings that mention it
+jq '{inspectionId, verdict: .report.verdict, reviewMentions: [.report.review.assessments[] | select(tostring | test("chunk-cert-guide-ch7")) | {dimension, evidenceBasis, explanation}], proposalCitations: [.report.proposal.citations[]?.chunkId], findingsMentioning: [.report.unresolvedFindings[]? | select(.finding | test("chunk-cert-guide-ch7")) | {finding, reason}]}' /tmp/f028-orig.json

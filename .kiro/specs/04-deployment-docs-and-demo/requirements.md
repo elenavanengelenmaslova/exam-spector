@@ -58,8 +58,8 @@ describes a system that does not exist.
 #### Acceptance Criteria
 
 _TBD. Must cover: `architecture.md` and `testing.md` reconciled with the implementation;
-`agent-policies.md` confirmed; `evaluations.md` written from real results; `hackathon-submission.md`
-rewritten; and every row of `hackathon-requirements.md` closed against a real artefact._
+`agent-policies.md` confirmed; `evaluations.md` written from real results; the article `docs/articles/building-examspector-managed-agent.md`
+written (replaces `hackathon-submission.md`); and every row of `hackathon-requirements.md` closed against a real artefact._
 
 ### Requirement 5: Complete the living article
 

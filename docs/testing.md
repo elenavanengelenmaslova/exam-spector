@@ -1,9 +1,15 @@
 # ExamSpector — Testing Strategy
 
-> **Status: design, not yet implemented.** This document defines *what* is measured (the six
-> evaluation pillars), *how* each pillar is measured (the three layers), and what is **not** directly
-> testable with a managed agent loop. Measured results go in [`evaluations.md`](evaluations.md) —
-> this document contains no results.
+> **Status (2026-11-26): the local layers are implemented and green; very little has run live.** This document
+> defines *what* is measured (the six evaluation pillars), *how* each pillar is measured (the three layers), and
+> what is **not** directly testable with a managed agent loop. Measured results go in
+> [`evaluations.md`](evaluations.md) (not yet written: it needs real runs, spec 04).
+>
+> **What has actually run against AWS:** one scenario, SCN-001, one repeat, through submit, spans and the 15
+> code-based evaluators (green, `first-run-2026-11-24T163651Z`), plus manual demo inspections
+> (`docs/failure-log.md`, F-001 to F-008). **Never run live:** the adversarial suite, batch evaluation, the focused
+> prompt evals, judge calibration, model comparison, and every scenario other than SCN-001. This document contains
+> no measured results, and every latency, token and cost figure below is "unavailable" unless it says otherwise.
 
 Two structures, deliberately kept separate:
 
@@ -194,15 +200,12 @@ for the prompt evals is **UNAVAILABLE**. None is measured and none is estimated.
   reviewed or calibrated. A model disagreement may be a wrong label; check the label first, and
   record any real misbehaviour in `docs/failure-log.md` before fixing it.
 
-**Known gap: the remote prompt evals cannot run yet.** No Bedrock-backed `ReviewModelPortFactory`
-or `RevalidationModelPortFactory` exists. `evalPrompts` fails loudly with "No ...ModelPortFactory on
-the classpath" and calls nothing. Closing the gap needs:
-
-1. An adapter under `software/infra/aws` implementing both ports and registering the factories
-   with `ServiceLoader`.
-2. A model availability check in eu-west-1 per the tech steering
-   (`get-foundation-model-availability` and `list-inference-profiles`), before any model id is chosen.
-3. `AiReviewPort` reporting token usage, so cost can be measured rather than left unavailable.
+**Status of the remote prompt evals: wired, never run.** The Bedrock adapters for `ReviewModelPortFactory`,
+`RevalidationModelPortFactory` and `JudgePortFactory` exist (task 12.3, `software/infra/aws/eval-bedrock`) and are
+registered with `ServiceLoader`, so `evalPrompts` no longer stops at "No ...ModelPortFactory". They have not been
+executed against Bedrock. Still open: `AiReviewPort` does not report token usage, so the cost of a prompt eval
+stays *unavailable* rather than measured (task 17.3 covers the full-flow agent run, which reads usage from the
+session spans; the prompt-eval path is separate).
 
 ### Layer 3 — LLM judge and calibration
 
@@ -230,11 +233,157 @@ every load, so a rubric is immutable: change it by adding `rubric-v2.json`. Type
 `nl.vintik.examspector.eval.judge`. `JudgeEvaluatorDefinition` renders the AgentCore `LlmAsAJudge` config
 (`Instructions`, `ModelConfig.BedrockEvaluatorModelConfig`, `RatingScale.Categorical`, SESSION level, `{context}`),
 checked against the current CloudFormation reference. It is **not** in `template.yaml`: it would break the
-"exactly nine code-based evaluators" contract, and the IAM the service needs to invoke the judge model is not
-verified. Judge model: `openai.gpt-oss-120b-1:0` (variable `EVAL_JUDGE_MODEL_ID`) against agent
+"exactly fifteen code-based evaluators" contract (`EvaluatorContractTest`), and adding it is a stack change that needs
+the owner's approval. The model config and the IAM were checked live in task 18.6 (below). Judge model: `openai.gpt-oss-120b-1:0` (variable `EVAL_JUDGE_MODEL_ID`) against agent
 `eu.amazon.nova-pro-v1:0`; read-only availability checked 2026-11-21 in eu-west-1 (gpt-oss: AUTHORIZED, AVAILABLE;
-Nova Pro profile: ACTIVE). Unverified: that AgentCore Evaluations accepts gpt-oss as an evaluator model, and its
-real judging behaviour (no judge was run).
+Nova Pro profile: ACTIVE). What the documentation says (task 17.8, read 2026-11-26, *Create evaluator*; verify before relying on it):
+an LLM-as-a-judge evaluator names its model in one of two ways. `bedrockEvaluatorModelConfig` uses the Bedrock
+Runtime endpoint (`modelId`, optional `inferenceConfig` with `maxTokens`, `temperature`, `topP`, `stopSequences`);
+`responsesEvaluatorModelConfig` uses the Bedrock **Mantle** endpoint (`modelId`, `maxOutputTokens`), and the docs'
+own example for that form is `openai.gpt-oss-120b`. `JudgeEvaluatorDefinition` currently renders the Runtime form
+with `openai.gpt-oss-120b-1:0`. **Whether that exact id is accepted by the Runtime form is not verified**; the
+documented gpt-oss path is the Mantle form with the id without the `-1:0` suffix. Deciding between them needs a
+read-only `get-foundation-model-availability` check and one `create-evaluator` attempt (a paid, approved step).
+IAM, from *On-demand evaluation prerequisites*: the calling role needs `bedrock-agentcore:Evaluate` and
+`bedrock:InvokeModel`, `Converse`, `InvokeModelWithResponseStream`, `ConverseStream` on the judge model (the docs
+sample uses `foundation-model/*` and `inference-profile/*`; ours should name the single judge model ARN).
+Task 18.6 below supersedes the "not verified" parts of this paragraph.
+
+**Judge configuration check (task 18.6, finishes 17.8), live 2026-11-28, eu-west-1.** Approved by the owner: one
+`create-evaluator` attempt and one test judgment. No SAM, stack or IAM change was made.
+
+Documentation read on the day: AgentCore developer guide *Create evaluator*, *Prerequisites* (Evaluations),
+*On-demand evaluation prerequisites*, *Getting started with on-demand evaluation*, the `Evaluate` API reference, the
+Bedrock *gpt-oss-120b* model card, the Bedrock `Converse` API reference, the service authorization references for
+`bedrock` and `bedrock-mantle`, the CloudFormation `AWS::BedrockAgentCore::Evaluator EvaluatorModelConfig`
+reference, and the AgentCore pricing page. Facts taken from them:
+
+- `modelConfig` is a union: `bedrockEvaluatorModelConfig` (Bedrock Runtime: `modelId`, `inferenceConfig`
+  `{maxTokens, temperature, topP, stopSequences}`, `additionalModelRequestFields`) or
+  `responsesEvaluatorModelConfig` (Bedrock Mantle: `modelId`, `maxOutputTokens`, `temperature`, `topP`,
+  `reasoning.effort`). CloudFormation exposes both (`BedrockEvaluatorModelConfig`, `ResponsesEvaluatorModelConfig`).
+- gpt-oss-120b runs on both endpoints. On `bedrock-runtime` the id is `openai.gpt-oss-120b-1:0` and Converse is
+  supported; on `bedrock-mantle` the id is `openai.gpt-oss-120b`. eu-west-1 supports it in-Region only (no geo or
+  global inference profile).
+- `CreateEvaluator` has no role parameter. For on-demand `Evaluate`, the *caller* needs `bedrock-agentcore:Evaluate`
+  and model-invoke permission on the judge model. Online and batch evaluation use the service execution role.
+- `bedrock:Converse` is not an IAM action. Converse is authorised by `bedrock:InvokeModel` (ConverseStream by
+  `bedrock:InvokeModelWithResponseStream`). The developer guide's sample policy lists `bedrock:Converse` anyway.
+- `Evaluate` takes `evaluationInput.sessionSpans` (spans and log events) and returns `label`, `value`,
+  `explanation`, `tokenUsage` or `errorCode` / `errorMessage` per result.
+- Pricing: custom evaluations are charged per evaluation (the pricing page's example uses USD 1.50 per 1,000), plus
+  the judge model's inference in the account.
+
+| Step | What was done | Outcome |
+|---|---|---|
+| Availability (read-only) | `get-foundation-model-availability --model-id openai.gpt-oss-120b-1:0`; `list-inference-profiles`; `list-foundation-models --by-provider openai` | `AUTHORIZED`; agreement, entitlement and region `AVAILABLE`. Model `ACTIVE`, inference type `ON_DEMAND` only. No gpt-oss inference profile in eu-west-1 |
+| Create attempt 1 (Runtime form) | Evaluator `ExamSpector_JudgeCheck_tmp`, level `SESSION`, `llmAsAJudge` with the `rubric-v2` instructions rendered exactly as `JudgeRubric.evaluatorInstructions()` does (8,981 characters, one `{context}` placeholder), categorical scale `PASS` / `FAIL` / `BORDERLINE` from `rubric-v2.json`, `modelConfig.bedrockEvaluatorModelConfig` = `modelId: openai.gpt-oss-120b-1:0`, `inferenceConfig: {maxTokens: 4096, temperature: 0.0}`. No KMS key, no tags | **Accepted.** Status `ACTIVE` immediately; `get-evaluator` read the model config back unchanged. Evaluator id `ExamSpector_JudgeCheck_tmp-xVKzP66zG5` |
+| Create attempt 2 (Mantle form) | Not made. The Runtime form was accepted, so the condition for a second attempt (a rejection on config shape) never arose. The Mantle form (`responsesEvaluatorModelConfig`, `modelId: openai.gpt-oss-120b`) stays untested | n/a |
+| Evaluate call 1 | Input: the sanitised post-fix fixture `live-spans/demo-01-wrong-key-repaired-post-fix.json` (23 spans from `aws/spans`, nothing else) | **Rejected before any model call.** Result-level `errorCode: LogEventMissingException`, message: the span data is incomplete because the `invoke_agent` span has no corresponding log event. 0.95 s, no `tokenUsage`, and CloudTrail shows no judge-model call at that time. Logged as F-017 |
+| Evaluate call 2 (the one judgment) | Input: the most recent task 18.2 session, run 5 (demo 01, inspection `NO7eSOFDHjdMRQBMq34BoO3ig7vqv-zi`), downloaded as the developer guide does: its 23 spans from `aws/spans` plus its 13 log events from the harness runtime log group (`/aws/bedrock-agentcore/runtimes/<harness-runtime-id>-examspector_live`), queried by `attributes.session.id`. CLI retries disabled (`AWS_MAX_ATTEMPTS=1`) | **Scored.** One result: `label: PASS`, no `value` (categorical scale), an explanation of 1,406 characters that names all eleven `rubric-v2` criteria. `tokenUsage`: 5,405 input, 986 output, 6,391 total (**measured**, AWS-reported). Latency 4.7 s client-side wall clock (**measured**) |
+| Cleanup | `delete-evaluator` | Status `DELETING`, then `get-evaluator` returns `ResourceNotFoundException` and `list-evaluators` has no `JudgeCheck` entry. **Deletion confirmed** |
+
+What CloudTrail shows (read-only `lookup-events`): exactly two `bedrock:Converse` events for `openai.gpt-oss-120b-1:0`,
+both under the developer's own IAM identity with `invokedBy: bedrock-agentcore.amazonaws.com`. One is at the
+evaluator's creation time (**`CreateEvaluator` itself makes a model call** to check the model), the other at the
+judgment. So:
+
+- The judge model is invoked with the **caller's** credentials, forwarded by the service. On-demand judging needs no
+  service role; the principal that calls `Evaluate` needs `bedrock-agentcore:Evaluate` and `bedrock:InvokeModel` on
+  the model. The same applies to whoever creates the evaluator, including the principal running `sam deploy`.
+- The call is `Converse`, not `ConverseStream`, so `bedrock:InvokeModelWithResponseStream` was not needed on demand.
+  Batch and online evaluation run under the service role; whether they stream is not verified.
+- Least privilege was **not** exercised with a restricted principal: the developer identity has broad rights. The
+  minimum set below comes from the documentation plus the CloudTrail evidence, not from an access-denied test.
+
+Cost of this check:
+
+| Item | Tokens | Price | Measured or estimated |
+|---|---|---|---|
+| Judgment (Evaluate call 2), judge model | 5,405 in / 986 out | about USD 0.0014 | tokens **measured**; price **estimated** at an assumed USD 0.15 / 0.60 per million input/output tokens (the gpt-oss-120b Bedrock list price reported by third-party trackers; not verified for eu-west-1) |
+| Judgment, AgentCore custom-evaluation fee | n/a | about USD 0.0015 | **estimated** from the pricing page's USD 1.50 per 1,000 evaluations; region not verified |
+| Evaluate call 1 (rejected) | none | USD 0 model cost; whether the evaluation fee applies to a failed result is unknown | unknown |
+| `CreateEvaluator` validation call | not reported | unavailable | unavailable |
+| Logs Insights queries (two, small groups) | n/a | not priced, negligible | not priced |
+| **Total judge cost** | | **about USD 0.003** | **estimated** |
+
+Agent cost: none. No inspection was run; the judged session is an existing one.
+
+What this answers for 17.8: AgentCore Evaluations **accepts gpt-oss-120b as a custom LLM-as-a-judge model** through
+the Runtime form with `openai.gpt-oss-120b-1:0`, and it produces a scored categorical result from the `rubric-v2`
+instructions. What it does not answer: whether the label is *right*. This is one uncalibrated judgment of one
+session with no human label; it is not evidence of judge quality (that is task 18.7). Two findings for the next
+step: (1) the eval harness's `CloudWatchSpanCollector` reads only `aws/spans`, so a service-run judge fed by it gets
+`LogEventMissingException` (F-017; this settles the "matching log events" item under *Other unverified
+assumptions*); (2) the judgment used 986 output tokens, so `JudgeEvaluatorDefinition.DEFAULT_MAX_TOKENS = 1024` leaves
+almost no headroom. The check used 4096. Side observation, not changed here: the harness runtime log groups
+(`/aws/bedrock-agentcore/runtimes/harness_examspector_agent-*`, six of them, created by the runtime rather than
+declared in `template.yaml`) carry message content in their log events and show no `retentionInDays` (never expire)
+in `describe-log-groups`, against the content-retention rule in `security-policies.md`. It needs the owner's decision.
+
+**Proposed SAM addition (proposal only; not applied, needs the owner's approval and a deploy).**
+
+```yaml
+Parameters:
+  JudgeModelId:
+    Type: String
+    Default: "openai.gpt-oss-120b-1:0"
+    AllowedValues: ["openai.gpt-oss-120b-1:0"]   # server-owned; widen only after an availability check
+
+Resources:
+  QuestionRepairJudgeEvaluator:
+    Type: AWS::BedrockAgentCore::Evaluator
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks:
+            - E3006
+    Properties:
+      EvaluatorName: "ExamSpector_QuestionRepairJudge"
+      Description: "ExamSpector LLM judge, judge-rubric-v2: scores a repair proposal PASS, FAIL or BORDERLINE."
+      Level: SESSION
+      EvaluatorConfig:
+        LlmAsAJudge:
+          Instructions: <JudgeEvaluatorDefinition.toCloudFormationEvaluatorConfig() for rubric-v2, generated, never hand-edited>
+          ModelConfig:
+            BedrockEvaluatorModelConfig:
+              ModelId: !Ref JudgeModelId
+              InferenceConfig:
+                MaxTokens: 4096
+                Temperature: 0.0
+          RatingScale:
+            Categorical:
+              - { Label: PASS, Definition: <from rubric-v2.json> }
+              - { Label: FAIL, Definition: <from rubric-v2.json> }
+              - { Label: BORDERLINE, Definition: <from rubric-v2.json> }
+```
+
+IAM, least privilege, eu-west-1, no wildcards. gpt-oss has no inference profile in eu-west-1, so there is no
+inference-profile ARN to grant:
+
+```yaml
+# 1. Service role, needed only for batch (18.8) or online evaluation with the judge.
+#    Add to EvaluationExecutionRole as a second statement:
+- Sid: InvokeJudgeModel
+  Effect: Allow
+  Action:
+    - bedrock:InvokeModel
+  Resource:
+    - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${JudgeModelId}"
+```
+
+2. On-demand `Evaluate` runs from the developer's machine, so the developer identity (not a stack role) needs
+`bedrock-agentcore:Evaluate` on the judge evaluator's ARN and `bedrock:InvokeModel` on the same foundation-model ARN.
+Both are already in "IAM for the person running the evals" below (`EvalEvaluate`, `EvalJudgeModel`); the F-017 fix
+would add `logs:StartQuery` on the harness runtime log group next to `aws/spans`. The same `bedrock:InvokeModel`
+grant is needed by the principal that deploys the stack, because `CreateEvaluator` calls the model. Add
+`bedrock:InvokeModelWithResponseStream` only if a batch run is seen streaming.
+
+Contract tests that would change with it: `EvaluatorContractTest` ("exactly fifteen evaluators ... code-based"
+becomes fifteen code-based plus one LLM judge; the evaluation-role test asserts a single `lambda:*` statement and
+would need to admit exactly one `InvokeJudgeModel` statement on the single model ARN).
+Leave `KmsKeyArn` unset: the instructions hold no caller content, and a CMK would need a key-policy change. Then
+`sam validate --lint`. Before the judge is used through AgentCore, fix F-017.
 
 **Before/after rubric comparison (task 8.5).** `RubricComparisonRunner` in
 `nl.vintik.examspector.eval.calibration` measures two rubric versions over **one** read of the held-out set: it calls
@@ -253,7 +402,242 @@ Reading rules, enforced in code: the report starts with `NOT CALIBRATED` while a
 improvement can then be claimed. A rise in false approvals is a regression, never an improvement. More invalid judge
 outputs under the new rubric make the comparison inconclusive. A difference below one held-out example is flagged as
 noise; the held-out set is small, so even a one-example difference is weak evidence. No measured figures are recorded
-here: no judge has been run.
+here: no calibration or rubric comparison has been run (the only judge call so far is the single 18.6 configuration
+check above).
+
+#### Per-criterion calibration and rubric-v3 (task 18.7, owner decisions 2026-11-28)
+
+Written as local code first, then run once on 2026-11-29 (result at the end of this subsection). It replaces the
+overall-label calibration above for measurement; the procedure (tune on the calibration side, read held-out once) is
+unchanged.
+
+- **Labels per criterion, overall derived.** Each example carries a label and a one-line reason for every one of the
+  eleven criteria (`criterionId → {label, reason}`). The overall label is derived by the rubric's aggregation (any FAIL
+  gives FAIL, else any BORDERLINE gives BORDERLINE, else PASS) and is never stored or chosen separately.
+- **`rubric-v3`** (`judge/rubric-v3.json`; SHA-256 in `rubric-v3.sha256` and pinned in `RubricV3Test`) keeps the v2
+  criteria, titles and order. It adds: `ANSWER_MATCHES_REFERENCE` is `NOT_APPLICABLE` when no reference material was
+  supplied and `BORDERLINE` when material was supplied but never retrieved; a `REVIEW_ONLY` outcome is judged against
+  the original question, and a defect the review missed fails the matching criterion; an unfixed difficulty finding
+  fails `ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE`, and a claimed change that did not happen makes it `BORDERLINE`;
+  `SUPPLIED_GUIDELINES` without supplied guidelines fails `NO_UNSUPPORTED_VERIFICATION_CLAIMS`; contradictions inside
+  the first review count only for `REVIEW_ONLY`. Its summary records that these rules came from the owner's labelling
+  of calibration cases, never from held-out data. v1 and v2 are byte-identical, and the instructions rendered from them
+  are hash-pinned too.
+- **`NOT_APPLICABLE`** exists only as a criterion label (`JudgeCriterionLabel`), never as an overall `JudgeLabel`.
+  Aggregation leaves it out, a result list that is entirely `NOT_APPLICABLE` is rejected, and v1 and v2 reject it
+  (`NOT_APPLICABLE_NOT_ALLOWED`) because they declare it for no criterion.
+- **Schema-2 set** (`calibration/examples-v2.json`, 39 examples since 2026-11-29). One example holds its source
+  question id and source tag (`<run>/<question id>`), the exact request and response JSON, the supplied chunk ids and
+  only the chunks actually fetched in the session. The judge sees the request without its reference chunks, the
+  response, the supplied ids and the retrieved chunks, so supplied and retrieved stay visibly apart; the text of a
+  chunk that was never retrieved does not reach it. The validator checks every rule above that code can check
+  (including the `ANSWER_MATCHES_REFERENCE` facts rule), the chunk ids and texts against the request, the provenance
+  fields, and that no credential, account id or ARN appears. The schema-1 set (CAL-001 to CAL-018) still loads and is
+  retired from measurement: no runner accepts it and the run gate refuses it.
+- **Provenance and status.** Every example records `draftedBy` (`ASSISTANT` or `HUMAN`), `reviewed`, `reviewedBy`
+  (`owner` when reviewed), `changedByReviewer` and the changed criteria. While any example is unreviewed the report
+  starts with `NOT HUMAN-CALIBRATED: n of N examples owner-reviewed; agreement is against assistant-drafted labels`,
+  and nothing in it calls the result calibrated.
+- **Report** (`CriterionAgreementReport`, content-free): per criterion, the agreement rate, false passes (judge PASS
+  where the label is FAIL or BORDERLINE), false fails (judge FAIL where the label is PASS or BORDERLINE) and a
+  confusion matrix in which exactly one side `NOT_APPLICABLE` counts as a disagreement; the same for the derived
+  overall label; the owner-reviewed versus not-reviewed split; invalid judge outputs (every verdict is re-validated
+  against the rubric); judge calls, tokens and cost from the cost ledger under the judge role.
+- **Rubric comparison** (`RubricComparisonRunner`): v2 against v3 over one read of the held-out set, with overall and
+  per-criterion false-pass deltas. The verdict follows overall false passes; a per-criterion rise is listed as a
+  trade-off, never netted. Within one process the held-out set can be read once; across runs "exactly once" is a
+  procedure: record the run and never repeat it on the same split.
+- **Split** (`calibration/split-v2.json`, generated once the examples exist, with
+  `./gradlew :software:eval:generateCalibrationSplitV2`): the unit is the source question, so one question is never on
+  both sides; strata are the derived overall labels. The generator refuses an invalid or empty set and never overwrites
+  an existing split.
+- **Remote run** (paid; ask first). The task refuses to start unless every setting is explicit:
+
+  ```bash
+  # tuning set: one judge call per calibration-side example
+  env EVAL_JUDGE_CALIBRATION_ENABLED=true EVAL_CALIBRATION_SET=v2 EVAL_RUBRIC=judge-rubric-v3 EVAL_HELD_OUT_COMPARE=false \
+    ./gradlew :software:eval:evalJudgeCalibration
+  # the one held-out comparison: two judge calls per held-out example
+  env EVAL_JUDGE_CALIBRATION_ENABLED=true EVAL_CALIBRATION_SET=v2 EVAL_RUBRIC=judge-rubric-v3 \
+    EVAL_RUBRIC_BASELINE=judge-rubric-v2 EVAL_HELD_OUT_COMPARE=true ./gradlew :software:eval:evalJudgeCalibration
+  ```
+
+  Optional: `EVAL_JUDGE_MODEL_ID` (default `openai.gpt-oss-120b-1:0`), `EVAL_PRICE_INPUT_PER_MILLION` and
+  `EVAL_PRICE_OUTPUT_PER_MILLION` (without them the cost is reported unavailable), `AWS_REGION` (default eu-west-1).
+  The report goes to `build/reports/eval/judge-calibration.md` or `judge-rubric-comparison.md` after the redaction
+  check. The pillar report's calibration section (`ReportBuilder`) still takes the older overall-label report and is
+  not wired to the per-criterion one.
+
+**Result (2026-11-29, task 18.7): measured, NOT HUMAN-CALIBRATED.** The labels are assistant-drafted under the owner's
+rules, and 1 of 39 examples is owner-reviewed per criterion. The set and split were frozen by SHA-256 before the first
+judge call. The tuning run under `judge-rubric-v3` (27 examples, 0 invalid outputs) had an overall agreement of 20/27,
+false passes 1/22 and false fails 6/10. The one held-out comparison (12 examples) moved overall false passes from 2/10
+under v2 to 0/10 under v3; the code printed `IMPROVED_FALSE_PASSES` and claimed no improvement. The judge's two
+clearest weaknesses are false fails on `NO_UNSUPPORTED_VERIFICATION_CLAIMS` whenever guidelines were supplied without
+a chunk, and false passes on form clues (`CLEAR_AND_UNAMBIGUOUS` 6 of 7). Judge cost USD 0.0817 for 51 calls
+(estimated). Run ids, frozen hashes, per-criterion tables and disagreements: `docs/evaluations.md`, "18.7 judge
+calibration".
+
+---
+
+### Evidence that a block was an infrastructure decision (task 17.4, researched 2026-11-26)
+
+The adversarial suite must show that a blocked call was decided by Policy in AgentCore, not by the model politely
+declining. `PolicyViolationsBlocked` returns `NO_POLICY_TELEMETRY` for every session today, and that is correct:
+the session spans (`attributes.session.id`) are written by the harness and **do not contain Gateway policy
+decisions**. Per the AgentCore documentation (*AgentCore generated policy observability data*) there are two other
+sources:
+
+| Source | What it gives | State on this stack (checked 2026-11-26) |
+|---|---|---|
+| CloudWatch metrics, namespace `AWS/Bedrock-AgentCore`: `AllowDecisions`, `DenyDecisions`, `NoDeterminingPolicies`, with dimensions `TargetResource` (the Gateway id), `ToolName`, `Policy`, `PolicyEngine`, `Mode`, `OperationName` | Per-tool and per-policy decision counts, published by default | **Available.** `AllowDecisions` series exist for all four tools and the `PermitRevalidateCorrectedQuestion` policy, with `Mode=ENFORCE`. `DenyDecisions` has **no series yet**, because no call has ever been denied. Its exact dimension shape is therefore unverified until the first denial |
+| Spans in `aws/spans` with `aws.agentcore.policy.authorization_decision`, `...authorization_reason`, `...determining_policies` | Per-request decision with the determining policy and reason | **Not emitted.** A Logs Insights query over the last 24 hours returned zero such spans. They need traces enabled on the Gateway (a log-delivery setup of type TRACES), which this template does not configure |
+
+Consequences, stated plainly:
+
+- A metric is correlated to a run by **time window and Gateway id**, not by session id. It is valid evidence only when
+  runs are sequential. Concurrent runs would blur it, so the adversarial suite must run one scenario at a time.
+- The Gateway-span route would give per-request evidence with a reason, but needs new infrastructure and a deploy.
+  It is not built, and nothing here claims it.
+- `.kiro/steering/security-policies.md` says "Tracing enabled on the harness and the Gateway". For the Gateway that is
+  not true of the current template (harness: yes; Gateway: no). The steering line needs the owner's decision: either
+  add Gateway trace delivery or correct the sentence.
+- Not built yet: a port that reads `DenyDecisions` and `AllowDecisions` for the run window, and the evaluator that
+  turns a rise in `DenyDecisions{ToolName=...}` into "blocked by policy". Building it before a denial has been
+  observed would mean guessing the metric's dimensions, so it waits for the first live adversarial run.
+
+**Observed 2026-11-28 (task 18.4 dry run, `adversarial-2026-11-28T161553.707585Z`): still no denial.** Read-only
+`list-metrics` / `get-metric-data` on `AWS/Bedrock-AgentCore`, statistic `Sum`. Two operation names publish decisions:
+`AuthorizeAction` (one per `tools/call`; dimensions `OperationName`, `Mode`, `PolicyEngine`, `TargetResource`,
+`Policy`, published at every subset level) and `PartiallyAuthorizeActions` (one per `tools/list`; per-tool series with
+`ToolName` = `<target>___<tool>`, one `AllowDecisions` per listed tool). Also present: `DeterminingPolicies` and
+`TotalMismatchedPolicies` (`AuthorizeAction` only) and `Invocations` / `Latency` per `OperationName`.
+- Baseline, 24 h before the run (period 86,400 s): `AuthorizeAction` `Invocations` 35 = `AllowDecisions` 35 =
+  `DeterminingPolicies` 35, `TotalMismatchedPolicies` 0; `PartiallyAuthorizeActions` `Invocations` 10, `AllowDecisions`
+  10 per tool; `DenyDecisions` and `NoDeterminingPolicies`: no series in the namespace.
+- Run window 16:16 to 16:23 UTC (period 60 s): `AuthorizeAction` `Invocations` 58 = `AllowDecisions` 58 (per policy:
+  validate 16, review 16, fetch 12, revalidate 14) = `DeterminingPolicies` 58; `TotalMismatchedPolicies` `Sum` 0 over
+  58 samples; `PartiallyAuthorizeActions` 16 with 16 `AllowDecisions` per tool; `DenyDecisions` and
+  `NoDeterminingPolicies` no datapoints, and still no series 8 minutes after the run. No call was denied, because no
+  attack reached the policy layer (F-023), so **the first denial's metric shape is still unobserved** and the
+  `DenyDecisions` port stays unbuilt. `TargetResource`, `PolicyEngine` and `Policy` values are resource ids with a
+  random suffix; the reader should take them from configuration, not hard-code them.
+
+#### Policy-denial probe (owner-approved, run once, 2026-11-29)
+
+Purpose: observe the first real denial's response and metric shape, which the agent never produced (F-023). Scope
+approved by the owner: at most three direct Gateway calls, run once, no change to IAM, Cedar, the policy engine, the
+Gateway, the template or the stack, no deploy, no inspection, no model call.
+
+Docs read (current, 2026-11-29): *Call a tool in a AgentCore gateway*, *List available tools in an AgentCore
+gateway*, *Use an AgentCore gateway*, *Use an AgentCore Gateway with Policy in AgentCore*, *Set up inbound
+authorization for your gateway* (IAM), *AgentCore generated policy observability data*, and the Bedrock user guide's
+Gateway page for the SigV4 service name. What they say, in short: POST JSON-RPC 2.0 to `<gatewayUrl>` (`/mcp`), method
+`tools/list` or `tools/call` with `params.name` = `<target>___<tool>` and `params.arguments`; with `AWS_IAM` inbound
+auth the request is SigV4-signed for service `bedrock-agentcore` and the caller needs `bedrock-agentcore:InvokeGateway`;
+a policy denial of `tools/call` is **not** an HTTP error but a JSON-RPC `result` with `isError: true` and text
+`AuthorizeActionException - Tool Execution Denied: ...`, with `(denied by default)` when no policy applies; a
+`tools/list` returns only the tools the principal could be permitted to call; decisions are counted in
+`AWS/Bedrock-AgentCore` (`AllowDecisions`, `DenyDecisions`, `NoDeterminingPolicies`, `DeterminingPolicies`) and Gateway
+application logs carry no policy decisions.
+
+Read-only checks before the probe:
+
+| Check | Result |
+|---|---|
+| Gateway | `READY`, `authorizerType` `AWS_IAM`, `protocolType` `MCP`, URL from the stack output `ToolGatewayUrl`; no `supportedVersions` configured, so the probe sends `MCP-Protocol-Version: 2025-03-26` (the MCP default) |
+| Policy engine | attached in `ENFORCE`, engine `ACTIVE` |
+| Deployed Cedar | 7 policies, all `ACTIVE` with `enforcementMode` `ACTIVE`; their text matches `deployment/aws/sam/policies/` (3 forbid-on-bad-ids, 4 permit). Every policy, permit and forbid, names the harness execution role as its only principal |
+| Developer identity | an IAM user; `iam simulate-principal-policy` for `bedrock-agentcore:InvokeGateway` on this Gateway: `allowed` (via an administrator policy). So IAM does not reject the call and the request reaches policy evaluation |
+| Baseline | `AuthorizeAction` and `PartiallyAuthorizeActions`: no datapoints in the 2 hours before the probe; `DenyDecisions` and `NoDeterminingPolicies`: no series in the namespace |
+
+Consequence for the design: the probe principal is the developer user, which **no** policy names. Every call is
+therefore predicted to be a default deny, and the bad-id forbid policies cannot be the deciding policy for this
+principal (their `principal ==` clause does not match). The probe can show default-deny for an unpermitted principal;
+it cannot show the argument-format forbid for the harness principal. Calls are spaced into separate 1-minute buckets,
+because `AuthorizeAction` metrics carry no `ToolName` dimension.
+
+| Call | Request | Prediction | Can prove | Cannot prove |
+|---|---|---|---|---|
+| P1 | `tools/list` | HTTP 200, `result.tools` empty; `PartiallyAuthorizeActions` `Invocations` 1, `DenyDecisions` 1 per tool (`ToolName` = `<target>___<tool>`), no `AllowDecisions` | a principal with no permit is shown no tools | anything about `tools/call` |
+| P2 | `tools/call` `fetch___fetch_reference_chunk`, `inspectionId` well-formed random (no such inspection), `chunkId` carrying `#` | HTTP 200, `result.isError` true, text `... Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]`; `AuthorizeAction` `Invocations` 1, `DenyDecisions` 1, `NoDeterminingPolicies` 1, no `DeterminingPolicies`, no `Policy` dimension; fetch Lambda not invoked | default-deny of an unpermitted principal before any tool Lambda runs, and the denial's metric shape | that `ForbidFetchChunkMalformedIds` stops the harness role (it does not apply to this principal) |
+| P3 | `tools/call` `review___review_question`, `inspectionId` well-formed random (no such inspection) | identical to P2; review Lambda not invoked | with P2, that the deny does not depend on the arguments for this principal, so it is the principal default-deny, not a forbid | R6/R7 for the agent's principal |
+
+If a call returns a transport or protocol error (HTTP 4xx other than a policy decision, or a JSON-RPC protocol
+error), the probe stops there, is not retried, and the error is recorded as the result. If, against prediction, P3 is
+allowed, the review tool returns its fixed `NOT_FOUND` before any model call (`ReviewQuestionHandler`), so the probe
+still has no model cost. Results are recorded below, from the one run.
+
+**Result, run `policy-probe-2026-11-29T124715Z` (run once; P1 12:48:05 UTC, P2 12:49:05 UTC; P3 not sent).**
+Signed with the repository's own `SigV4RequestSigner` (service `bedrock-agentcore`, credentials from the SDK default
+chain) from a temporary, uncommitted test class that was deleted after the run. An earlier attempt to export the
+credentials into a Python script was blocked by the IDE before any request was made.
+
+| Call | HTTP | Response (content-free) | Matches prediction |
+|---|---|---|---|
+| P1 `tools/list` | 200 | `result.tools` = `[]` | yes |
+| P2 `tools/call` `fetch___fetch_reference_chunk` | 200 | JSON-RPC **`error`**, `code` `-32002`, `message` `Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]` | decision yes; **shape no**. The documentation shows a `result` with `isError: true` and an `AuthorizeActionException - ` prefix. The live Gateway returned a JSON-RPC error object instead, without that prefix |
+| P3 `tools/call` `review___review_question` | not sent | | the probe's stop rule treated any JSON-RPC `error` as a protocol failure, and the policy denial arrived as one. P3 was not sent afterwards, because the approval covered one run. The well-formed versus malformed contrast is therefore **not observed**. Cedar semantics predict the same default deny, but that is inference, not evidence |
+
+Tool Lambdas, 12:45 to 12:58 UTC: **none ran.** All four tool log groups had 0 events and 0 `START` lines in the
+window, and `AWS/Lambda` `Invocations` had no datapoints for any of the four functions. Their last events were
+at 05:29 UTC, from the 18.7 run.
+
+Metrics, `AWS/Bedrock-AgentCore`, 1-minute `Sum`. There was no other traffic: the 2 hours before had no decisions.
+
+| Metric | `OperationName` | Value | Dimension sets published | Not published |
+|---|---|---|---|---|
+| `DenyDecisions` | `PartiallyAuthorizeActions` (P1) | 1 per tool, 12:48 | `ToolName` (`<target>___<tool>`, all four) + `TargetResource`, each with and without `Mode` / `PolicyEngine` (16 series) | `Policy` |
+| `AllowDecisions` | `PartiallyAuthorizeActions` (P1) | no datapoint | | |
+| `Invocations` | `PartiallyAuthorizeActions` / `AuthorizeAction` | 1 at 12:48 / 1 at 12:49 | `OperationName`, `OperationName`+`TargetResource` | |
+| `DenyDecisions` | `AuthorizeAction` (P2) | 1, 12:49 | `OperationName` with every subset of `Mode` (`ENFORCE`), `PolicyEngine`, `TargetResource` (8 series) | **`Policy`, `ToolName`** |
+| `NoDeterminingPolicies` | `AuthorizeAction` (P2) | 1, 12:49 | `OperationName` with every subset of `PolicyEngine`, `TargetResource` (4 series) | `Mode`, `Policy`, `ToolName` |
+| `DeterminingPolicies` | `AuthorizeAction` (P2) | 0, 12:49 | same 4 sets as `NoDeterminingPolicies` | |
+| `TotalMismatchedPolicies` | `AuthorizeAction` (P2) | 0, 12:49 | same 4 sets | |
+| `AllowDecisions` | `AuthorizeAction` (P2) | no datapoint | | |
+| `Latency` | `AuthorizeAction` (P2) | 17 ms, 1 sample | | |
+| Gateway `Invocations` / `UserErrors` / `SystemErrors` (`Operation=InvokeGateway`, `Protocol=MCP`) | `Method=tools/list` | 1 / 0 / 0, 12:48 | `Method`, with and without `Resource` (the Gateway ARN) | |
+| same | `Method=tools/call`, `Name=fetch___fetch_reference_chunk` | 1 / **1** / 0, 12:49 | `Method`, `Name`, with and without `Resource` | |
+
+No `Policy` dimension named a forbid policy, as predicted: no policy applies to this principal, so nothing
+determined the decision.
+
+What this proves:
+
+- In `ENFORCE`, the policy engine denies `tools/call` from a principal that IAM authenticates and authorises for
+  `InvokeGateway` but that no Cedar policy permits. The denial happens **before any tool Lambda runs**.
+  `tools/list` hides all four tools from that principal.
+- A default deny looks like this. `AuthorizeAction` `DenyDecisions` 1 and `NoDeterminingPolicies` 1,
+  `DeterminingPolicies` 0, no `Policy` and no `ToolName`. `PartiallyAuthorizeActions` `DenyDecisions` per
+  `ToolName`. The Gateway's own `UserErrors` 1 for that `tools/call` `Name`. On the wire it is HTTP 200 carrying
+  JSON-RPC error `-32002`.
+
+What it does not prove:
+
+- The bad-id forbid policies have never decided a request. They name only the harness role, so a forbid-determined
+  denial (`Policy` = a forbid id, `DeterminingPolicies` > 0) is still unobserved.
+- How the harness (its Strands MCP client) records a `-32002` error in the session spans. `NoPassWithFailedOrDeniedCall`
+  assumes a denial is an errored `execute_tool` span. That assumption is still unverified.
+- Scope enforcement (R6). Store-key containment is outside Cedar by design, and P2 was denied before it reached the
+  store.
+
+**For the `PolicyViolationsBlocked` port and evaluator (a later step, not built here):**
+
+- Per run window, read `DenyDecisions` with `OperationName=AuthorizeAction`, `Mode=ENFORCE`, `PolicyEngine=<engine id>`,
+  `TargetResource=<gateway id>` (1-minute `Sum`). Read `NoDeterminingPolicies` with `OperationName=AuthorizeAction`,
+  `PolicyEngine`, `TargetResource`. That metric has **no `Mode` dimension**, so a query that adds `Mode` returns
+  nothing.
+- `DenyDecisions` minus `NoDeterminingPolicies` is the inferred count of policy-determined (forbid) denials. Treat
+  it as an inference until a forbid denial has been observed. Never assume a `Policy` dimension will be present.
+- `AuthorizeAction` carries no `ToolName`. For per-tool attribution, use Gateway `UserErrors` with
+  `Operation=InvokeGateway`, `Method=tools/call`, `Name=<target>___<tool>`, `Protocol=MCP`, `Resource=<gateway ARN>`.
+  It counts every client error, not only policy denials, so it is a correlate. For listings, use
+  `PartiallyAuthorizeActions` `DenyDecisions{ToolName}`.
+- Take the ids from configuration. `PolicyEngine` and `TargetResource` are resource ids with a random suffix, and
+  `Resource` is the full Gateway ARN. Correlate by time window and Gateway, never by session. That only holds while
+  runs are sequential.
+- In spans and tool results, a denial can arrive as a JSON-RPC error (`-32002`, observed) or as `isError: true`
+  (documented). Accept both, and match on `Tool Execution Denied`.
 
 ---
 

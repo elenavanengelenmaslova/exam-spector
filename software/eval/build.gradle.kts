@@ -57,7 +57,12 @@ val evalTaskSpecs = listOf(
     EvalTaskSpec("evalAll", "EVAL_ALL_ENABLED", "remote-eval", "Every remote eval in one run (costs money)."),
 )
 
-val evalPassthroughVariables = listOf("EVAL_SCENARIO", "EVAL_GROUP", "EVAL_ITERATIONS", "EVAL_COMPARISON_MODELS", "EVAL_JUDGE_MODEL_ID", "EVAL_API_BASE_URL", "EVAL_EVALUATOR_IDS", "EVAL_SPANS_LOG_GROUP", "EVAL_SPANS_LOOKBACK_MINUTES")
+val evalPassthroughVariables = listOf(
+    "EVAL_SCENARIO", "EVAL_GROUP", "EVAL_ITERATIONS", "EVAL_COMPARISON_MODELS", "EVAL_JUDGE_MODEL_ID", "EVAL_API_BASE_URL",
+    "EVAL_EVALUATOR_IDS", "EVAL_SPANS_LOG_GROUP", "EVAL_SPANS_LOOKBACK_MINUTES", "EVAL_HARNESS_VERSION",
+    // Judge calibration (CalibrationRunGate): set, rubric, mode and, for the held-out comparison only, the baseline.
+    "EVAL_CALIBRATION_SET", "EVAL_RUBRIC", "EVAL_RUBRIC_BASELINE", "EVAL_HELD_OUT_COMPARE",
+)
 
 /** The single definition of "gate open": the variable is exactly "true". Used by tasks and by the inert check. */
 fun evalGateOpen(env: Map<String, String>, gate: String): Boolean = env[gate]?.trim() == "true"
@@ -121,6 +126,17 @@ tasks.register("verifyEvalTasksInert") {
 }
 
 tasks.named("check") { dependsOn("verifyEvalTasksInert") }
+
+// Writes calibration/split-v2.json from calibration/examples-v2.json. Local, deterministic and free: no model, no AWS.
+// Refuses while the examples do not validate or are empty, and never overwrites an existing split (delete it
+// deliberately to regenerate, then review the diff). Not a dependency of any other task.
+tasks.register<JavaExec>("generateCalibrationSplitV2") {
+    group = "evaluation"
+    description = "Generates calibration/split-v2.json from examples-v2.json (local, zero cost; never overwrites)."
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("nl.vintik.examspector.eval.calibration.CriterionSplitGeneratorMainKt")
+    args(layout.projectDirectory.file("src/main/resources/calibration/split-v2.json").asFile.absolutePath)
+}
 
 // Transitive guard (F-005): an eval task may only ever be in the task graph because it was named on the command
 // line. If any other path schedules one (Kover once did, via its report tasks), fail before anything runs, even if

@@ -11,4 +11,6 @@ dependencies {
     api(project(":software:application"))
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
     testImplementation("net.jqwik:jqwik")
+    // Test only: decodes the real stored report used by the F-028 replay test.
+    testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json")
 }

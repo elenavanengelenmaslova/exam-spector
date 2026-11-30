@@ -1,0 +1,26 @@
+{
+  "stem": "A media company serves video files from web servers in a single AWS Region. Viewers on other continents report that videos take a long time to start. Which AWS service should the company use to reduce latency for these viewers?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon Rekognition",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Amazon Translate",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "Amazon CloudFront",
+      "isCorrect": true
+    },
+    {
+      "id": "d",
+      "text": "Amazon Textract",
+      "isCorrect": false
+    }
+  ]
+}

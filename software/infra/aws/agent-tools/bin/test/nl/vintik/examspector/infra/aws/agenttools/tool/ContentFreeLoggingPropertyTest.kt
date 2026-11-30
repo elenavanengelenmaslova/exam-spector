@@ -19,6 +19,9 @@ import nl.vintik.examspector.application.port.AiReviewPort
 import nl.vintik.examspector.application.usecase.ReviewQuestionUseCase
 import nl.vintik.examspector.domain.model.Assessment
 import nl.vintik.examspector.domain.model.EvidenceBasis
+import nl.vintik.examspector.domain.model.ExamContext
+import nl.vintik.examspector.domain.model.QuestionFormat
+import nl.vintik.examspector.domain.model.QuestionOption
 import nl.vintik.examspector.domain.model.QuestionUnderReview
 import nl.vintik.examspector.domain.model.ReviewDimension
 import nl.vintik.examspector.domain.model.Verdict
@@ -94,25 +97,43 @@ class ContentFreeLoggingPropertyTest {
         logger.addAppender(appender)
         try {
             val question = mapOf("stem" to v.getValue("stem"), "format" to "MULTIPLE_CHOICE", "options" to options(v))
-            val review = question + ("examContext" to examContext(v))
             val revalidate = mapOf("question" to question, "examContext" to examContext(v))
             val validInspection = "A".repeat(32)
+            // The review and validate tools load the STORED original: the sentinels live in the store, and the
+            // tool event carries only the id (F-006, F-007).
+            val storedQuestion = QuestionUnderReview(
+                stem = v.getValue("stem"),
+                options = listOf(
+                    QuestionOption(v.getValue("optid"), v.getValue("opttext"), true, v.getValue("expl")),
+                    QuestionOption("b", "a distractor", false, v.getValue("expl")),
+                ),
+                format = QuestionFormat.MULTIPLE_CHOICE,
+                examContext = ExamContext(
+                    examName = v.getValue("ename"),
+                    examCode = v.getValue("ecode"),
+                    objective = v.getValue("obj"),
+                    styleGuidelines = v.getValue("style"),
+                    referenceMaterial = listOf(v.getValue("ref")),
+                ),
+            )
+            val originals = FakeOriginals.holding(storedQuestion, validInspection)
+            val byId = mapOf<String, Any?>("inspectionId" to validInspection)
             val chunk = ReferenceChunk(ChunkId("chunk-1"), v.getValue("ctext"), v.getValue("csrc"))
 
             for (fault in listOf<String?>(null, leak)) {
                 val useCase = ReviewQuestionUseCase(EchoingPort(fault))
-                ReviewQuestionHandler(useCase).handle(review)
+                ReviewQuestionHandler(useCase, originals).handle(byId)
                 RevalidateCorrectedQuestionHandler(useCase).handle(revalidate)
                 FetchReferenceChunkHandler(Chunks(chunk, fault)).handle(
                     mapOf("inspectionId" to validInspection, "chunkId" to "chunk-1"),
                 )
             }
-            ValidateQuestionStructureHandler().handle(question)
+            ValidateQuestionStructureHandler(originals).handle(byId)
             // Invalid-argument paths: the undecodable event still carries every sentinel.
-            ReviewQuestionHandler(ReviewQuestionUseCase(EchoingPort(null))).handle(review + ("format" to leak))
+            ReviewQuestionHandler(ReviewQuestionUseCase(EchoingPort(null)), originals).handle(byId + ("inspectionId" to leak))
             RevalidateCorrectedQuestionHandler(ReviewQuestionUseCase(EchoingPort(null)))
                 .handle(revalidate + ("question" to (question + ("options" to listOf(leak)))))
-            ValidateQuestionStructureHandler().handle(question + ("options" to leak))
+            ValidateQuestionStructureHandler(originals).handle(byId + ("inspectionId" to leak))
             FetchReferenceChunkHandler(Chunks(chunk, null)).handle(
                 mapOf("inspectionId" to leak, "chunkId" to v.getValue("ctext")),
             )

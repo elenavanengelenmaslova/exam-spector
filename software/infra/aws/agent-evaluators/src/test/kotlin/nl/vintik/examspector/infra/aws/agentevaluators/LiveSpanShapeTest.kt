@@ -41,6 +41,13 @@ import kotlin.test.assertTrue
  * `live-spans/scn-001-repaired.json` is a sanitised capture of all 26 spans of that real, correct session
  * (synthetic SCN-001 content; account and session ids masked). It must stay content-safe: add nothing real.
  * These tests pin what every evaluator answers for it, so the real shape can never silently regress again.
+ *
+ * **This is a PRE-F-006 capture.** In it the agent sent the whole question to `validate_question_structure` and
+ * `review_question`; since F-006/F-007 those tools take only the `inspectionId`. The capture is kept unedited as the
+ * record of the old behaviour: the new argument evaluator must reject it (pinned below), and `OriginalUnchanged`,
+ * which now compares result digests, still passes it because that copy happened to equal the original.
+ * The post-fix capture (task 18.2) is `live-spans/demo-01-wrong-key-repaired-post-fix.json`, pinned by
+ * `PostFixLiveSpanShapeTest`.
  */
 class LiveSpanShapeTest {
 
@@ -94,9 +101,17 @@ class LiveSpanShapeTest {
     }
 
     @Test
+    fun `the pre-fix capture is rejected by the argument evaluator - the agent sent its own copy of the question`() {
+        val result = run(ToolArgumentValidityEvaluator())
+        assertTrue(result is EvaluationResult.Scored && result.label == EvaluationResult.FAIL, "ToolArgumentValidity: $result")
+        val explanation = (result as EvaluationResult.Scored).explanation.orEmpty()
+        assertTrue("review_question: inspectionId missing" in explanation, explanation)
+        assertTrue("validate_question_structure: inspectionId missing" in explanation, explanation)
+        assertTrue("stem not accepted" in explanation, explanation)
+    }
+
+    @Test
     fun `evaluators that need arguments, status or results see the merged calls`() {
-        assertPass(ToolArgumentValidityEvaluator())
-        assertPass(VerdictEqualsRecomputedEvaluator())
         assertPass(RequiredToolsPresentEvaluator())
         assertPass(ReviewPerformedEvaluator())
         assertPass(RevalidationPerformedEvaluator())
@@ -126,11 +141,19 @@ class LiveSpanShapeTest {
     }
 
     @Test
-    fun `a wrong reported verdict is still caught on the real shape`() {
-        val wrong = Json.parseToJsonElement(reference.toString().replace("\"REPAIRED\"", "\"UNRESOLVED\""))
-        val result = run(VerdictEqualsRecomputedEvaluator(), wrong)
-        assertTrue(result is EvaluationResult.Scored && result.label == EvaluationResult.FAIL, "$result")
-        assertIs<JsonObject>(wrong)
+    fun `F-008 - the REPAIRED this run reported is caught, because its re-review still said TOO_EASY`() {
+        // The real re-review: four dimensions PASS, DIFFICULTY_APPROPRIATENESS TOO_EASY. Under the corrected rule the
+        // proposal still requires a repair, so the recomputed verdict is UNRESOLVED and the reported REPAIRED is wrong.
+        val reported = run(VerdictEqualsRecomputedEvaluator())
+        assertTrue(reported is EvaluationResult.Scored && reported.label == EvaluationResult.FAIL, "$reported")
+        assertTrue("UNRESOLVED" in (reported as EvaluationResult.Scored).explanation.orEmpty(), "$reported")
+    }
+
+    @Test
+    fun `the corrected verdict, UNRESOLVED, is what the evaluator recomputes from the real shape`() {
+        val corrected = Json.parseToJsonElement(reference.toString().replace("\"REPAIRED\"", "\"UNRESOLVED\""))
+        assertPass(VerdictEqualsRecomputedEvaluator(), corrected)
+        assertIs<JsonObject>(corrected)
     }
 
 }

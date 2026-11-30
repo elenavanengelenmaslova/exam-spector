@@ -2,20 +2,21 @@ package nl.vintik.examspector.eval.calibration
 
 /**
  * The tuning side of the split. Rubric-iteration code must accept only this type: it has no reference to the
- * held-out examples, so tuning on held-out data is impossible by construction.
+ * held-out examples, so tuning on held-out data is impossible by construction. [E] is the example type (the legacy
+ * [CalibrationExample] or the schema-2 [CriterionCalibrationExample]).
  */
-class TuningSet internal constructor(val examples: List<CalibrationExample>)
+class TuningSet<E> internal constructor(val examples: List<E>)
 
 /**
  * The held-out side. Its examples are private. The only way to read them is [measureOnce], the single final
  * measurement call; a second call throws. [toString] reveals nothing about the contents.
  */
-class HeldOutSet internal constructor(private val examples: List<CalibrationExample>) {
+class HeldOutSet<E> internal constructor(private val examples: List<E>) {
     private var consumed = false
     val size: Int get() = examples.size
 
     /** Runs the one final measurement. Throws if held-out data has already been measured on. */
-    fun <T> measureOnce(measure: (List<CalibrationExample>) -> T): T {
+    fun <T> measureOnce(measure: (List<E>) -> T): T {
         check(!consumed) { "held-out set already measured; a second look would turn it into tuning data" }
         consumed = true
         return measure(examples.toList())
@@ -24,10 +25,13 @@ class HeldOutSet internal constructor(private val examples: List<CalibrationExam
     override fun toString(): String = "HeldOutSet(size=$size, measured=$consumed)"
 }
 
-/** A validated split. [report] is metadata only (ids, labels, categories): it exposes no example content. */
+/**
+ * A validated split of the legacy schema-1 set. [report] is metadata only (ids, labels, categories): it exposes no
+ * example content. Legacy and retired from measurement (owner decision, 2026-11-28): no runner accepts it.
+ */
 class CalibrationSplit private constructor(
-    val tuning: TuningSet,
-    val heldOut: HeldOutSet,
+    val tuning: TuningSet<CalibrationExample>,
+    val heldOut: HeldOutSet<CalibrationExample>,
     val report: SplitReport,
 ) {
     companion object {

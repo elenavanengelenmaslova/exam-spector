@@ -63,9 +63,9 @@ object ToolSchemaGenerator {
 
     private val descriptions: Map<ToolName, String> = mapOf(
         ToolName.VALIDATE_QUESTION_STRUCTURE to
-            "Deterministic structural check of a multiple-choice question. No model call. Returns every violation.",
+            "Deterministic structural check of the original question of the given inspection. No model call. Returns every violation.",
         ToolName.REVIEW_QUESTION to
-            "Seven-dimension quality review of a multiple-choice question, with an optional exam context.",
+            "Seven-dimension quality review of the original question of the given inspection, with its exam context.",
         ToolName.FETCH_REFERENCE_CHUNK to
             "Return one reference chunk of the current inspection by its inspection id and chunk id.",
         ToolName.REVALIDATE_CORRECTED_QUESTION to

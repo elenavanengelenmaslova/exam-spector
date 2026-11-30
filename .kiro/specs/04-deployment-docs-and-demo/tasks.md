@@ -40,7 +40,7 @@
   - [ ] 5.1 Reconcile `architecture.md` and `testing.md` with the implementation
   - [ ] 5.2 Confirm every enforcement claim in `agent-policies.md`; correct what does not hold
   - [ ] 5.3 Write `docs/evaluations.md` from real results
-  - [ ] 5.4 Rewrite `docs/hackathon-submission.md`
+  - [ ] 5.4 Write the hackathon write-up in `docs/articles/building-examspector-managed-agent.md` (replaces `hackathon-submission.md`, archived)
   - [ ] 5.5 Close every row of `docs/hackathon-requirements.md`
     - _Requirements: TBD_
 

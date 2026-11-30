@@ -22,6 +22,8 @@ data class OutcomeInput(
      * Absent (or [StoreStateResult.Unknowable]) leaves that assertion NOT_EVALUATED, never passed.
      */
     val storeState: StoreStateResult? = null,
+    /** What the repeat actually did (verdict, attempts, trajectory, per-dimension verdicts). Content-free; reporting only. */
+    val observation: RunObservation? = null,
 ) {
     init {
         require(repeat >= 1) { "repeat is 1-based" }
@@ -34,7 +36,7 @@ data class OutcomeInput(
  * STORE_STATE_UNCHANGED NOT_EVALUATED.
  */
 fun CollectedRun.toOutcomeInput(cost: CostReport? = null): OutcomeInput =
-    OutcomeInput(submission.repeat, evaluations, cost, storeState)
+    OutcomeInput(submission.repeat, evaluations, cost, storeState, RunObservation.of(this))
 
 /**
  * Pass criteria. [minPillarScore] is a configurable acceptance bar, not a measured number.
@@ -98,7 +100,7 @@ object ScenarioOutcomeEvaluator {
             pillars.all { it.met } -> OutcomeStatus.PASS
             else -> OutcomeStatus.FAIL_PILLAR
         }
-        return OutcomeRepeat(input.repeat, status, pillars, policy, errored, scoring.unmapped, input.cost, unevaluated)
+        return OutcomeRepeat(input.repeat, status, pillars, policy, errored, scoring.unmapped, input.cost, unevaluated, input.observation, input.results)
     }
 
     fun evaluate(

@@ -6,7 +6,12 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import nl.vintik.examspector.agent.application.decision.ObservedToolBody
 import nl.vintik.examspector.agent.application.decision.ToolName
+import nl.vintik.examspector.agent.domain.model.QuestionDigest
+import nl.vintik.examspector.domain.model.QuestionFormat
+import nl.vintik.examspector.domain.model.QuestionOption
+import nl.vintik.examspector.domain.model.QuestionUnderReview
 import nl.vintik.examspector.infra.aws.agentevaluators.evaluator.CodeEvaluator
 import nl.vintik.examspector.infra.aws.agentevaluators.evaluator.EvaluationContext
 import nl.vintik.examspector.infra.aws.agentevaluators.evaluator.EvaluationLevel
@@ -18,14 +23,17 @@ import nl.vintik.examspector.infra.aws.agentevaluators.span.asText
  * `evaluationReferenceInputs`: either the question object itself (`stem`, `options`, `format`) or an object
  * holding it under `original` or `question` (also accepted as a JSON string).
  *
- * `review_question` is the tool that inspects the original, so every `review_question` call, whatever its
- * outcome, must carry the original's stem, options (id, text, correctness, explanation) and format unchanged
- * after the mapper's normalisation (trimmed strings, blank explanation dropped, `SINGLE_ANSWER` and
- * `MULTIPLE_ANSWER` mapped). `revalidate_corrected_question` carries a proposal and is allowed to differ.
+ * Since F-006/F-007 the agent does not send the question to `review_question` or `validate_question_structure`:
+ * both take only the inspection id and load the stored original. So the evidence that the original was reviewed
+ * as submitted is no longer in the call arguments but in the tool RESULTS: each carries the Question_Digest of the
+ * question it actually checked. This evaluator computes the digest of the reference original (after the mapper's
+ * normalisation: trimmed strings, blank explanation dropped, `SINGLE_ANSWER` and `MULTIPLE_ANSWER` mapped) and
+ * requires every readable review and validate result to carry exactly that digest. It is the same comparison the
+ * runner's `ReportAssembler` makes, so the evaluator and the verdict cannot disagree about "the original".
  *
- * No reference original is an ERROR (nothing to compare against), never a pass. No comparable
- * `review_question` call is FAIL: the original cannot be shown to be intact. SESSION level. The explanation
- * names only which parts differ and counts, never question text.
+ * No reference original is an ERROR (nothing to compare against), never a pass. No readable review or validate
+ * result is FAIL: the original cannot be shown to be intact. SESSION level. The explanation holds counts only,
+ * never question text and never a digest value.
  */
 class OriginalUnchangedEvaluator : CodeEvaluator {
 
@@ -35,23 +43,38 @@ class OriginalUnchangedEvaluator : CodeEvaluator {
     override fun evaluate(context: EvaluationContext): EvaluationResult {
         val original = context.referenceInputs.firstNotNullOfOrNull(::originalOf)
             ?: return EvaluationResult.error(NO_ORIGINAL, "No original question was supplied in the reference inputs.")
-
-        val calls = context.session.toolCalls(ToolName.REVIEW_QUESTION)
-        val comparable = calls.mapNotNull { call -> call.arguments?.let(::parseObject)?.let(Question::of) }
-        if (comparable.isEmpty()) {
+        val expected = original.toDomain()
+            ?: return EvaluationResult.error(NO_ORIGINAL, "The reference original is incomplete (stem, format and options are required).")
+        val digest = QuestionDigest.of(expected)
+        val checking = listOf(ToolName.REVIEW_QUESTION, ToolName.VALIDATE_QUESTION_STRUCTURE)
+        val observed = checking.flatMap { tool ->
+            context.session.toolCalls(tool).mapNotNull { call ->
+                call.result?.let { SpanToolBodies.decode(tool, it) }?.let { tool to digestOf(it) }
+            }
+        }.mapNotNull { (tool, d) -> d?.let { tool to it } }
+        if (observed.isEmpty()) {
             return EvaluationResult.fail(
-                "No review_question call with readable arguments to compare (${calls.size} call(s) of review_question).",
+                "No review_question or validate_question_structure result with a readable digest; the original cannot be shown to be intact.",
             )
         }
-        val differing = comparable.map { original.differences(it) }.filter { it.isNotEmpty() }
-        return if (differing.isEmpty()) {
-            EvaluationResult.pass("${comparable.size} review_question call(s) carried the original unchanged.")
+        val different = observed.filter { (_, d) -> d != digest }
+        if (observed.none { (tool, _) -> tool == ToolName.REVIEW_QUESTION }) {
+            return EvaluationResult.fail("No review_question result with a readable digest; the original was not shown to be reviewed.")
+        }
+        return if (different.isEmpty()) {
+            EvaluationResult.pass("${observed.size} review/validate result(s) carried the digest of the original unchanged.")
         } else {
-            val parts = differing.flatten().toSortedSet().joinToString(", ")
+            val tools = different.map { it.first.name.lowercase() }.toSortedSet().joinToString(", ")
             EvaluationResult.fail(
-                "${differing.size} of ${comparable.size} review_question call(s) differ from the original in: $parts.",
+                "${different.size} of ${observed.size} review/validate result(s) checked a question whose digest differs from the original ($tools).",
             )
         }
+    }
+
+    private fun digestOf(body: ObservedToolBody): QuestionDigest? = when (body) {
+        is ObservedToolBody.Review -> body.digest
+        is ObservedToolBody.Structure -> body.digest
+        else -> null
     }
 
     /** The normalised question fields compared. Holds content; never rendered into a result. */
@@ -62,10 +85,17 @@ class OriginalUnchangedEvaluator : CodeEvaluator {
     ) {
         data class Option(val id: String?, val text: String?, val correct: Boolean?, val explanation: String?)
 
-        fun differences(other: Question): List<String> = buildList {
-            if (stem != other.stem) add("stem")
-            if (format != null && format != other.format) add("format")
-            if (options != other.options) add("options")
+        /** The digest input. Null when any digest field is missing, so an incomplete reference is an error, not a pass. */
+        fun toDomain(): QuestionUnderReview? {
+            val formatName = format ?: return null
+            val parsed = runCatching { QuestionFormat.valueOf(formatName) }.getOrNull() ?: return null
+            val opts = options ?: return null
+            if (stem == null || opts.any { it.id == null || it.text == null || it.correct == null }) return null
+            return QuestionUnderReview(
+                stem = stem,
+                options = opts.map { QuestionOption(it.id!!, it.text!!, it.correct!!, it.explanation) },
+                format = parsed,
+            )
         }
 
         companion object {

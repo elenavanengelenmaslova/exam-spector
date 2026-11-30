@@ -5,6 +5,7 @@ import kotlinx.coroutines.CancellationException
 import nl.vintik.examspector.agent.application.decision.FailureReason
 import nl.vintik.examspector.agent.application.decision.ObservedToolBody
 import nl.vintik.examspector.agent.application.decision.ReportAssembler
+import nl.vintik.examspector.agent.application.decision.ReviewScope
 import nl.vintik.examspector.agent.application.decision.ToolName
 import nl.vintik.examspector.agent.application.decision.VerdictOutcome
 import nl.vintik.examspector.agent.application.port.AgentPort
@@ -120,6 +121,7 @@ internal class InspectionRunner(
                 run = transcript.observedRun,
                 maxAttempts = budget.maxAttempts,
                 proposalId = ProposalId.generate(),
+                scope = ReviewScope(stored.chunkIds.toSet()),
                 agentChanges = arguments.changes,
                 agentCitations = arguments.citations,
                 agentFindings = arguments.agentFindings,

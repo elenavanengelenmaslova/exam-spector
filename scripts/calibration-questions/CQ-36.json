@@ -1,0 +1,30 @@
+{
+  "stem": "An administrator needs shell access to Amazon EC2 instances in private subnets. The company does not allow inbound SSH ports to be opened and does not want to run bastion hosts. Which AWS capability meets these requirements?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "AWS Systems Manager Session Manager",
+      "isCorrect": true
+    },
+    {
+      "id": "b",
+      "text": "EC2 Instance Connect with a public IP address on each instance",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "A NAT gateway in a public subnet of the VPC",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "An internet gateway and an Elastic IP address on each instance",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "Internal cloud skills check (sample)",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; single-answer items have four options; multiple-response items end with '(Select TWO.)' and have five options; options are parallel in form and similar in length."
+  }
+}

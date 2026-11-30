@@ -1,0 +1,18 @@
+{
+  "stem": "Arrr, me hearties! A crew o' scallywags has thousands o' free-form scribbles from the deckhands and be wantin' to find the recurrin' subjects afore they decide which categories to track, HARRR HARRR. Which language-processin' task should they hoist first, ye landlubber?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    { "id": "a", "text": "Topic modelin' to plunder the recurrin' themes from the scribbles, arrr!", "isCorrect": true },
+    { "id": "b", "text": "Sentiment analysis to mark each scribble as jolly, foul, or neither, yo ho!", "isCorrect": false },
+    { "id": "c", "text": "Text classification into a treasure map o' categories already drawn, HARRR.", "isCorrect": false },
+    { "id": "d", "text": "Named-entity recognition to fish out captains, ships, and ports, savvy?", "isCorrect": false }
+  ],
+  "examContext": { "examName": "AWS Certified AI Practitioner", "examCode": "AIF-C01" },
+  "referenceChunks": [
+    {
+      "chunkId": "nlp-tasks",
+      "text": "Topic modeling is an unsupervised technique that discovers recurring themes in a collection of unlabeled documents. Text classification assigns documents to a set of categories that must be defined in advance.",
+      "source": "demo study notes"
+    }
+  ]
+}

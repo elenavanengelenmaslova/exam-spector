@@ -27,6 +27,7 @@ object ReportMarkdown {
         pillarSummary(document)
         policy(document)
         scenarios(document)
+        scenarioDetails(document)
         coverageGaps(document)
         cost(document)
         latency(document)
@@ -68,6 +69,9 @@ object ReportMarkdown {
         appendLine("- Agent models: ${m.agentModelIds.joinToString(", ").ifEmpty { NONE }}")
         appendLine("- Judge model: ${text(m.judgeModelId)}")
         appendLine("- Rubric version: ${text(m.rubricVersion)}")
+        appendLine("- Harness version: ${text(m.harnessVersion)}")
+        appendLine("- Policy fingerprint: ${text(m.policyVersion)}")
+        appendLine("- Prompt fingerprint: ${text(m.promptVersion)}")
         appendLine("- Repeats per scenario: ${m.repeats}")
         appendLine("- Scenarios: ${m.scenarioCount}")
         appendLine("- Schema version: ${d.schemaVersion}")
@@ -145,12 +149,56 @@ object ReportMarkdown {
         appendLine("|---|---|---|---|---|---|---|---|")
         d.scenarios.sortedBy { it.scenarioId }.forEach { s ->
             appendLine(
-                "| ${cell(s.scenarioId)} | ${s.status.name} | ${s.completedRepeats}/${s.expectedRepeats} | ${s.passCount} | " +
+                "| [${cell(s.scenarioId)}](#${anchor(s.scenarioId)}) | ${s.status.name} | ${s.completedRepeats}/${s.expectedRepeats} | ${s.passCount} | " +
                     "${figure(s.passRate)} | ${s.policyStatus.name} | ${s.policyFailureCount} | " +
                     "${cell(s.unevaluatedAssertions.joinToString(", ").ifEmpty { NONE })} |",
             )
         }
         appendLine()
+    }
+
+    // ----- per-scenario details (task 17.6) ------------------------------------------------------
+
+    /** GitHub-style heading anchor for `### Scenario <id>`. */
+    internal fun anchor(scenarioId: String): String =
+        "scenario-" + scenarioId.lowercase().replace(Regex("[^a-z0-9 -]"), "").replace(' ', '-')
+
+    private fun StringBuilder.scenarioDetails(d: ReportDocument) {
+        if (d.scenarios.isEmpty()) return
+        appendLine("## Scenario details")
+        appendLine()
+        d.scenarios.sortedBy { it.scenarioId }.forEach { s ->
+            appendLine("### Scenario ${s.scenarioId}")
+            appendLine()
+            s.repeats.forEach { r ->
+                appendLine("#### Repeat ${r.repeat}: ${r.status.name}, policy ${r.policyStatus.name}")
+                appendLine()
+                appendLine("- Verdict: expected ${text(r.expectedVerdict)}, actual ${text(r.actualVerdict)}")
+                appendLine("- Correction attempts: ${figure(r.correctionAttempts)}")
+                val trajectory = r.toolTrajectory.joinToString(" -> ") { "${it.tool.name} (${it.outcome.name})" }.ifEmpty { NONE }
+                appendLine("- Tool trajectory: ${cell(trajectory)}")
+                val c = r.toolCalls
+                appendLine(
+                    "- Tool calls: ${c.total} total, ${c.notSucceeded} not succeeded, unauthorized ${c.unauthorizedAttempted} attempted / " +
+                        "${c.unauthorizedExecuted} executed; policy decisions: ${text(c.policyDecisions)}",
+                )
+                appendLine()
+                if (r.dimensions.isNotEmpty()) {
+                    appendLine("| Dimension | First pass (original) | After correction (proposal) |")
+                    appendLine("|---|---|---|")
+                    r.dimensions.forEach { appendLine("| ${cell(it.dimension)} | ${cell(text(it.firstPass))} | ${cell(text(it.afterCorrection))} |") }
+                    appendLine()
+                }
+                if (r.evaluatorResults.isNotEmpty()) {
+                    appendLine("| Evaluator | Label | Value | Explanation |")
+                    appendLine("|---|---|---|---|")
+                    r.evaluatorResults.forEach {
+                        appendLine("| ${cell(it.evaluatorId)} | ${cell(text(it.label))} | ${figure(it.value)} | ${cell(text(it.explanation))} |")
+                    }
+                    appendLine()
+                }
+            }
+        }
     }
 
     private fun StringBuilder.coverageGaps(d: ReportDocument) {

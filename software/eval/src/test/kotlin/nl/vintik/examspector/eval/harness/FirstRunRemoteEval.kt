@@ -7,9 +7,11 @@ import nl.vintik.examspector.eval.cost.CostLedger
 import nl.vintik.examspector.eval.ondemand.OnDemandEvaluateGatewayFactory
 import nl.vintik.examspector.eval.ondemand.OnDemandEvaluation
 import nl.vintik.examspector.eval.pillar.PillarEvaluatorCatalog
+import nl.vintik.examspector.eval.prompt.LatencyStats
 import nl.vintik.examspector.eval.prompt.PromptEvalSupport
 import nl.vintik.examspector.eval.report.RedactionCheck
 import nl.vintik.examspector.eval.report.RedactionFingerprints
+import nl.vintik.examspector.eval.report.ArtefactVersions
 import nl.vintik.examspector.eval.report.ReportBuilder
 import nl.vintik.examspector.eval.report.ReportInput
 import nl.vintik.examspector.eval.report.ReportWriter
@@ -65,13 +67,23 @@ class FirstRunRemoteEval {
             SubmitAndCollect(client, spans, evaluation, PollPolicy()).run(Submission(runId, scenario, 1), evaluators)
         }
 
+        val redaction = RedactionCheck(RedactionFingerprints().withScenarios(listOf(scenario)))
+        // Agent tokens and duration are read from the session's root span, which AWS wrote: measured, not estimated.
+        val agentUsage = ledger.recordAgentRun(run)
         // Results arrive under deployed ids; scoring is keyed by catalog name.
         val named = run.copy(evaluations = EvaluatorIdMap.canonicalise(run.evaluations))
         val outcome = ScenarioOutcomeEvaluator.evaluate(scenario, listOf(named.toOutcomeInput(ledger.report())), expectedRepeats = FirstRunGate.REPEATS)
         val document = ReportBuilder.build(
-            ReportInput(runId = runId, generatedAt = Instant.now(), repeats = FirstRunGate.REPEATS, outcomes = listOf(outcome), cost = ledger.report()),
+            ReportInput(
+                runId = runId, generatedAt = Instant.now(), repeats = FirstRunGate.REPEATS, outcomes = listOf(outcome), cost = ledger.report(),
+                agentLatency = LatencyStats.of(listOfNotNull(agentUsage?.latencyMillis)),
+                harnessVersion = env["EVAL_HARNESS_VERSION"],
+                policyVersion = ArtefactVersions.repoRoot()?.let(ArtefactVersions::policies),
+                promptVersion = ArtefactVersions.repoRoot()?.let(ArtefactVersions::prompt),
+                explanationRedaction = redaction,
+            ),
         )
-        val written = ReportWriter(RedactionCheck(RedactionFingerprints().withScenarios(listOf(scenario)))).write(document)
+        val written = ReportWriter(redaction).write(document)
         println("first-run report: ${written.markdown} ${written.json}")
 
         // The report is written first: a failed run is evidence and must be kept (docs/failure-log.md).

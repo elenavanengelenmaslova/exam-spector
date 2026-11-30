@@ -11,10 +11,11 @@ deterministically enforced review policies.
 
 ## The job
 
-ExamSpector has one defined job: given a multiple-choice exam question (and optional reference
-material), **investigate** what is wrong with it, **propose a complete corrected question**,
-**revalidate** that proposal, and return either the repaired question or an honest list of what could
-not be resolved. It runs as an agent on the **Amazon Bedrock AgentCore Managed Harness**, inside a
+ExamSpector has one defined job: given a multiple-choice exam question with its answer options and marked
+answer key (and optional reference material), **investigate** what is wrong with the question, the options
+or the key, **propose a complete corrected question**,
+**revalidate** that proposal, and return both its findings and the suggested fix, with a verdict saying
+whether the fix was proven (`REPAIRED`) or what remains open (`UNRESOLVED`). It runs as an agent on the **Amazon Bedrock AgentCore Managed Harness**, inside a
 boundary the agent cannot talk its way past.
 
 Planned outcomes, computed by application code and not by the agent's prose:

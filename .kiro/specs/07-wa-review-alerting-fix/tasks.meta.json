@@ -1,0 +1,855 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create branch `wa-review-alerting-fix` off the current commit. Leave unrelated uncommitted work": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019901569
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019908401
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019925244
+      }
+    ],
+    "1.2 Confirm `evidence/before-measure.txt` is committed as the before record.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019901639
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019928156
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019949313
+      }
+    ],
+    "1.3 Read-only: `aws apigateway get-rest-apis --query 'items[].name'` to settle the API alarm dimensions": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019901682
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019951057
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019978248
+      }
+    ],
+    "1.4 Check the prerequisites: `aws sts get-caller-identity --query Account --output text` is **not** run": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019901725
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019981883
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019995409
+      }
+    ],
+    "2.1 **[APPROVAL]** Confirm the deployed stack matches the commit in `evidence/before-measure.txt`": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019901765
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796020080344
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796020143417
+      }
+    ],
+    "2.2 Write `scripts/wa-demo/fault.sh` (`on`, `off`, `status`) per design section 5, with the confirmation": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019901811
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796020145428
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796020241248
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796020247460
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796023551843
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796023552701
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796023579532
+      }
+    ],
+    "2.3 **[APPROVAL]** Turn the fault on, submit one inspection with `scripts/demo-inspection.sh`, observe": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019901882
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796023584016
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796024674326
+      }
+    ],
+    "2.4 Record: inspection id, status and reason, `describe-alarms --alarm-name-prefix examspector` returns": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019901923
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796024677766
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796024713053
+      }
+    ],
+    "2.5 Write the entry in `docs/failure-log.md` **before** any fix: input, actual response, root cause (no": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019901963
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796024715964
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796024752591
+      }
+    ],
+    "2.6 Write both plans now, before recording anything: `S1-before.plan` and `S3-after.plan` under": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019901997
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796024755740
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796024844565
+      }
+    ],
+    "2.7 **[APPROVAL]** Record the **before** scene now, while the stack still has no alarms:": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902033
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796024847966
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027071552
+      }
+    ],
+    "3.1 Add `AlertingContractTest` in the orchestrator contract tests (design section 8).": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902071
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027074901
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027173717
+      }
+    ],
+    "3.2 Add `MetricFilterPatternTest`, with a captured real `store=fail` sample line from task 2.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902109
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027177282
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027234027
+      }
+    ],
+    "3.3 Extend `IamContractTest`: allow the CloudWatch key statement by Sid, scope-check it, add the": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902161
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027236999
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027315018
+      }
+    ],
+    "3.4 Run `./gradlew :software:infra:aws:agent-orchestrator:test`; keep the red output as evidence.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902204
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027317965
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027370873
+      }
+    ],
+    "4.1 `aws logs test-metric-filter` with pattern `\"store=fail\"` against the sample line; it must match one": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902239
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027375688
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027424902
+      }
+    ],
+    "4.2 Confirm `\"store=fail\"` does not match a `store=complete` line.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902279
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027428951
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027441177
+      }
+    ],
+    "5.1 Add parameters `AlarmNotificationEmail` (default `\"\"`) and `FailedInspectionsAlarmThreshold`": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902315
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027446678
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027478907
+      }
+    ],
+    "5.2 Add `AlertTopic` with the stack key, and the optional subscription.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902359
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027483246
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027523771
+      }
+    ],
+    "5.3 Add the scoped CloudWatch statement to `StackKmsKey`.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902404
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027526873
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027585366
+      }
+    ],
+    "5.4 Add the three metric filters on the runner log group.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902450
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027588496
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027625773
+      }
+    ],
+    "5.5 Add the four alarms with alarm and OK actions, `notBreaching`, 60 s period.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902491
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027628883
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027679832
+      }
+    ],
+    "5.6 (SHOULD) Add `OperationsDashboard`.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902537
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027683013
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027734645
+      }
+    ],
+    "5.7 Run `sam validate --lint` (exit 0) from `deployment/aws/sam/`.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902581
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027741127
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027762183
+      }
+    ],
+    "5.8 Run the new tests: now green. Run `./gradlew testLocal`: green.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902625
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027765167
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027979811
+      }
+    ],
+    "5.9 Confirm by `git diff --stat` that no Kotlin source file under `software/**/src/main` changed.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902668
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027989285
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796028087644
+      }
+    ],
+    "6.1 Write `docs/operations.md`: each alarm, meaning, first action, how the fault demo is removed.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902710
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796028092403
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796028154638
+      }
+    ],
+    "6.2 Update `docs/architecture.md` and `docs/agent-policies.md` only where a statement is now false (for": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902763
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796028157812
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796028189693
+      }
+    ],
+    "7.1 Show the changeset (`./deploy.sh` with the confirmation prompt). It must contain only additions plus": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902800
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796028737041
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796029300484
+      }
+    ],
+    "7.2 Deploy. Optional: pass `AlarmNotificationEmail` on the command line only; confirm the subscription": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902848
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796029303790
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796030690265
+      }
+    ],
+    "7.3 Read-only checks: four alarms exist in the expected state; the topic is encrypted; metric filters": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902891
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796030695374
+      },
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796030740206
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796036315306
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796036318004
+      }
+    ],
+    "8.1 Record `S3-after` with `record.sh 07-wa-review-alerting-fix S3 after` (it refuses unless the command": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902933
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796036216437
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796036305294
+      }
+    ],
+    "8.2 Fault off, verify `OFF`, wait for the alarm to return to `OK`, record it.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019902971
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796036321004
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796037040885
+      }
+    ],
+    "8.3 If an email address was set, record that the notification arrived (no address in the record).": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903006
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796037046297
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796037062642
+      }
+    ],
+    "8.4 Save `evidence/after-measure.txt` from `measure.sh`.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903049
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796037065355
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796037324535
+      }
+    ],
+    "8.5 Append to the failure-log entry: fix layer, re-run evidence with inspection id, alarm latency, cost.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903088
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796037327326
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796037395833
+      }
+    ],
+    "9.1 `S0-finding` and `S1-before` were recorded in task 2; write and record `S2-change` after the deploy.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903131
+      },
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796037402775
+      },
+      {
+        "executionId": "dc715209-3fb4-4253-917f-e0f70a6e998a",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796038345673
+      },
+      {
+        "executionId": "1731b5d5-3fab-4559-8c45-5b650d678086",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796064330856
+      }
+    ],
+    "9.2 Dry-run `S2-change` without recording; trim until nothing is padded; the sum must stay well under 2:59, with disclosed speed-ups.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903174
+      },
+      {
+        "executionId": "fba13f47-5553-4359-9d94-42a1d403f6e3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796064701394
+      },
+      {
+        "executionId": "f84bc4cb-28d8-4ab7-8f99-b553d240bfe7",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796065504619
+      },
+      {
+        "executionId": "837358e5-ecac-4211-957c-bc7c2d8a45f4",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796066321517
+      },
+      {
+        "executionId": "61424d5c-cdc2-442c-9b1e-818a5a953eff",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796068510706
+      },
+      {
+        "executionId": "ffd00658-2a79-409c-9bbd-26b1e0ae04fa",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796071096315
+      }
+    ],
+    "9.3 Kiro records `S2-change` with the `transparent-demo` skill (credentials loaded inline);": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903216
+      }
+    ],
+    "9.4 Assemble: S0, S1, S2, S3, S4 (title card from the measured numbers). Check total length is under": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903259
+      }
+    ],
+    "9.5 Upload the video (owner's account) and record the link in the write-up.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903307
+      }
+    ],
+    "10.1 In a fresh Kiro chat, run the skill with the exact prompt from Requirement 1.3.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903347
+      }
+    ],
+    "10.2 Save `05-wa-review-after.md` with a diff table of changed rows. Statuses change only with evidence.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903390
+      }
+    ],
+    "10.3 Write `04-submission-writeup.md` from the measured results and the final video only (Requirement 8),": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903506
+      }
+    ],
+    "10.4 Check every number in the write-up against `evidence/` and the failure log.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903546
+      }
+    ],
+    "10.5 Update `docs/articles/hackathon-log.md` and the living article with a short entry.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903590
+      }
+    ],
+    "10.6 Update `docs/hackathon/well-architected-review/README.md` (status, result table, submission checklist,": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903626
+      }
+    ],
+    "11.1 Run `scan.sh` on the docs, recordings and demo artefacts.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903674
+      }
+    ],
+    "11.2 Search the repository and git history for account ids, ARNs with account ids, API hosts, email": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903715
+      }
+    ],
+    "11.3 List hygiene items (tracked `bin/`, `.jqwik-database`, `.pyc`, unrelated uncommitted work) and ask.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903754
+      }
+    ],
+    "11.4 Confirm `LICENSE` and `NOTICE` are unchanged; add README links to the review, spec, write-up, video.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903792
+      }
+    ],
+    "11.5 Stop. Making the repository public is the owner's separate decision.": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019903832
+      }
+    ],
+    "1. Prepare": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796019995467
+      }
+    ],
+    "2. Reproduce the silent failure on the deployed stack (before state)": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027071644
+      }
+    ],
+    "3. Tests first (see them fail)": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027370976
+      }
+    ],
+    "4. Verify the filter pattern against a real line (free, read-only)": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796027441256
+      }
+    ],
+    "5. Change the template": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796028087692
+      }
+    ],
+    "6. Operations notes": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796028189748
+      }
+    ],
+    "7. Deploy the fix **[APPROVAL]**": [
+      {
+        "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796030740255
+      }
+    ],
+    "8. Prove the after state (same fault, same input) **[APPROVAL]**": [
+      {
+        "executionId": "94ee6ccc-2991-44ae-afb0-246032bf6ac3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796037395884
+      }
+    ]
+  }
+}

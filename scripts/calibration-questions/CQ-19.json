@@ -1,0 +1,26 @@
+{
+  "stem": "An application that runs on Amazon EC2 instances needs temporary credentials to call other AWS services. To provide these credentials securely, an administrator should configure an",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "long-term access key stored in the application code",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "IAM role attached to the instances through an instance profile",
+      "isCorrect": true
+    },
+    {
+      "id": "c",
+      "text": "root user password saved in an environment variable",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "security group rule that allows outbound HTTPS",
+      "isCorrect": false
+    }
+  ]
+}

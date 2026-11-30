@@ -79,3 +79,9 @@ curl -s -o /dev/null -w "unsigned request -> HTTP %{http_code}\n" -X POST \
 ```bash
 aws cloudformation delete-stack --stack-name exam-spector --region eu-west-1
 ```
+
+---
+
+ExamSpector feature demos live in one folder per spec, for example
+[`03-testing-and-evaluations/`](03-testing-and-evaluations/README.md). They are recorded with the `transparent-demo`
+skill. The hackathon before and after write-up is [`../articles/building-examspector-managed-agent.md`](../articles/building-examspector-managed-agent.md) (section 6.3).
