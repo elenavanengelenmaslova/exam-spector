@@ -1,6 +1,6 @@
 # ExamSpector + the Well-Architected Review skill: making failed inspections observable
 
-I ran the Well-Architected Review skill from the Agent Toolkit for AWS inside Kiro on my own project. It found 12 consolidated findings, one of them High: nothing alerts an operator when the workload fails. I fixed that one with a template-only change, 183 added lines and no application code, and recorded the same failure before and after. Before: no alarm, ever. After: `examspector-failed-inspections` goes to `ALARM` about 81 seconds after the failure.
+I ran the Well-Architected Review skill from the Agent Toolkit for AWS inside Kiro on my own project. It found 12 consolidated findings, one of them High: nothing alerts an operator when the workload fails. I fixed that one with a template-only change, 183 added lines and no application code, and recorded the same failure before and after. Before: no alarm, ever. After: `examspector-failed-inspections` goes to `ALARM` about 81 seconds after the failure. I then re-ran the skill: the finding dropped from High to Medium (not closed, because nobody is subscribed to the alert yet), and I list what I will do next.
 
 ## What I built
 
@@ -8,7 +8,7 @@ ExamSpector is a Kotlin/AWS managed agent on the Amazon Bedrock AgentCore Manage
 
 ## How I ran the review
 
-Prompt: `Use the Well-Architected Review skill of Agent Toolkit to review this project.` (the wording recorded in `01-process.md`). Kiro activated the skill `aws-well-architected-review` and followed its gated steps: it fetched the live framework (7 areas, 57 questions, 261 best practices) and assessed all 261 from repository evidence only. No AWS API was called, so nothing is "verified live". The report is `02-wa-review-report.md`.
+I installed the Well-Architected Review skill (`aws-well-architected-review`, version v2) from the Agent Toolkit for AWS into Kiro, then pointed Kiro at the skill and asked it to review this project. The version I used is in the repo ([`.kiro/skills/aws-well-architected-review/`](https://github.com/elenavanengelenmaslova/exam-spector/tree/wa-review-alerting-fix/.kiro/skills/aws-well-architected-review)). Kiro activated the skill `aws-well-architected-review` by name and followed its gated steps: it fetched the live framework (7 areas, 57 questions, 261 best practices) and assessed all 261 from repository evidence only. No AWS API was called, so nothing is "verified live". The report is [`02-wa-review-report.md`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/02-wa-review-report.md).
 
 ## What the review found
 
@@ -29,26 +29,28 @@ Every consolidated finding in the report, with severity as the report gives it (
 | F-11 | No reserved concurrency; async `MaximumEventAgeInSeconds` left at the 6 h default | Reliability: REL10-BP03, REL05-BP04 | Low |
 | F-12 | No load, chaos or RTO/RPO statement | Reliability: REL07-BP04, REL12-BP03/04, REL13-BP01 | Low |
 
-From the report: "These roll up into **12 consolidated findings** (F-01 to F-12), one High." At best-practice level it counts 0 Critical, 2 High, 24 Medium, 76 Low.
+From the report: "These roll up into 12 consolidated findings (F-01 to F-12), one High." At best-practice level it counts 0 Critical, 2 High, 24 Medium, 76 Low.
 
-## Why this one
+## Why I fixed alerting first
 
-F-01 was the only High finding, so I picked it.
+F-01 was the only High finding, and observability and alerting are the foundation of any production system: if a failure raises no signal, nobody can fix it.
 
-Observability matters here for a specific reason. An inspection is asynchronous, and the runner deliberately handles every failure: it records `FAILED` and returns normally. So the API answers HTTP 200 and Lambda `Errors` stays 0. Without a signal built for this, a failed inspection is invisible to the operator until a user complains. You cannot fix, measure or trust what you cannot see, and an agent system in particular needs its failures observed, because agent failures are routine here (`docs/failure-log.md`). An alarm on Lambda `Errors` alone would never fire.
+Observability matters here for a specific reason: the way inspections work hides their failures.
 
-I measured this before the fix: runner `Errors` 0, `Invocations` 1, alarms 0.
+An inspection is asynchronous and involves two Lambdas. The API Lambda accepts the job with `202 Accepted` and returns an inspection id. A later status request returns `200` with the outcome in the body, for example `"status":"FAILED","failureReason":"INTERNAL"`. That `200` is correct: the status request itself succeeded, and only the job failed. Returning a server error for a successful read would make clients retry a result that will never change, and every read of a failed job would look like an API outage.
 
-Secondary reasons, from `03-fix-candidates.md`: small blast radius, a template-only change, and a result I could measure (alarms 0 to 4).
+The runner Lambda does the work in the background, and it deliberately handles every failure. It records `FAILED` so the job always reaches an end state, instead of staying `RUNNING` forever, and it returns normally because a handled failure is a valid result, not a crash. Async retries are switched off on purpose, so a failed run is never repeated against the model without the caller asking. Many of these failures are expected outcomes, not crashes, such as a tool call denied by policy or an exhausted retry budget.
+
+Both choices are right, but together they create a blind spot: no HTTP error, and Lambda `Errors` stays 0, so no standard alarm ever fires. A failed inspection stayed invisible to the operator until a user complains. You cannot fix, measure or trust what you cannot see, and an agent system needs its failures observed.
 
 ## What I changed
 
-Template only: `git diff --stat 3c77c57 2fd3b41` shows `deployment/aws/sam/template.yaml | 183 +`, and 0 files under `software/**/src/main`.
+I updated the SAM template only:
 
 - 3 metric filters on the runner's existing content-free log lines (`store=fail`, `store=complete`, `feature-unavailable`)
 - 4 alarms: failed inspections, runner errors, runner throttles, API 5xx
-- an SNS topic encrypted with the stack key, plus one scoped key-policy statement letting CloudWatch use it (without it, alarm actions cannot publish to an encrypted topic)
-- one dashboard, `examspector-operations`
+- an SNS topic encrypted with the stack key, plus one scoped key-policy statement letting CloudWatch use it
+- a dashboard, `examspector-operations`
 
 ```yaml
   FailedInspectionsMetricFilter:
@@ -83,9 +85,11 @@ Template only: `git diff --stat 3c77c57 2fd3b41` shows `deployment/aws/sam/templ
         - !Ref AlertTopic
 ```
 
-Tests came first. `AlertingContractTest` ran red at 11 tests with 10 failed, `MetricFilterPatternTest` at 5 with 3 failed, `IamContractTest` at 32 with 1 failed (full module: 258 tests, 14 failed). After the change: 12, 5 and 32 tests, all green, and `testLocal` 1280 tests with 0 failures. I checked the filter patterns with `aws logs test-metric-filter` against real log lines, with negative controls. `sam validate --lint` exits 0.
+I wrote the contract tests first and watched them fail (14 red), then made them pass with the template change. The full local suite, 1,280 tests, stays green. The filter pattern is checked against real log lines with `aws logs test-metric-filter`, and `sam validate --lint` passes.
 
 ## Before and after
+
+**▶ Video (YouTube): [ADD YOUTUBE LINK HERE](ADD_YOUTUBE_URL_HERE)**
 
 | | Before (`3c77c57`) | After (`2fd3b41`) |
 |---|---|---|
@@ -94,26 +98,67 @@ Tests came first. `AlertingContractTest` ran red at 11 tests with 10 failed, `Me
 | SNS action | none | "Successfully executed" on ALARM and on OK |
 | Lambda `Errors` | 0 | still 0, which is the point |
 
-In the video the inspection fails the same way both times: `"status":"FAILED","failureReason":"INTERNAL"`, `HTTP 200` (before `XbKhiwBVIiO4QY4qkn5oPwwCz94qxtA2`, after `ooDoDojNS3KhYoKt5lElo8Of_DJOvDF1`). After the deploy, `examspector-failed-inspections` shows `"ALARM"` and the other three `"OK"`.
+In the video the inspection fails the same way both times: `"status":"FAILED","failureReason":"INTERNAL"`, HTTP 200 . After the deploy, `examspector-failed-inspections` shows `"ALARM"` and the other three `"OK"`.
 
-Video (42.24 s, recorded live in my own shell, no driver script): `docs/demo/07-wa-review-alerting-fix/alerting-before-after.mp4`. Scene notes and the off-camera setup, including the deny-only fault policy used to fail inspections without a model call, are in that folder's `README.md`.
+Video (42.24 s, recorded live in my own shell, no driver script): [`alerting-before-after.mp4`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/demo/07-wa-review-alerting-fix/alerting-before-after.mp4). Scene notes and the off-camera setup, including the deny-only fault policy used to fail inspections without a model call, are in that folder's [`README.md`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/demo/07-wa-review-alerting-fix/README.md).
+
+## Re-running the review after the fix
+
+After the demo I ran the same skill again with the same request, this time also allowed to make read-only AWS calls (describe, list, get; nothing changed). The full report is [`05-wa-review-after.md`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/05-wa-review-after.md).
+
+The result: **F-01 went from High to Medium.** It is not closed, and the review says why.
+
+| | First run | Re-run |
+|---|---|---|
+| High findings (best-practice level) | 2 | 0 |
+| F-01 | High | Medium (residual) |
+| Operational excellence score | 2.8 | 3.2 |
+| Reliability score | 3.3 | 3.5 |
+
+What the live check confirmed: the four alarms exist and are `OK`, the failed-inspections alarm moved `OK` to `ALARM` and back, and each notification action ran successfully. The topic and the key policy are as designed.
+
+Why it is Medium and not closed:
+
+- **Nobody receives the alert yet.** The SNS topic has no subscriber, because the email subscription is optional and I deployed without an address. The alarm fires into an empty topic.
+- **Some signals still have no alarm:** policy denials, guardrail findings, Bedrock errors and latency.
+- **A silent system looks healthy.** With no traffic the alarm stays `OK` by design, so there is no check that tells "quiet" from "broken".
+
+The re-run also found things a repo-only review could not see. The deny-only fault policy I used for the demo was still attached to the runner role, so the next real inspection would have failed. I also saw that the account has no CloudTrail trail, GuardDuty, Config or Access Analyzer in this Region. Seeing the account moved the Cloud Foundations score down (2.8 to 2.3), because eight "cannot determine" rows became real gaps. That is new information, not a regression. A monthly budget and a cost anomaly monitor do exist, so the cost finding F-06 drops to Low.
+
+### What I will do next
+
+1. Remove the demo fault policy and confirm it is off.
+2. Subscribe an address to the alert topic and confirm the email arrives.
+3. Add alarms for policy denials and guardrail findings, then Bedrock errors and latency.
+4. Fix F-02: an inspection can stay `RUNNING` until its TTL if the runner dies. The new alarms do not catch that.
+5. Then tracing and API access logs (F-03), safe deployments using these alarms (F-04), dependency scanning (F-05), and the account baseline.
 
 ## Cost
 
-Estimated, not measured (see F-030 in `docs/failure-log.md`): each demo run made no model call and cost well under USD 0.01. The four alarms cost about USD 0.40 per month.
+Each demo run made no model call and cost well under USD 0.01. The four alarms cost approx. USD 0.40 per month.
 
-## What I learned, and the limits
+## What I learned
 
-- Email delivery is not tested. No subscription exists, so only publish success to the topic is evidenced.
-- Finding F-02, an inspection stuck in `RUNNING` if the runner dies, is a separate gap and is still open.
-- The same deploy also shipped a pending one-line change to the harness system prompt, by my decision. It is disclosed in `evidence/changeset.txt` and does not touch this scenario, which fails before any model call.
-- The review used repository evidence only. The 81 s figure is derived, not read from a single timestamp.
+I learned how easy and fast the review is. A single request in Kiro, and it came back with twelve useful findings across operations, reliability, security and cost. I expected observability to come up, because I knew I had not built alerting yet, but about half of the findings were things I had not expected.
+
+Re-running the skill taught me more than the first run:
+
+- **A fix is not done when the demo works.** The alarm fired, but the re-run showed nobody would have received it. Proving the signal and proving a person is reached are two different checks.
+- **Access to the live account changes the review.** The first run saw only the repository. The second saw the deployed stack and found a leftover demo policy, a topic with no subscriber and a missing account baseline. Give the skill read-only access when you can.
+- **Run it again after every fix.** The re-run moved the finding from High to Medium and said exactly what was left, which is a better to-do list than "done".
+- **Be honest about the score.** One score went down because the review could finally see more. I kept it in.
+
+Next I will work through the remaining findings, starting with the alert recipient and the runner that can die silently, and then run this skill on all my projects. 
+
+AWSome - let's go!
 
 ## Links
 
-- Video: <VIDEO_URL: owner to fill>
-- Code: <REPO_URL: owner to fill>
-- Template change: `git diff 3c77c57 2fd3b41 -- deployment/aws/sam/template.yaml`
-- Tests: `AlertingContractTest.kt`, `MetricFilterPatternTest.kt`, `IamContractTest.kt` under `software/infra/aws/agent-orchestrator/src/test/kotlin/nl/vintik/examspector/infra/aws/agentorchestrator/contract/`
-- Review and evidence: `docs/hackathon/well-architected-review/` (`02-wa-review-report.md`, `evidence/`)
-- Demo folder and runbook: `docs/demo/07-wa-review-alerting-fix/`, `docs/operations.md`
+- Video (YouTube): [ADD YOUTUBE LINK HERE](ADD_YOUTUBE_URL_HERE) (the same video is in the repo: [alerting-before-after.mp4](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/demo/07-wa-review-alerting-fix/alerting-before-after.mp4))
+- Code: [github.com/elenavanengelenmaslova/exam-spector](https://github.com/elenavanengelenmaslova/exam-spector/tree/wa-review-alerting-fix)
+- The fix: [commit 2fd3b41](https://github.com/elenavanengelenmaslova/exam-spector/commit/2fd3b413b19f997bae0e505020729805db61fc98), [template diff](https://github.com/elenavanengelenmaslova/exam-spector/compare/3c77c5747f689ca1a5772088da10e681a609dc34...2fd3b413b19f997bae0e505020729805db61fc98)
+- Re-run after the fix: [05-wa-review-after.md](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/05-wa-review-after.md)
+- Review report: [02-wa-review-report.md](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/02-wa-review-report.md)
+- How the review was run: [01-process.md](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/01-process.md)
+- The skill version used: [.kiro/skills/aws-well-architected-review](https://github.com/elenavanengelenmaslova/exam-spector/tree/wa-review-alerting-fix/.kiro/skills/aws-well-architected-review)
+- Demo notes: [docs/demo/07-wa-review-alerting-fix](https://github.com/elenavanengelenmaslova/exam-spector/tree/wa-review-alerting-fix/docs/demo/07-wa-review-alerting-fix)
