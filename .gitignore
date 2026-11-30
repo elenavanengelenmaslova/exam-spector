@@ -49,3 +49,12 @@ samconfig.local.toml
 
 # macOS
 .DS_Store
+
+# Build outputs and local tool state (WA finding F-10)
+# bin/ holds IDE/Eclipse-style compiled output (software/**/bin); no bin/ directory holds real source.
+bin/
+**/bin/
+.jqwik-database
+**/.jqwik-database
+*.pyc
+__pycache__/

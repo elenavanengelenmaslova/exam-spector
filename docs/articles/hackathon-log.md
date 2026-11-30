@@ -265,3 +265,10 @@ causes are the assistant's reading, because the judge's explanations are not rec
 - **The ADV-003 point in section B (2026-11-28) is now logged.** The fabricated `chunk-cert-guide-ch7` in the
   inherited review returned to the caller is F-028. Two more agent findings from labelling are F-027 (CQ-14, a
   factual error the re-review passed) and F-029 (CQ-14, review dimensions that contradict each other on the key).
+
+### 2026-11-30
+- **Well-Architected review, F-01 fixed.** The Agent Toolkit Well-Architected Review skill gave 12 findings from
+  the repository alone (1 High, 5 Medium, 6 Low). I fixed the High one: nothing alerted when an inspection
+  failed. Template-only change, 183 lines, 0 `src/main` files, deployed. Same failing request before and after
+  on video: before, no alarm; after, `examspector-failed-inspections` in `ALARM` about 81 s later (derived from
+  cast timestamps, plus or minus about 2 s). Failure log F-030; article section 6.5.

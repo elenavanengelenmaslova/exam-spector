@@ -5,23 +5,23 @@ coding agent, pick at least one recommendation, implement it for real, and prove
 
 **Status: review done, fix deployed and proven, write-up drafted.** The chosen fix (the High finding F-01, no
 alerting) is implemented in the SAM template (commit `2fd3b41`, 183 lines, no application code) and recorded before and
-after. Submission write-up: [04-submission-writeup.md](04-submission-writeup.md). Video (42.24 s):
-[`alerting-before-after.mp4`](../../demo/07-wa-review-alerting-fix/alerting-before-after.mp4). Spec:
-[`.kiro/specs/07-wa-review-alerting-fix/`](../../../.kiro/specs/07-wa-review-alerting-fix/requirements.md).
+after. Submission write-up: [04-submission-writeup.md](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/04-submission-writeup.md). Video (42.24 s):
+[`alerting-before-after.mp4`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/demo/07-wa-review-alerting-fix/alerting-before-after.mp4). Spec:
+[`.kiro/specs/07-wa-review-alerting-fix/`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/.kiro/specs/07-wa-review-alerting-fix/requirements.md).
 
-**Owner TODO:** fill `VIDEO_URL` and `REPO_URL` in the write-up; fill the install-command TODO in
-[01-process.md](01-process.md).
+**Owner TODO:** fill `VIDEO_URL` in the write-up; fill the install-command TODO in
+[01-process.md](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/01-process.md).
 
 ## Read in this order
 
 | # | File | What it is |
 |---|---|---|
-| 1 | [01-process.md](01-process.md) | How the review was run: Kiro, the skill, the prompt, each gated step, deviations |
-| 2 | [02-wa-review-report.md](02-wa-review-report.md) | The full report: 261 best practices, 57 questions, scorecard, findings, plan |
-| 3 | [03-fix-candidates.md](03-fix-candidates.md) | Candidate fixes, the recommended one, the before/after proof and a video outline |
-| 4 | [04-submission-writeup.md](04-submission-writeup.md) | The submission write-up: what was built, the recommendation, the fix, before and after |
-| - | [measure.sh](measure.sh) | Read-only script that counts the findings in the repo. Run before and after |
-| - | [evidence/before-measure.txt](evidence/before-measure.txt) | The recorded "before" output |
+| 1 | [01-process.md](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/01-process.md) | How the review was run: Kiro, the skill, the prompt, each gated step, deviations |
+| 2 | [02-wa-review-report.md](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/02-wa-review-report.md) | The full report: 261 best practices, 57 questions, scorecard, findings, plan |
+| 3 | [03-fix-candidates.md](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/03-fix-candidates.md) | Candidate fixes, the recommended one, the before/after proof and a video outline |
+| 4 | [04-submission-writeup.md](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/04-submission-writeup.md) | The submission write-up: what was built, the recommendation, the fix, before and after |
+| - | [measure.sh](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/measure.sh) | Read-only script that counts the findings in the repo. Run before and after |
+| - | [evidence/before-measure.txt](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/evidence/before-measure.txt) | The recorded "before" output |
 
 ## The result in one paragraph
 
@@ -48,10 +48,10 @@ Scores use a stated formula (see the report) and exclude `Not Applicable` and `C
 
 | Required | Where it comes from | State |
 |---|---|---|
-| Short write-up: what you built, the recommendation, why, what changed | [04-submission-writeup.md](04-submission-writeup.md) | Drafted; URLs pending |
-| Video of 3 minutes or less showing before and after (ours: as short as the content allows, recorded with the `transparent-demo` skill) | [`alerting-before-after.mp4`](../../demo/07-wa-review-alerting-fix/alerting-before-after.mp4), 42.24 s | Recorded; upload and URL pending |
-| Link to the project or relevant code | This repository, commits `3c77c57` to `2fd3b41` | URL pending |
-| "Run the skill, not a lookalike" | Skill copy in `.kiro/skills/aws-well-architected-review/`, prompt and steps in [01-process.md](01-process.md) | Done; fill the install-command TODO |
+| Short write-up: what you built, the recommendation, why, what changed | [04-submission-writeup.md](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/04-submission-writeup.md) | Drafted; video URL pending |
+| Video of 3 minutes or less showing before and after (ours: as short as the content allows, recorded with the `transparent-demo` skill) | [`alerting-before-after.mp4`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/demo/07-wa-review-alerting-fix/alerting-before-after.mp4), 42.24 s | Recorded; upload and URL pending |
+| Link to the project or relevant code | This repository, commits `3c77c57` to `2fd3b41` | [Repo](https://github.com/elenavanengelenmaslova/exam-spector/tree/wa-review-alerting-fix) |
+| "Run the skill, not a lookalike" | Skill copy in `.kiro/skills/aws-well-architected-review/`, prompt and steps in [01-process.md](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/01-process.md) | Done; fill the install-command TODO |
 
 ### Write-up skeleton (superseded by 04-submission-writeup.md; the old F-02 plan below was not the fix chosen)
 

@@ -97,7 +97,7 @@ this feature.
 - [ ] 9. Record the video (under 3 minutes, shorter if possible) with the `transparent-demo` skill
   - [ ] 9.1 `S0-finding` and `S1-before` were recorded in task 2; write and record `S2-change` after the deploy.
         `S3-after` is recorded in task 8 and must contain command lines identical to `S1-before`.
-  - [-] 9.2 Dry-run `S2-change` without recording; trim until nothing is padded; the sum must stay well under 2:59, with disclosed speed-ups.
+  - [ ] 9.2 Dry-run `S2-change` without recording; trim until nothing is padded; the sum must stay well under 2:59, with disclosed speed-ups.
   - [ ] 9.3 Kiro records `S2-change` with the `transparent-demo` skill (credentials loaded inline);
         `scan.sh` must pass before any render or publish.
   - [ ] 9.4 Assemble: S0, S1, S2, S3, S4 (title card from the measured numbers). Check total length is under

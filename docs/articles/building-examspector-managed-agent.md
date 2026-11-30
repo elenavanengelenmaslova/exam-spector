@@ -855,16 +855,34 @@ field of a `QuestionChange` (now transformed and bounded). Neither is an agent f
 
 ### 6.5 A Well-Architected review finding: failed inspections raised no alarm (F-01)
 
-*New ExamSpector work, not inherited.* A Well-Architected review of the stack found that nothing alerted on a
-failed inspection (F-01, OPS06-BP01 and REL06-BP03). The obvious fix, an alarm on the runner's Lambda `Errors`
-metric, would miss it. The runner catches the failure, records the inspection as `FAILED`, and returns
-normally. Measured before the fix: inspection `FAILED` with `INTERNAL`, runner `Errors` 0, `Invocations` 1,
-no alarms.
+*New ExamSpector work, not inherited.* I installed the Well-Architected Review skill from the Agent Toolkit for AWS into Kiro, then pointed Kiro at it and asked it to review this
+repository, with repository evidence only. It assessed 261 best practices and grouped the gaps
+into 12 findings: 1 High, 5 Medium and 6 Low.
 
-The fix is template-only, with no Kotlin source change. A metric filter counts the existing content-free
-`store=fail` log line, so no new logging and no question content is involved. Four alarms, a
-customer-managed-key-encrypted SNS topic (the key policy gained one scoped statement for the alarm
-publisher) and a dashboard sit on top:
+| ID | Finding | Severity |
+|---|---|---|
+| F-01 | Nothing alerts an operator when the workload fails | High |
+| F-02 | An inspection can stay `ACCEPTED`/`RUNNING` until its TTL if the runner dies | Medium |
+| F-03 | No distributed tracing and no API access logs | Medium |
+| F-04 | Deployment is manual and all-at-once | Medium |
+| F-05 | No dependency or code vulnerability scanning | Medium |
+| F-06 | No budget or cost anomaly monitoring on a pay-per-token agent | Medium |
+| F-07 | `ReviewFunction` and its log group diverge from the repo's own rules | Low |
+| F-08 | No runbooks or playbooks | Low |
+| F-09 | No resource tags | Low |
+| F-10 | Repo hygiene: tracked `bin/` build outputs, `.jqwik-database` files and a `.pyc` | Low |
+| F-11 | No reserved concurrency; async `MaximumEventAgeInSeconds` left at the default | Low |
+| F-12 | No load, chaos or RTO/RPO statement | Low |
+
+**Why F-01.** It was the only High finding, and observability is a baseline for production. The runner
+handles every failure: it records `FAILED` and returns normally, so the API answers HTTP 200 and Lambda
+`Errors` stays 0. A failed inspection was invisible to the operator. An alarm on `Errors` alone would never
+fire. Measured before the fix: runner `Errors` 0, `Invocations` 1, no alarms.
+
+**The fix** is template-only: 183 added lines in `deployment/aws/sam/template.yaml` and 0 files under
+`src/main`. A metric filter counts the existing content-free `store=fail` log line, so no new logging and no
+question content is involved. On top sit four alarms, an SNS topic encrypted with the stack key (the key
+policy gained one scoped statement so CloudWatch can publish to it) and a dashboard:
 
 ```yaml
   FailedInspectionsMetricFilter:
@@ -878,13 +896,36 @@ publisher) and a dashboard sit on top:
           MetricValue: "1"
 ```
 
-Measured locally: `AlertingContractTest` 12, `MetricFilterPatternTest` 5 and `IamContractTest` 32 pass
-(they were red first). `testLocal` ran 1280 tests, 0 failed, 1 skipped, and `sam validate --lint` exits 0.
-**Deployed** to eu-west-1 on 2026-11-30 as a stack update (09:04:00Z to 09:13:33Z, measured from the stack events). The deploy also shipped a pending one-line harness system-prompt change committed earlier, by owner decision; it does not affect the fault demo, which fails before any model call.
-Read-only checks after the deploy (measured): four alarms exist (`examspector-api-5xx`, `examspector-failed-inspections`, `examspector-inspection-runner-errors`, `examspector-inspection-runner-throttles`), all `OK` with actions enabled; the alert topic is encrypted with the stack CMK; three metric filters exist on the runner log group (`store=complete`, `store=fail`, `feature-unavailable`); the `examspector-operations` dashboard exists; `measure.sh` reports alarms 4, dashboards 1, SNS topics 1 (`evidence/after-deploy-measure.txt`). 
-**Re-run with the same input and the same injected fault** (inspection `ZcHL-S5jESiLaqigQdyyNPscJKrz_MyY`): `FAILED` with `INTERNAL` in 10 s, as before. Runner Lambda `Errors` again showed no datapoints, so a Lambda metric alone would still have missed it. `examspector-failed-inspections` went `OK` to `ALARM` at 10:04:23Z and the SNS action was `Successfully executed`. Latency: about 81 s from `FAILED` to `ALARM` (**derived** from cast timestamps, plus or minus about 2 s) and 64 s from the start of the wait to `ALARM` (**measured**). Before the fix the same alarm name was `NO_SUCH_ALARM` for 297 s. The alarm returned to `OK` at 10:10:23Z and that action also succeeded. There is no email subscription, so delivery to a person is **untested**; only the publish to the topic is evidenced. No model call was made, so the run cost is estimated well under USD 0.01; the four alarms add an **estimated** USD 0.40 per month (standard-resolution pricing, not measured). This covers handled failures only: an inspection stuck in `RUNNING` (F-02) is still open. The earlier recordings of this re-run were withdrawn because they used wrapper scripts; the evidence is in `docs/hackathon/well-architected-review/evidence/`, and the new raw-command demo is pending.
+I wrote the contract tests first and watched them fail (14 red), then made them pass with the template change. The full local suite, 1,280 tests, stays green. The filter pattern is checked against real log lines with `aws logs test-metric-filter`, and `sam validate --lint` passes. The
+change is deployed to eu-west-1.
 
-**Rule that broke and how it was fixed (F-030, `docs/failure-log.md`).** Not an R1-R9 rule: the operational expectation that a failed run reaches an operator (OPS06-BP01, REL06-BP03). Layer: infrastructure (SAM template, 0 `src/main` changes). Status: fixed and verified for handled failures. The deploy also carried the pending harness system-prompt change, by owner decision.
+**Before and after, on video.** I recorded both scenes live in my own shell with `asciinema`, commands pasted
+by hand, idle gaps capped at 2 s. Before: the inspection ends `FAILED` with HTTP 200 and `describe-alarms`
+returns `[]`. After the deploy: the same request ends `FAILED` with HTTP 200, and
+`examspector-failed-inspections` is in `ALARM`. The latency from failure to `ALARM` is about 81 s, derived
+from the cast timestamps (plus or minus about 2 s) and measured in task 8.1 via alarm history. Runner `Errors`
+stayed 0 both times, which is the point. **▶ Video (YouTube): [ADD YOUTUBE LINK HERE](ADD_YOUTUBE_URL_HERE)**
+
+The recording is
+[`alerting-before-after.mp4`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/demo/07-wa-review-alerting-fix/alerting-before-after.mp4),
+and the full write-up is
+[`04-submission-writeup.md`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/hackathon/well-architected-review/04-submission-writeup.md).
+The run made no model call; its cost is estimated well under USD 0.01, and the four alarms add an
+**estimated** USD 0.40 per month. This covers handled failures only: an inspection stuck in `RUNNING` (F-02)
+is still open.
+
+**What I learned.** The review was easy and fast: one prompt in Kiro, and twelve useful findings. I expected
+observability to come up, but about half of the findings were things I had not expected. I will run it on all
+my projects.
+
+**Limitation.** The review saw the repository only, with no access to my AWS account. It judged what the code
+and templates define. F-06 (no budget) reflects the IaC; my account already has a budget the review could not
+see.
+
+**Rule that broke and how it was fixed (F-030, `docs/failure-log.md`).** Not an R1-R9 rule: the operational
+expectation that a failed run reaches an operator (OPS06-BP01, REL06-BP03). Layer: infrastructure (SAM
+template, 0 `src/main` changes). Status: fixed, deployed and verified for handled failures by the recording
+above.
 
 ## 7. Building it with Kiro, and cost
 

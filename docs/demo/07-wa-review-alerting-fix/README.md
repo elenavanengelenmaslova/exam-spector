@@ -1,14 +1,14 @@
 # Feature demo: 07 Alerting for failed inspections (F-01)
 
-Spec: [`.kiro/specs/07-wa-review-alerting-fix/`](../../../.kiro/specs/07-wa-review-alerting-fix/). Final video:
-[`alerting-before-after.mp4`](alerting-before-after.mp4), **42.24 s** = `before.mp4` 17.2 s + middle screen 10.1 s +
+Spec: [`.kiro/specs/07-wa-review-alerting-fix/`](https://github.com/elenavanengelenmaslova/exam-spector/tree/wa-review-alerting-fix/.kiro/specs/07-wa-review-alerting-fix). Final video:
+[`alerting-before-after.mp4`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/demo/07-wa-review-alerting-fix/alerting-before-after.mp4), **42.24 s** = `before.mp4` 17.2 s + middle screen 10.1 s +
 `after.mp4` 17.54 s.
 
 ## How it was recorded
 
 The owner recorded both scenes live in their own zsh with `asciinema` (`--idle-time-limit 2`, so idle gaps are capped
-at 2 s). Commands were pasted by hand. There is no driver script and no fast-forward. Casts: [`before.cast`](before.cast),
-[`after.cast`](after.cast). Exact commands: [`RECORDING.md`](RECORDING.md).
+at 2 s). Commands were pasted by hand. There is no driver script and no fast-forward. Casts: [`before.cast`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/demo/07-wa-review-alerting-fix/before.cast),
+[`after.cast`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/demo/07-wa-review-alerting-fix/after.cast). Exact commands: [`RECORDING.md`](https://github.com/elenavanengelenmaslova/exam-spector/blob/wa-review-alerting-fix/docs/demo/07-wa-review-alerting-fix/RECORDING.md).
 
 ## What the video shows, in order
 
