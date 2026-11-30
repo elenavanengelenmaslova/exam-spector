@@ -225,6 +225,69 @@ class IamContractTest {
         assertTrue(violations(t).any { "wildcard" in it })
     }
 
+    @Test
+    fun `the stack key allows CloudWatch alarms to the alert topic, scoped to this account and examspector alarms`() {
+        val keyStatements = collect(template).filter { it.kind == Kind.KEY }
+        val stmt = keyStatements.singleOrNull { it.sid == CLOUDWATCH_KEY_SID }
+        assertTrue(stmt != null, "StackKmsKey must carry a statement with Sid $CLOUDWATCH_KEY_SID")
+        assertEquals("StackKmsKey", stmt.owner)
+        assertTrue(stmt.allow)
+        assertEquals(listOf(CLOUDWATCH_SERVICE), principalServices(stmt))
+        assertEquals(CLOUDWATCH_KEY_ACTIONS, stmt.actions.map(String::lowercase).toSet())
+        assertEquals(listOf("*"), stmt.resources)
+        assertEquals(listOf("AWS::AccountId"), conditionValue(stmt, "StringEquals", "aws:SourceAccount"))
+        assertEquals(listOf(CLOUDWATCH_SOURCE_ARN), conditionValue(stmt, "ArnLike", "aws:SourceArn"))
+        assertEquals(emptyList(), cloudWatchKeyStatementViolations(keyStatements))
+    }
+
+    private fun cloudWatchStatement(sid: String = CLOUDWATCH_KEY_SID, withConditions: Boolean = true): Stmt = Stmt(
+        owner = "StackKmsKey",
+        kind = Kind.KEY,
+        sid = sid,
+        raw = buildMap {
+            put("Sid", sid)
+            put("Effect", "Allow")
+            put("Principal", mapOf("Service" to CLOUDWATCH_SERVICE))
+            put("Action", listOf("kms:Decrypt", "kms:GenerateDataKey*"))
+            put("Resource", "*")
+            if (withConditions) {
+                put("Condition", mapOf(
+                    "StringEquals" to mapOf("aws:SourceAccount" to "AWS::AccountId"),
+                    "ArnLike" to mapOf("aws:SourceArn" to CLOUDWATCH_SOURCE_ARN),
+                ))
+            }
+        },
+    )
+
+    @Test
+    fun `control - a correctly scoped synthetic CloudWatch statement is accepted by the checker`() {
+        assertEquals(emptyList(), cloudWatchKeyStatementViolations(listOf(cloudWatchStatement())))
+    }
+
+    @Test
+    fun `negative control - a CloudWatch statement without the scope conditions is detected even with the right Sid`() {
+        val v = cloudWatchKeyStatementViolations(listOf(cloudWatchStatement(withConditions = false)))
+        assertTrue(v.any { "aws:SourceAccount" in it }, v.toString())
+        assertTrue(v.any { "aws:SourceArn" in it }, v.toString())
+    }
+
+    @Test
+    fun `negative control - a CloudWatch statement with a different Sid is detected`() {
+        val v = cloudWatchKeyStatementViolations(listOf(cloudWatchStatement(sid = "SomethingElse")))
+        assertTrue(v.any { "Sid" in it }, v.toString())
+    }
+
+    @Test
+    fun `negative control - an unscoped CloudWatch key statement injected into the real template is detected`() {
+        val t = mutate { root ->
+            @Suppress("UNCHECKED_CAST")
+            val key = SamTemplate.properties(root, "StackKmsKey")["KeyPolicy"] as Map<String, Any?>
+            @Suppress("UNCHECKED_CAST")
+            (key["Statement"] as MutableList<Any?>) += cloudWatchStatement(sid = "Unscoped", withConditions = false).raw
+        }
+        assertTrue(violations(t).any { "cloudwatch" in it }, violations(t).toString())
+    }
+
     // ── model ────────────────────────────────────────────────────────────────────────────────────
 
     private enum class Kind { POLICY, TRUST, KEY }
@@ -268,6 +331,18 @@ class IamContractTest {
             ),
         )
         val ALLOWED_WILDCARDS = ALLOWED_WILDCARD_SHAPES.keys
+
+        /**
+         * The one additional key-policy statement that may name `cloudwatch.amazonaws.com` (spec 07, design section 3):
+         * it lets alarms publish to the encrypted alert topic. It is allowed by Sid AND by exact scope, so an
+         * unscoped statement carrying the right Sid is still a violation. Its `Resource: "*"` means "this key"
+         * (mandatory in a key policy), so it is not part of [ALLOWED_WILDCARDS].
+         */
+        const val CLOUDWATCH_KEY_SID = "CloudWatchAlarmsToAlertTopic"
+        const val CLOUDWATCH_SERVICE = "cloudwatch.amazonaws.com"
+        val CLOUDWATCH_KEY_ACTIONS = setOf("kms:decrypt", "kms:generatedatakey*")
+        const val CLOUDWATCH_SOURCE_ARN =
+            "arn:\${AWS::Partition}:cloudwatch:\${AWS::Region}:\${AWS::AccountId}:alarm:examspector-*"
 
         val TOOL_ROLES = mapOf(
             "review_question" to "ReviewQuestionFunctionRole",
@@ -456,6 +531,30 @@ class IamContractTest {
             return problems
         }
 
+        /** The value of one condition key under one operator, flattened (CloudFormation intrinsics already resolved to scalars). */
+        private fun conditionValue(s: Stmt, operator: String, key: String): List<String> =
+            flat(((s.raw["Condition"] as? Map<*, *>)?.get(operator) as? Map<*, *>)?.get(key))
+
+        /**
+         * Every key-policy statement that names the CloudWatch service must be the one allowed statement, exactly:
+         * right Sid, the service as the only principal, the two actions, Resource "*", and both conditions with
+         * the alarm ARN limited to `examspector-*`.
+         */
+        fun cloudWatchKeyStatementViolations(statements: List<Stmt>): List<String> =
+            statements.filter { it.kind == Kind.KEY && CLOUDWATCH_SERVICE in principalServices(it) }.flatMap { s ->
+                buildList {
+                    if (s.sid != CLOUDWATCH_KEY_SID) add("${s.id}: cloudwatch.amazonaws.com key statement must have Sid $CLOUDWATCH_KEY_SID")
+                    if (!s.allow || principalServices(s) != listOf(CLOUDWATCH_SERVICE) ||
+                        (s.principal as? Map<*, *>)?.keys?.map(Any?::toString) != listOf("Service")
+                    ) add("${s.id}: cloudwatch key statement principal must be exactly the service $CLOUDWATCH_SERVICE")
+                    if (s.actions.map(String::lowercase).toSet() != CLOUDWATCH_KEY_ACTIONS) add("${s.id}: cloudwatch key statement actions must be exactly kms:Decrypt and kms:GenerateDataKey*")
+                    if (s.resources != listOf("*") || s.hasNotAction) add("${s.id}: cloudwatch key statement Resource must be exactly \"*\"")
+                    if (conditionValue(s, "StringEquals", "aws:SourceAccount") != listOf("AWS::AccountId")) add("${s.id}: cloudwatch key statement missing StringEquals aws:SourceAccount = AWS::AccountId")
+                    if (conditionValue(s, "ArnLike", "aws:SourceArn") != listOf(CLOUDWATCH_SOURCE_ARN)) add("${s.id}: cloudwatch key statement aws:SourceArn must be limited to examspector-* alarms")
+                    if (s.conditionKeys.size != 2) add("${s.id}: cloudwatch key statement must carry exactly the two scope conditions")
+                }
+            }
+
         fun kmsViolations(template: Map<String, Any?>): List<String> =
             collect(template).filter { it.kind == Kind.POLICY && it.allow && it.actions.any { a -> a.lowercase().startsWith("kms:") } }
                 .filter { "kms:ViaService" !in it.conditionKeys }
@@ -492,6 +591,7 @@ class IamContractTest {
             all.filter { it.owner == "HarnessExecutionRole" && it.kind == Kind.TRUST }.forEach { s ->
                 if (principalServices(s) != listOf("bedrock-agentcore.amazonaws.com")) problems += "HarnessExecutionRole: trust must name only bedrock-agentcore.amazonaws.com"
             }
+            problems += cloudWatchKeyStatementViolations(all)
             problems += harnessModelViolations(template)
             problems += toolRoleViolations(template)
             problems += permissionViolations(template)

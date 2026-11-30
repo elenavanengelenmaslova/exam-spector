@@ -178,3 +178,31 @@ Follow-up (mandatory):
     prompt deploy.
   - Task 8.5: the F-030 failure-log update must mention it.
 ==============================================================================================================
+
+==============================================================================================================
+Rollback changeset for the raw demo (task 9.1) - CREATED, NOT EXECUTED
+==============================================================================================================
+Changeset: samcli-deploy1796044450 (stack exam-spector, eu-west-1)
+Template: `git show 3c77c57:deployment/aws/sam/template.yaml` (temporary template.before.yaml, deleted afterwards;
+  not staged, git status clean of it). Created with sam deploy --no-execute-changeset; execution is the owner's step.
+Method: describe-change-set projected to Action, LogicalResourceId, ResourceType, Replacement, Details Evaluation/Target.
+No property values printed.
+
+Counts: 9 Remove/None, 77 Modify/False, 9 Modify/Conditional, 0 Add, 0 Replacement=True.
+
+| Action | Resource(s)                                                              | Type                  | Replacement | Evaluation |
+|--------|--------------------------------------------------------------------------|-----------------------|-------------|------------|
+| Remove | AlertTopic                                                               | SNS::Topic            | None        | n/a        |
+| Remove | FailedInspectionsAlarm, RunnerErrorsAlarm, RunnerThrottlesAlarm,         | CloudWatch::Alarm     | None        | n/a        |
+|        | ApiServerErrorsAlarm                                                     |                       |             |            |
+| Remove | FailedInspectionsMetricFilter, CompletedInspectionsMetricFilter,         | Logs::MetricFilter    | None        | n/a        |
+|        | FeatureUnavailableMetricFilter                                           |                       |             |            |
+| Remove | OperationsDashboard                                                      | CloudWatch::Dashboard | None        | n/a        |
+| Modify | StackKmsKey (KeyPolicy)                                                  | KMS::Key              | False       | Static     |
+| Modify | 85 other resources (cascade)                                             | various               | False/Cond. | Dynamic    |
+
+Static changes: only StackKmsKey KeyPolicy. No Static change to ExamSpectorHarness SystemPrompt (the prompt text in
+3c77c57 equals the deployed one, since the 7.2 deploy) and no Lambda Code change. No Replacement=True.
+Conclusion: matches the expectation exactly (alerting resources removed, key statement reverted, Dynamic cascades only).
+Safe for the owner to execute. After execution the alarm count must be 0, and the stack must be rolled forward again
+with ./deploy.sh --skip-build --yes before the AFTER recording ends.

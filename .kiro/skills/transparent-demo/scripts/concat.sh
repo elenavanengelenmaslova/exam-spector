@@ -42,6 +42,14 @@ if [[ "${DEMO_REPLACE:-0}" != 1 && -e "$dir/$out_name.mp4" ]]; then
   echo "concat: $dir/$out_name.mp4 is already published; set DEMO_REPLACE=1 to replace it" >&2
   exit 2
 fi
+min_seconds="${DEMO_MIN_SECONDS:-5}"
+for nm in "$before" "$after"; do
+  d="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$dir/$nm.mp4")"
+  awk -v d="$d" -v m="$min_seconds" 'BEGIN { exit !(d >= m) }' || {
+    echo "concat: $dir/$nm.mp4 is only ${d} s (minimum $min_seconds s); it looks like a refused or aborted recording. Not joining." >&2
+    exit 2
+  }
+done
 size="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$dir/$before.mp4")"
 w="${size%x*}"
 h="${size#*x}"

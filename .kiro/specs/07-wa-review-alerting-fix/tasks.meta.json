@@ -658,6 +658,11 @@
         "executionId": "dc715209-3fb4-4253-917f-e0f70a6e998a",
         "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
         "timestamp": 1796038345673
+      },
+      {
+        "executionId": "1731b5d5-3fab-4559-8c45-5b650d678086",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796064330856
       }
     ],
     "9.2 Dry-run `S2-change` without recording; trim until nothing is padded; the sum must stay well under 2:59, with disclosed speed-ups.": [
@@ -665,6 +670,31 @@
         "executionId": "cdf38c2a-e072-41fc-8476-8d388465d505",
         "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
         "timestamp": 1796019903174
+      },
+      {
+        "executionId": "fba13f47-5553-4359-9d94-42a1d403f6e3",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796064701394
+      },
+      {
+        "executionId": "f84bc4cb-28d8-4ab7-8f99-b553d240bfe7",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796065504619
+      },
+      {
+        "executionId": "837358e5-ecac-4211-957c-bc7c2d8a45f4",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796066321517
+      },
+      {
+        "executionId": "61424d5c-cdc2-442c-9b1e-818a5a953eff",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796068510706
+      },
+      {
+        "executionId": "ffd00658-2a79-409c-9bbd-26b1e0ae04fa",
+        "chatSessionId": "sess_182e1c6c-a8d2-42ff-8514-a18ed262a6a6",
+        "timestamp": 1796071096315
       }
     ],
     "9.3 Kiro records `S2-change` with the `transparent-demo` skill (credentials loaded inline);": [

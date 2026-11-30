@@ -39,9 +39,13 @@ Install on macOS: `brew install asciinema agg ffmpeg jq`. Check versions with `a
 All four live in `.kiro/skills/transparent-demo/scripts/`.
 
 - **`run.sh <plan>`** is the driver.
+  - A refusal (any rule below, or missing credentials) happens before any command runs, prints `demo-run: refusing ...`
+    and exits with the distinct status **3**. `record.sh` treats status 3 as "nothing ran": it prints the refusal,
+    renders and publishes nothing, and exits 3. `concat.sh` refuses any input shorter than `DEMO_MIN_SECONDS`
+    (default 5 s), which catches refused or aborted clips.
   - It reads a plan file. A `# ...` line is narration (optional, at most one short line per step, never two in a
     row, up to 110 characters); every other line is a command; `@ff <command>` is a fast-forwarded command.
-  - It prints each command exactly as written, then `eval`s that same text, so the command on screen is the one that ran.
+  - It prints each command exactly as written, then `eval`s that same text, so the command on screen is the one that ran. Commands are shown pasted, never typed: the whole line at once, a short pause, then it runs (typing animation looks generated).
   - The screen is lean: the plan and its SHA-256 are **not** shown by default (publish them next to the video;
     `DEMO_SHOW_PLAN=1` shows them). `DEMO_PAUSE` (default 1 s) is the pause after narration and commands.
   - It refuses, before running anything, any line that could print credentials or the environment: `env`, `set`,
@@ -165,7 +169,11 @@ proposes and records its demo:
 
    `run.sh` checks that every variable the plan references is set and refuses otherwise.
 
-4. **Record, scan, render, publish**, once:
+4. **Record, scan, render, publish**, once. **Prevent sleep while recording**: on macOS start the recorder as
+   `caffeinate -dimsu bash .kiro/skills/transparent-demo/scripts/record.sh ...`, keep the lid open and the power
+   connected. A laptop sleep or network stall can break a scene silently. A fast-forward label that shows a real
+   duration far above the command's own (for example `sleep 10` labelled `real 15m21s`) means the run was disturbed:
+   do not publish it, keep it out of the repository as an attempt, and redo the scene.
 
    ```bash
    bash .kiro/skills/transparent-demo/scripts/record.sh <feature> <scene> [before|after]

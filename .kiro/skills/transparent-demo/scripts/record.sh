@@ -47,7 +47,8 @@ dir="docs/demo/$feature"
 plan="$dir/$name.plan"
 [[ -f "$plan" ]] || { echo "record: write the plan first: $plan" >&2; exit 2; }
 
-commands_of() { grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$1" || true; }
+# The deploy step and the alarm wait exist only in the after plan; every other command line must match.
+commands_of() { grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' -e '^@ff \./deploy\.sh ' -e '^@ff aws [a-z0-9-]* wait ' "$1" || true; }
 if [[ "$phase" == after && -f "$dir/$scene-before.plan" ]]; then
   if ! diff <(commands_of "$dir/$scene-before.plan") <(commands_of "$plan") >/dev/null; then
     echo "record: $plan does not run the same commands as $dir/$scene-before.plan (only '#' narration may differ):" >&2
@@ -77,6 +78,14 @@ cast="$out/$name.cast"
 asciinema rec --headless --window-size "${DEMO_SIZE:-120x40}" --idle-time-limit 3 --overwrite --quiet \
   --command "bash $driver $plan" "$cast"
 status="$(tail -n 1 "$cast" | jq -r 'if .[1] == "x" then .[2] else "unknown" end' 2>/dev/null || echo unknown)"
+if [[ "$status" == 3 ]]; then
+  # run.sh refused the plan before running any command: there is nothing to render or publish.
+  asciinema convert --overwrite -f txt "$cast" "$out/$name.refused.txt" >/dev/null 2>&1 || true
+  echo "record: run.sh REFUSED the plan before running anything; nothing rendered, nothing published:" >&2
+  grep 'demo-run:' "$out/$name.refused.txt" >&2 || true
+  rm -f "$cast" "$out/$name.refused.txt"
+  exit 3
+fi
 echo "== demo exit status: $status (a non-zero status is part of the real result; never hide it)"
 # The ONLY edit ever made to a cast: the documented, on-screen-disclosed fast-forward compression.
 #   run.sh brackets each "@ff" step with non-printing markers (OSC 777 demo-ff begin/end). The events between a begin

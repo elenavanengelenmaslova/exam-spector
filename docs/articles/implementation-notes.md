@@ -331,3 +331,18 @@ SDK pin has moved to 1.9.38.
   dimension names are not in the prompt (F-009, inherited, ~49% of review-tool tokens), revalidation runs without
   the stored exam context (F-011), and the Guardrail flagged nothing on the injection input in DETECT mode (F-014).
 - New fixture `live-spans/demo-01-wrong-key-repaired-post-fix.json` and `PostFixLiveSpanShapeTest` (passing).
+## WA review F-01: alerting on handled failures, spec 07 (deployed 2026-11-30, verified: alarm latency measured)
+- Decision (design.md section 2): a CloudWatch Logs metric filter on the existing content-free `store=fail` line.
+  Rejected: Lambda `Errors` alone (the runner catches, records `FAILED` and returns normally, so `Errors` stays 0;
+  measured before: Invocations 1, Errors 0, no alarms), EMF (needs a code change and a log-format change
+  (slf4j-simple prefixes each line, so a JSON line needs a separate writer)), `PutMetricData` (adds an SDK
+  dependency and a `Resource: "*"` IAM grant (cloudwatch:PutMetricData takes no resource ARN), which the
+  least-privilege rule forbids), and a Lambda failure destination (also silent for handled failures; belongs
+  to F-02).
+- Trade-offs: the filter pattern is coupled to the log text, so `MetricFilterPatternTest` pins it against
+  sample lines; the metric is only as good as the log line. Template-only, zero `src/main` changes.
+- Gotcha: CloudWatch alarms cannot publish to an SNS topic encrypted with an AWS-managed key, hence the stack
+  CMK plus a scoped key-policy statement. Without that statement, silent delivery failure is the expected
+  symptom, not yet observed (the deployed topic is CMK-encrypted; delivery is untested until task 8).
+- Measured: AlertingContractTest 12, MetricFilterPatternTest 5, IamContractTest 32, all green; testLocal 1280
+  tests, 0 failed, 1 skipped; `sam validate --lint` exit 0. Deployed to eu-west-1 on 2026-11-30 (stack update 09:04:00Z to 09:13:33Z, from stack events), together with a pending one-line harness system-prompt change committed earlier, by owner decision (no effect on the fault demo, which fails before any model call). Read-only checks: 4 alarms all `OK`, topic CMK-encrypted, 3 metric filters, dashboard present, `measure.sh` alarms 4 / SNS topics 1. Re-run (inspection `ZcHL-S5jESiLaqigQdyyNPscJKrz_MyY`, same input and fault): `FAILED`/`INTERNAL` in 10 s, `examspector-failed-inspections` `OK` to `ALARM` at 10:04:23Z with the SNS action `Successfully executed`; `FAILED` to `ALARM` about 81 s (derived, plus or minus about 2 s), wait start to `ALARM` 64 s (measured); `ALARM` to `OK` at 10:10:23Z. Runner Lambda `Errors` still no datapoints. No email subscription, so human delivery is untested. The "SNS delivery untested until task 8" remark above is resolved for the publish only (the CMK key-policy statement works for the CloudWatch publish).

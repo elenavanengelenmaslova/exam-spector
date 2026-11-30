@@ -23,6 +23,9 @@
 #
 # The plan and its SHA-256 are NOT shown on screen by default (they are published next to the video);
 # DEMO_SHOW_PLAN=1 shows them. DEMO_PAUSE (seconds, default 1) is the pause after narration and after commands.
+# DEMO_VALIDATE_ONLY=1 runs every refusal and variable check, then exits 0 without executing anything (never copy
+# run.sh elsewhere to check a plan). Combine with DEMO_REQUIRE_AWS=0 to skip the credentials check.
+# Exit status 3 means the plan was refused before any command ran; nothing was executed.
 # A failing command is shown with its exit status and stops the demo.
 set -uo pipefail
 plan="${1:?usage: run.sh <plan-file>}"
@@ -39,7 +42,9 @@ ffdeploy='^\./deploy\.sh[^;|&<>`$]* > /tmp/[^[:space:];|&<>]+ 2>&1; echo "deploy
 ffwait='^aws [a-z0-9-]+ wait [^;|&<>`]*$'
 ffsleep='^sleep [0-9]+$'
 
-fail() { echo "demo-run: refusing $plan line $1: $2" >&2; exit 2; }
+# A refusal (before any command ran) prints "demo-run: refusing ..." and exits with the distinct status 3, so
+# record.sh can tell "nothing was run" from a command that failed during the demo.
+fail() { echo "demo-run: refusing $plan line $1: $2" >&2; exit 3; }
 
 assigned=" "
 n=0
@@ -83,6 +88,10 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     fi
   fi
   # Variables: every uppercase $NAME / ${NAME} must be set already, or assigned by an earlier plan line.
+  # A NAME=$(...) at the start of the line counts as assigned for the rest of that same line.
+  if [[ "$cmd" =~ ^([A-Z_][A-Z0-9_]*)= ]]; then
+    assigned+="${BASH_REMATCH[1]} "
+  fi
   rest="$cmd"
   while [[ "$rest" =~ \$\{?([A-Z_][A-Z0-9_]*) ]]; do
     name="${BASH_REMATCH[1]}"
@@ -91,21 +100,22 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     fi
     rest="${rest#*"${BASH_REMATCH[0]}"}"
   done
-  if [[ "$cmd" =~ ^([A-Z_][A-Z0-9_]*)= ]]; then
-    assigned+="${BASH_REMATCH[1]} "
-  fi
 done < "$plan"
 
 if [[ "${DEMO_REQUIRE_AWS:-1}" == "1" ]]; then
   for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
-    [[ -n "${!v:-}" ]] || { echo "demo-run: $v is not set; load credentials before recording" >&2; exit 2; }
+    [[ -n "${!v:-}" ]] || { echo "demo-run: refusing $plan: $v is not set; load credentials before recording" >&2; exit 3; }
   done
 fi
 
+if [[ "${DEMO_VALIDATE_ONLY:-0}" == "1" ]]; then
+  echo "demo-run: plan OK (validate only: $n lines checked, nothing executed)"
+  exit 0
+fi
+# Commands are shown as if pasted, never typed: the whole line at once, then a short pause, then it runs.
 type_line() {
-  local s="$1" i
-  for ((i = 0; i < ${#s}; i++)); do printf '%s' "${s:i:1}"; sleep 0.015; done
-  printf '\n'
+  printf '%s\n' "$1"
+  sleep "${DEMO_PASTE_PAUSE:-0.6}"
 }
 show_and_run() {
   printf '\033[1;32m$\033[0m '

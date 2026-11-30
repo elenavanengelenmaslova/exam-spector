@@ -120,3 +120,30 @@ Changed for reasons outside the F-01 counts:
   dirty files ........... 15 -> 42 (working-tree count, not a finding metric; includes unrelated spec-06
                           citation-fix work, spec-05/07 files, and WA review documents/evidence, not only this spec)
 Scan of after-measure.txt for 12-digit ids, ARNs and hosts: none found.
+
+== Task 9.1 final demo recording ==
+Documentation only; no AWS calls were made for this entry. Source: docs/demo/07-wa-review-alerting-fix/ (raw-before.md, raw-after.md, README.md); transcripts are kept outside the repository.
+Recorded 2026-11-30 (cast file times about 19:38 and 19:41 CET). scan.sh passed on both scenes (session-token literal check skipped: not set).
+Files: raw-before.{plan,mp4,cast} 20.76 s; raw-after.{plan,mp4,cast} 24.78 s; alerting-before-after.mp4 45.84 s = 20.76 + 2.52 ("AFTER FIX" card) + 24.78 (budget 179 s).
+Plan SHA-256: raw-before.plan c5d8b73b64f79c67a0ec8772bbbdcb97ab1733d75fcc2e7060da16f4a7064e4f
+              raw-after.plan  c74b4cb778b5fb8dcaf491712c0d622435bfc2362ce79541d600822f094872c8
+Before (stack rolled back to 3c77c57, no alarms):
+  POST /v1/inspections: {"inspectionId":"osdGG8w0VvrNzJ0jClO9MtN6KLiose9L","status":"ACCEPTED"}  HTTP 202
+  sleep 15: (fast-forwarded: real 15s)
+  GET: "status":"FAILED","failureReason":"INTERNAL"  HTTP 200
+  describe-alarms (prefix examspector): no lines; length(MetricAlarms) = 0
+After (alerting template deployed on camera):
+  deploy exit 0 (fast-forwarded: real 2m09s)
+  POST /v1/inspections: {"inspectionId":"FVzWVJSopHDNsol8AEZqDIOndCzcFh6Q","status":"ACCEPTED"}  HTTP 202
+  sleep 15: (fast-forwarded: real 15s)
+  GET: "status":"FAILED","failureReason":"INTERNAL"  HTTP 200
+  wait alarm-exists examspector-failed-inspections ALARM: (fast-forwarded: real 37s)
+  describe-alarms: examspector-api-5xx OK; examspector-failed-inspections ALARM;
+    examspector-inspection-runner-errors INSUFFICIENT_DATA; examspector-inspection-runner-throttles INSUFFICIENT_DATA
+  length(MetricAlarms) = 4
+Context (not in the video): the fault was a deny-only inline policy examspector-demo-fault (scripts/wa-demo/deny-harness.json) on
+  examspector-inspection-runner-role, attached off camera before recording, so the runner lost permission to call the agent harness.
+  The API is asynchronous: a failed inspection is a 200 with status FAILED and the Lambda does not error; that is the finding.
+Cost (estimated): no model call; well under USD 0.01 per scene.
+Not shown: notification delivery (no email subscription is configured; the video shows alarm state only); the time from FAILED to ALARM
+  (the 37 s wait starts after the GET; the measured latency figure is ~81 s from task 8.1).
