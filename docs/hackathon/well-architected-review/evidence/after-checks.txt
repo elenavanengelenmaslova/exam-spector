@@ -1,0 +1,122 @@
+## Task 5.7: sam validate --lint
+Command: sam validate --lint   (cwd: deployment/aws/sam/)
+Date (UTC): 2026-11-30T08:35:52Z
+Output:
+/Users/e.maslova/Kiro/exam-spector/deployment/aws/sam/template.yaml is a valid SAM Template
+Exit code: 0
+Warnings: none (no W2530 or other warnings emitted)
+Result: PASS
+
+## Task 5.8: new tests green, then testLocal green
+Date (UTC): 2026-11-30T08:39:26Z (end of both runs)
+
+Command 1: ./gradlew :software:infra:aws:agent-orchestrator:test --rerun-tasks -q   (cwd: repo root)
+Exit code: 0
+Result XML totals (agent-orchestrator): tests=259 skipped=1 failures=0 errors=0
+  AlertingContractTest      tests=12 skipped=0 failures=0 errors=0
+  MetricFilterPatternTest   tests=5  skipped=0 failures=0 errors=0
+  IamContractTest           tests=32 skipped=0 failures=0 errors=0
+  (the 1 skipped test is in ScenarioContractTest, not part of this spec)
+Result: PASS
+
+Command 2: ./gradlew testLocal --rerun-tasks   (cwd: repo root)
+Exit code: 0
+Output: BUILD SUCCESSFUL in 2m 20s, 87 actionable tasks: 87 executed
+Result XML totals summed over software/**/build/test-results/test: tests=1280 skipped=1 failures=0 errors=0
+No failures, so no pre-existing/unrelated failures to report (spec-06 tests included in the run passed).
+Result: PASS
+
+Exit Code: 0
+## Task 5.9: no Kotlin source under software/**/src/main changed by this spec
+Date (UTC): 2026-11-30T08:40:19Z
+Commands (cwd: repo root, before commit 3c77c57, branch wa-review-alerting-fix):
+  git diff --stat 3c77c57 --name-only | grep -E '^software/.*/src/main/'   -> no output (0 tracked src/main files changed)
+  git status --short | grep -E 'software/.*src/main'
+Output of the second command:
+  ?? software/eval/src/main/kotlin/nl/vintik/examspector/eval/verdict/ReviewCitationCheck.kt
+Classification:
+  software/eval/.../ReviewCitationCheck.kt (untracked) = pre-existing spec-06 work, present in task 1.1's git status. NOT this spec.
+  software/agent/application/build.gradle.kts (modified) = pre-existing spec-06; it is a build file, not under src/main.
+  Other tracked software changes vs 3c77c57: IamContractTest.kt (src/test, this spec, +100 lines, plus its bin/test copy).
+  New untracked tests (this spec, src/test): AlertingContractTest.kt, MetricFilterPatternTest.kt, src/test/resources/.
+  bin/main copies are IDE build output, not source.
+This spec changed 0 files under software/**/src/main.
+Result: PASS
+
+## Task 7.2 deploy (executed by owner)
+Changeset: samcli-deploy1796028767, executed by the owner in their own terminal. Checked read-only by Kiro afterwards
+(AWS_PROFILE=default, eu-west-1; no account ids or ARNs printed). Checked at 2026-11-30T09:24Z.
+Stack status (describe-stacks, StackStatus/LastUpdatedTime): UPDATE_COMPLETE, LastUpdatedTime 2026-11-30T09:04:00Z
+Update window (stack events, UTC):
+  start  2026-11-30T09:04:00Z  exam-spector UPDATE_IN_PROGRESS
+  end    2026-11-30T09:13:33Z  exam-spector UPDATE_COMPLETE (after UPDATE_COMPLETE_CLEANUP_IN_PROGRESS at 09:13:32Z)
+  duration: 9 min 33 s
+Resources in the window: StackKmsKey UPDATE_COMPLETE; AlertTopic, ApiServerErrorsAlarm, FailedInspectionsAlarm,
+  RunnerErrorsAlarm, RunnerThrottlesAlarm, three metric filters (Completed, Failed, FeatureUnavailable) and
+  OperationsDashboard CREATE_COMPLETE; ExamSpectorHarness and ExamSpectorHarnessEndpoint UPDATE_COMPLETE
+  (the two harness updates took about 4 min each and account for most of the duration).
+Failed resources: none. No *_FAILED status in any event of the update window.
+Email subscription: none. AlarmNotificationEmail was not passed; no AWS::SNS::Subscription resource exists in the stack.
+Note: this deploy included the harness SystemPrompt change (ExamSpectorHarness and its endpoint were updated), per the
+  owner's decision, in addition to the alerting resources.
+Result: PASS (7.2 deploy complete; 7.3 read-only checks still to do)
+
+== Task 7.3 read-only checks after deploy (eu-west-1; no ARN, id or host printed)
+alarms (4): examspector-api-5xx OK; examspector-failed-inspections OK; examspector-inspection-runner-errors OK; examspector-inspection-runner-throttles OK; ActionsEnabled True on all four
+topic examspector-alerts: found; encryption = CMK
+metric filters on runner log group (3): "store=complete" -> ExamSpector/CompletedInspections; "store=fail" -> ExamSpector/FailedInspections; "feature-unavailable" -> ExamSpector/FeatureUnavailableInspections
+dashboard: examspector-operations
+measure.sh post-deploy snapshot: after-deploy-measure.txt (alarms 4, dashboards 1, SNS topics 1; account id/ARN scan: 0 matches). Final after-measure.txt is task 8.4.
+Result: all expected resources present.
+
+== Task 8.1 after recording run (S3-after, recorded by the owner; checked read-only by Kiro)
+Recording: docs/demo/07-wa-review-alerting-fix/s3-after.{cast,mp4,plan}, 98.34 s, started 2026-11-30T10:02:12Z (cast header).
+Plans: non-comment lines of s1-before.plan and s3-after.plan are identical (diff, exit 0). scan.sh PASSED with credentials loaded (session token check skipped: not set).
+Inspection: ZcHL-S5jESiLaqigQdyyNPscJKrz_MyY, Finished in 10s, Status: FAILED failure: INTERNAL stop: None.
+describe-alarms right after: all four OK. runner-errors.sh 30: no datapoints (Lambda reported no error).
+wait-alarm: OK from 10:03:23Z +0s; 10:04:26Z + 64s ALARM. Time from wait start to ALARM: 64 s (measured).
+describe-alarm-history (StateUpdate): OK -> ALARM at 2026-11-30T10:04:23Z (11:04:23+01:00 as printed); ALARM -> OK at 10:10:23Z.
+describe-alarm-history (Action): "Successfully executed action" (SNS alert topic) at the ALARM transition and at the OK transition;
+  no "Failed to execute action" among the six most recent items. This confirms the task 5.3 KMS key-policy statement works for the
+  CloudWatch publish. No email subscription exists, so this shows publish success, not human notification.
+Alarm latency FAILED -> ALARM: about 81 s (derived). Method: FAILED time not printed; cast header 10:02:12Z + event offset 49.6 s =
+  10:03:01.6Z; cross-check 10:03:23Z first poll at offset 70.3 s minus 20.7 s = 10:03:02.3Z; transition 10:04:23Z. Uncertainty about 1-2 s.
+Current state (checked after the recording): all four alarms OK, fault OFF (final status in the recording). Task 8.2 (record the return to OK) still to do.
+Cost: no model call (harness call denied by the fault); estimated well under 0.01 USD (not measured).
+Result: PASS for 8.1 (before: NO_SUCH_ALARM for 297 s; after: ALARM at +64 s).
+
+== Task 8.2 return to OK ==
+Fault status (scripts/wa-demo/fault.sh status, read-only, checked after the recording): OFF
+Alarm examspector-failed-inspections (StateUpdate history, eu-west-1, times shown in UTC):
+  OK -> ALARM  10:04:23Z
+  ALARM -> OK  10:10:23Z
+  Duration in ALARM: 6 min 00 s (alarm evaluation periods are 60 s; notBreaching lets the alarm clear on its own once the fault is off).
+OK action result (Action history): "Successfully executed" for the SNS alert topic at 10:10:23Z (also for the ALARM action at 10:04:23Z). No failed action.
+Current states (describe-alarms, prefix examspector):
+  examspector-api-5xx                      OK
+  examspector-failed-inspections           OK
+  examspector-inspection-runner-errors     OK
+  examspector-inspection-runner-throttles  OK
+Note: the return to OK was not shown live in a recording; it is taken from CloudWatch alarm history. Email delivery (task 8.3) is not covered here.
+Result: PASS for 8.2.
+== Task 8.3 email notification: not applicable ==
+No AlarmNotificationEmail was set at deploy time (task 7.2), so the alert topic has no email subscription.
+Human delivery was therefore NOT tested, and nobody is claimed to have been notified.
+What IS evidenced (alarm history, tasks 8.1 and 8.2): CloudWatch successfully executed the SNS publish action for the
+  examspector-failed-inspections alarm on the ALARM transition (10:04:23Z) and on the OK transition (10:10:23Z).
+  This shows publish success to the topic only, not receipt by any person or mailbox.
+No AWS calls were made for this entry (documentation only). No address appears in the record.
+Result: 8.3 not applicable (no email subscription); publish success evidenced by 8.1/8.2.
+
+== Task 8.4: before/after measure.sh comparison (before-measure.txt vs after-measure.txt) ==
+F-01 alerting (changed by this spec):
+  AWS::CloudWatch::Alarm resources ...... 0 -> 4
+  AWS::CloudWatch::Dashboard resources .. 0 -> 1
+  AWS::SNS::Topic resources ............. 0 -> 1
+Other measure.sh lines (F-02, F-03, F-04, F-07, F-09/F-10, tests): identical before and after (diff shows no change).
+Changed for reasons outside the F-01 counts:
+  template.yaml lines ... 2719 -> 2902 (the alerting resources added by this spec)
+  commit ................ 3c77c57 -> 2c58949 (HEAD moved between captures)
+  dirty files ........... 15 -> 42 (working-tree count, not a finding metric; includes unrelated spec-06
+                          citation-fix work, spec-05/07 files, and WA review documents/evidence, not only this spec)
+Scan of after-measure.txt for 12-digit ids, ARNs and hosts: none found.

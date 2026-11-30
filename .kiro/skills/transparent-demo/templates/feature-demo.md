@@ -32,7 +32,14 @@ Both recordings run the same plan commands (`record.sh` checks this). Values are
 ## Recording the remaining scenes
 
 ```bash
-eval "$(aws configure export-credentials --format env)"   # before recording; never on screen
-bash .kiro/skills/transparent-demo/scripts/record.sh docs/demo/<NN-feature>/<scene>.plan <scene> \
-  "$HOME/<project>-demo/<NN-feature>"
+# setup, before recording, off screen; the variables are never printed
+eval "$(aws configure export-credentials --format env)"
+export API="$(aws cloudformation describe-stacks --stack-name <stack> --query "Stacks[0].Outputs[?OutputKey=='<key>'].OutputValue" --output text)"
+bash .kiro/skills/transparent-demo/scripts/record.sh <NN-feature> <scene> [before|after]
+```
+
+A before/after pair is also published as one video: before, a title card, after. The card marks the cut only.
+
+```bash
+bash .kiro/skills/transparent-demo/scripts/concat.sh <NN-feature> <scene>-before <scene>-after <scene>-before-after
 ```

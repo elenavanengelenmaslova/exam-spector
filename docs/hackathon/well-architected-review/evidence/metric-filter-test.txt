@@ -1,0 +1,24 @@
+# Metric filter pattern test (tasks 4.1, 4.2), 2026-11-30, region eu-west-1, read-only
+# (first attempt failed on parameter parsing: the line starts with '[', so it is passed as a JSON array)
+
+## 4.1 Positive matches (expect 1)
+store=fail and store=complete lines: captured samples. feature-unavailable line: source-derived, not captured (InspectionRunner.kt:92; no such line in /aws/lambda/examspector-inspection-runner in the last 30 days).
+Line: [main] INFO nl.vintik.examspector.infra.aws.agentorchestrator.InspectionRunner - Inspection completed as feature-unavailable inspectionId=EXAMPLEID harnessCalls=0
+
+$ aws logs test-metric-filter --filter-pattern '"store=fail"' --log-event-messages '["<store-fail line>"]' --query 'matches[].eventNumber' --output text
+result: [1]
+
+$ aws logs test-metric-filter --filter-pattern '"store=complete"' --log-event-messages '["<store-complete line>"]' --query 'matches[].eventNumber' --output text
+result: [1]
+
+$ aws logs test-metric-filter --filter-pattern '"feature-unavailable"' --log-event-messages '["<feature-unavailable-source-derived line>"]' --query 'matches[].eventNumber' --output text
+result: [1]
+
+## 4.2 Negative controls (expect empty result)
+
+$ aws logs test-metric-filter --filter-pattern '"store=fail"' --log-event-messages '["<store-complete line>"]' --query 'matches[].eventNumber' --output text
+result: []
+
+$ aws logs test-metric-filter --filter-pattern '"store=complete"' --log-event-messages '["<store-fail line>"]' --query 'matches[].eventNumber' --output text
+result: []
+

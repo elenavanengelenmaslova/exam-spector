@@ -8,8 +8,8 @@ description: Record a fully transparent terminal demo video of a real system (CL
 A demo is evidence. A viewer must be able to trust that what they see is what happened. Three rules are
 non-negotiable and are enforced by the bundled scripts, not by good intentions:
 
-1. **Every command is visible exactly as it runs.** No hidden pipes, no `| tee` off screen, no helper that prints a
-   different command than the one it executes, no `...` abbreviations of real arguments.
+1. **Every command is visible exactly as it runs, and is a simple raw command.** No hidden pipes, no `| tee` off
+   screen, no wrapper scripts or helpers, no `...` abbreviations of real arguments.
 2. **No credentials in the recording.** Not in commands, output, environment dumps, headers, the cast metadata or the
    rendered video. Credentials are loaded before recording starts, and the artefacts are scanned before rendering.
 3. **No fake data and no simplified fake output.** Everything on screen is real output of the command shown. Nothing
@@ -36,15 +36,24 @@ Install on macOS: `brew install asciinema agg ffmpeg jq`. Check versions with `a
 
 ## Bundled scripts
 
-All three live in `.kiro/skills/transparent-demo/scripts/`.
+All four live in `.kiro/skills/transparent-demo/scripts/`.
 
 - **`run.sh <plan>`** is the driver.
-  - It reads a plan file. A `# ...` line is narration; every other line is a command.
+  - It reads a plan file. A `# ...` line is narration (optional, at most one short line per step, never two in a
+    row, up to 110 characters); every other line is a command; `@ff <command>` is a fast-forwarded command.
   - It prints each command exactly as written, then `eval`s that same text, so the command on screen is the one that ran.
-  - It shows the plan and its SHA-256 on screen before anything else.
+  - The screen is lean: the plan and its SHA-256 are **not** shown by default (publish them next to the video;
+    `DEMO_SHOW_PLAN=1` shows them). `DEMO_PAUSE` (default 1 s) is the pause after narration and commands.
   - It refuses, before running anything, any line that could print credentials or the environment: `env`, `set`,
     `export`, `printenv`, `export-credentials`, echoing `$AWS_*`, `curl -v/--trace`, `--debug`, xtrace.
+  - It refuses wrapper scripts: a command word of `bash`, `sh`, `zsh`, `source`, `.` or `./x`, any argument ending in
+    `.sh/.py/.js/.kt/.kts`, and `cat` of anything but a `.json`/`.txt` data file. The one exception is the deploy step.
+  - It refuses a plan that uses an unset variable: every uppercase `$NAME` / `${NAME}` in a command must be set in
+    the environment, or assigned by an earlier plan line (`ID=$(...)`). Nothing runs until all lines pass.
   - It stops at the first failing command and shows its exit status.
+  - A `@ff` step is shown and run for real. A note says it is fast-forwarded, and afterwards the screen shows
+    `(fast-forwarded: real 9m33s, shown in ~1 s)` with the measured duration. Non-printing markers bracket the step
+    so `record.sh` can compress it. Nothing is hidden.
 - **`scan.sh <file>...`** is the secret scan.
   - It searches for the literal values of the credentials in the current environment, the caller's account id,
     access-key patterns, SigV4 headers, signatures and tokens, private keys, ARNs, and API Gateway / Lambda URL hosts.
@@ -62,6 +71,17 @@ All three live in `.kiro/skills/transparent-demo/scripts/`.
     `DEMO_SHA=1`, `.gif` with `DEMO_GIF=1`). The
     transcript stays outside.
   - It reports the demo's real exit status. It never replaces a published scene unless `DEMO_REPLACE=1`.
+  - **Fast-forward compression:** the events of each `@ff` step in the cast are rescaled so the step plays in about
+    `DEMO_FF_SECONDS` (default 1) s. Nothing is removed or reordered; only the time gaps of that step shrink. This is
+    the only edit ever made to a cast, and it is disclosed on screen (the label) and in the scene markdown. The plain
+    transcript keeps the real-duration label.
+- **`concat.sh <feature> <before-name> <after-name> <out-name> [card text]`** joins a before and an after recording
+  into `docs/demo/<feature>/<out-name>.mp4`: before, a 2-3 s title card (default text exactly `AFTER FIX`), after.
+  - It re-encodes to a common format and concatenates; it cuts, retimes and overlays nothing.
+  - Card text with digits or result words (fixed, works, passed, success, resolved) is rejected: the card only
+    marks the cut. Only letters and spaces are allowed.
+  - It reports the total duration and warns above `DEMO_BUDGET_SECONDS` (default 179, i.e. 2:59).
+  - It never replaces a published file unless `DEMO_REPLACE=1`.
 
 ## Feature demos (one per spec)
 
@@ -88,6 +108,9 @@ proposes and records its demo:
     change anything. The after plan is a copy of the before plan; change only the `#` narration, never a command.
   - **after-only** (`<scene>-after.plan` with no before plan): a fix or a change whose earlier state wasn't recorded.
     Its scene markdown says plainly that there is no before recording.
+- **A pair is published as two videos plus a card:** record `before` and `after` separately, then
+  `scripts/concat.sh <feature> <scene>-before <scene>-after <out-name>` makes one video: before, a title card
+  (`AFTER FIX`), after. Publish the plan files and their SHA-256s next to the video, since the plan is not on screen.
 - **The feature README shows each pair side by side:** a table of the same fields, each value quoted from its own
   transcript, with both inspection ids. It never claims an improvement the two transcripts don't show.
 - **Choosing scenes:** read the spec's `requirements.md` and `tasks.md`, then pick 3–6 scenes that show the
@@ -101,24 +124,46 @@ proposes and records its demo:
 ## Workflow (one scene)
 
 1. **Write the plan.** Copy `templates/plan.txt` to `docs/demo/<feature>/<scene>[-before|-after].plan`.
-   - Narration lines say what the next command does or where to look ("look at `report.verdict`"). They never say
-     what the result is.
-   - Commands are the real ones. Showing a part of real output is allowed only as a visible command on the same real
-     data, for example a `jq` filter over the file the previous command wrote. That is selection, not simplification,
-     because the viewer sees the filter. The full raw output must also appear at least once.
-   - Wrap a script that echoes its own commands (rather than running them through the driver) only if it echoes the
-     real command lines. If it prints reconstructed commands or abbreviations, show its source with `cat` first, or
-     replace it with the plain commands.
-   - Credentials come from the environment only. Use tools that sign without printing, such as
-     `curl --aws-sigv4 ... --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY"`. Keys appear as variable names; the
-     shell expands them only inside the process and never echoes them.
+   - **Only simple raw commands on screen:** `curl` to the API, `aws ...` CLI calls, `jq` filters on real output,
+     `cat` of a data file. No project `.sh` helpers, no formatting scripts, and no `cat` of a helper's source as a
+     workaround. Wrapping a script is not allowed at all (`run.sh` refuses it).
+   - **Big payloads live in a data file** (`.json` or `.txt`, never a script), shown with `cat <file>` or `jq . <file>`
+     on screen BEFORE the command that sends it.
+   - **Raw output:** an API call shows the real response body. A `jq` filter that selects fields is allowed only when
+     the full body was shown at least once in the scene, or when the filter itself is visible. That is selection, not
+     simplification.
+   - Narration is optional: at most one short line per step, saying what the next command does or where to look. It
+     never states a result.
+   - Credentials and variables come from the environment only, by name: `$API`, `$AWS_ACCESS_KEY_ID` and so on.
+     Use tools that sign without printing, such as
+     `curl --aws-sigv4 ... --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY"`. The shell expands them only inside the
+     process and never echoes them.
+   - **Fast-forward, disclosed:** start a line with `@ff ` to fast-forward it. Allowed only for a deploy and for
+     waits: `@ff aws cloudwatch wait alarm-exists --alarm-names X --state-value ALARM`, or `@ff sleep N`. A deploy
+     is the one place a script may appear, and its output goes to a file outside the repository, visibly, followed
+     by a raw status check, because deploy output prints hosts and ARNs that the scan blocks:
+
+     ```
+     @ff ./deploy.sh --skip-build --yes > /tmp/demo-deploy.log 2>&1; echo "deploy exit $?"
+     aws cloudformation describe-stacks --stack-name <stack> --query 'Stacks[0].StackStatus' --output text
+     ```
+
+     The command runs for real. The scene markdown says which steps were fast-forwarded and their real durations.
+   - **Length budget:** keep scenes short and the total under the budget (default 2:59). Disclosed fast-forward is the
+     only way to shorten real waits.
 2. **Dry run without the paid or remote parts,** if the plan allows it. `DEMO_REQUIRE_AWS=0 run.sh plan` checks the
-   syntax and the refusal rules. A paid call needs the owner's approval first, as with any paid run.
-3. **Load credentials outside the recording,** in the shell that will start it:
+   syntax and the refusal rules (set the variables the plan uses to placeholders for a dry run). A paid call needs
+   the owner's approval first, as with any paid run.
+3. **Do all setup before recording, off screen,** in the shell that will start it. The owner runs this in their own
+   shell. The variables are never printed, and the plan refers to them by name only:
 
    ```bash
    eval "$(aws configure export-credentials --format env)"
+   export API="$(aws cloudformation describe-stacks --stack-name <stack> \
+     --query "Stacks[0].Outputs[?OutputKey=='<ApiUrlOutputKey>'].OutputValue" --output text)"
    ```
+
+   `run.sh` checks that every variable the plan references is set and refuses otherwise.
 
 4. **Record, scan, render, publish**, once:
 
@@ -156,6 +201,11 @@ proposes and records its demo:
 
 - Pre-written result captions, overlays or narration that assert an outcome.
 - Mock servers, canned responses, stubbed output, or "simulated" runs presented as real.
-- Editing the cast or transcript, trimming out a failed step, or splicing runs together.
+- Editing the cast or transcript, trimming out a failed step, or splicing runs together. The only edit is the
+  documented fast-forward compression of an `@ff` step, disclosed on screen and in the scene markdown; the only join
+  is `concat.sh` (before + card + after).
+- Wrapper scripts, formatting helpers, or `cat` of helper source on screen (a deploy step is the one exception).
+- Fast-forwarding anything other than a deploy or a wait.
+- A title card that states or implies a result.
 - Showing a different command than the one executed, including friendlier aliases that hide flags or pipes.
 - Credentials typed, echoed, exported or loaded on screen, and shell history or environment dumps.

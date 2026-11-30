@@ -1,0 +1,64 @@
+
+=== task 3.1: AlertingContractTest, RED before template change ===
+command: ./gradlew :software:infra:aws:agent-orchestrator:test --tests '*AlertingContractTest'
+date: 2026-11-30T08:26:02Z
+result: 11 tests, 10 failed, 0 errors (1 passes: no email literal in template)
+- the email subscription is conditional on the email parameter() => org.opentest4j.AssertionFailedError: F-01: resource AlertTopicEmailSubscription (AWS::SNS::Subscription) is absent from deployment/aws/sam/template.yaml ==> expected: not <null>
+- runner alarms read AWS Lambda Errors and Throttles for the runner function() => org.opentest4j.AssertionFailedError: F-01: resource RunnerErrorsAlarm (AWS::CloudWatch::Alarm) is absent from deployment/aws/sam/template.yaml ==> expected: not <null>
+- no email address literal appears anywhere in the template() => PASS
+- alarms treat missing data as not breaching and evaluate every 60 seconds() => org.opentest4j.AssertionFailedError: F-01: resource FailedInspectionsAlarm (AWS::CloudWatch::Alarm) is absent from deployment/aws/sam/template.yaml ==> expected: not <null>
+- AlertTopic is encrypted with the stack key() => org.opentest4j.AssertionFailedError: F-01: resource AlertTopic (AWS::SNS::Topic) is absent from deployment/aws/sam/template.yaml ==> expected: not <null>
+- metric filters target the runner log group with the exact patterns and no dimensions() => org.opentest4j.AssertionFailedError: F-01: resource FailedInspectionsMetricFilter (AWS::Logs::MetricFilter) is absent from deployment/aws/sam/template.yaml ==> expected: not <null>
+- the failed-inspections alarm reads the metric the filter publishes() => org.opentest4j.AssertionFailedError: F-01: resource FailedInspectionsMetricFilter (AWS::Logs::MetricFilter) is absent from deployment/aws/sam/template.yaml ==> expected: not <null>
+- alarm names share the examspector prefix and the failed-inspections name is fixed() => org.opentest4j.AssertionFailedError: F-01: resource FailedInspectionsAlarm (AWS::CloudWatch::Alarm) is absent from deployment/aws/sam/template.yaml ==> expected: not <null>
+- every alarm notifies AlertTopic on both ALARM and OK() => org.opentest4j.AssertionFailedError: F-01: resource FailedInspectionsAlarm (AWS::CloudWatch::Alarm) is absent from deployment/aws/sam/template.yaml ==> expected: not <null>
+- the API alarm reads 5XXError for the stack-named API on stage prod() => org.opentest4j.AssertionFailedError: F-01: resource ApiServerErrorsAlarm (AWS::CloudWatch::Alarm) is absent from deployment/aws/sam/template.yaml ==> expected: not <null>
+- the four F-01 alarms exist() => org.opentest4j.AssertionFailedError: F-01: resource FailedInspectionsAlarm (AWS::CloudWatch::Alarm) is absent from deployment/aws/sam/template.yaml ==> expected: not <null>
+
+=== task 3.2: MetricFilterPatternTest, RED before template change ===
+command: ./gradlew :software:infra:aws:agent-orchestrator:test --tests '*MetricFilterPatternTest'
+date: 2026-11-30T08:27:06Z
+result: 5 tests, 3 failed, 0 errors (2 pass: matcher semantics; DynamoRepairStore still logs the literal store=fail)
+- the failure pattern matches the real store=fail line and not the store=complete line() => F-01: resource FailedInspectionsMetricFilter (AWS::Logs::MetricFilter) is absent from deployment/aws/sam/template.yaml
+- the complete pattern matches the real store=complete line and not the store=fail line() => F-01: resource CompletedInspectionsMetricFilter (AWS::Logs::MetricFilter) is absent from deployment/aws/sam/template.yaml
+- the feature-unavailable pattern matches neither store line() => F-01: resource FeatureUnavailableMetricFilter (AWS::Logs::MetricFilter) is absent from deployment/aws/sam/template.yaml
+- the matcher is a case-sensitive substring match() => PASS
+- DynamoRepairStore still logs the store=fail token the filter counts() => PASS
+
+== Task 3.3: IamContractTest extended (CloudWatch key statement), run before template change ==
+Command: ./gradlew :software:infra:aws:agent-orchestrator:test --tests '*IamContractTest'
+32 tests completed, 1 failed
+IamContractTest > the stack key allows CloudWatch alarms to the alert topic, scoped to this account and examspector alarms() FAILED
+    org.opentest4j.AssertionFailedError at IamContractTest.kt:232
+    (message: StackKmsKey must carry a statement with Sid CloudWatchAlarmsToAlertTopic; statement absent from template.yaml)
+Green: all pre-existing tests, plus the new checker controls (scoped synthetic statement accepted; unscoped statement with the right Sid detected; different Sid detected; unscoped statement injected into the real template detected).
+
+=== task 3.4: full module run, RED before template change ===
+command: ./gradlew :software:infra:aws:agent-orchestrator:test --continue
+date: 2026-11-30 (run locally; zero model and AWS cost)
+result: 258 tests completed, 14 failed, 1 skipped, 243 passed (BUILD FAILED in 21s, expected red)
+no other class failed; every failure is an F-01 resource-absent assertion.
+
+per class (only classes with failures listed; all other classes green):
+- AlertingContractTest:    11 total, 10 failed, 1 passed (no email literal in template)
+- MetricFilterPatternTest:  5 total,  3 failed, 2 passed (matcher semantics; DynamoRepairStore still logs store=fail)
+- IamContractTest:         32 total,  1 failed, 31 passed (all pre-existing tests and negative controls green)
+
+failing tests and messages:
+AlertingContractTest (AlertingContractTest.kt:34), each "F-01: resource <X> is absent from deployment/aws/sam/template.yaml ==> expected: not <null>"
+- the email subscription is conditional on the email parameter()                    -> AlertTopicEmailSubscription (AWS::SNS::Subscription)
+- runner alarms read AWS Lambda Errors and Throttles for the runner function()      -> RunnerErrorsAlarm (AWS::CloudWatch::Alarm)
+- alarms treat missing data as not breaching and evaluate every 60 seconds()        -> FailedInspectionsAlarm
+- AlertTopic is encrypted with the stack key()                                      -> AlertTopic (AWS::SNS::Topic)
+- metric filters target the runner log group with the exact patterns and no dimensions() -> FailedInspectionsMetricFilter (AWS::Logs::MetricFilter)
+- the failed-inspections alarm reads the metric the filter publishes()              -> FailedInspectionsMetricFilter
+- alarm names share the examspector prefix and the failed-inspections name is fixed() -> FailedInspectionsAlarm
+- every alarm notifies AlertTopic on both ALARM and OK()                            -> FailedInspectionsAlarm
+- the API alarm reads 5XXError for the stack-named API on stage prod()              -> ApiServerErrorsAlarm
+- the four F-01 alarms exist()                                                      -> FailedInspectionsAlarm
+MetricFilterPatternTest (MetricFilterPatternTest.kt:38)
+- the failure pattern matches the real store=fail line and not the store=complete line() -> FailedInspectionsMetricFilter absent
+- the complete pattern matches the real store=complete line and not the store=fail line() -> CompletedInspectionsMetricFilter absent
+- the feature-unavailable pattern matches neither store line()                      -> FeatureUnavailableMetricFilter absent
+IamContractTest (IamContractTest.kt:232)
+- the stack key allows CloudWatch alarms to the alert topic, scoped to this account and examspector alarms() -> StackKmsKey must carry a statement with Sid CloudWatchAlarmsToAlertTopic

@@ -84,12 +84,26 @@ Parameters:
     Default: 20
     MinValue: 1
     Description: Burst capacity for API Gateway token-bucket throttling (was UsagePlan BurstLimit).
+  AlarmNotificationEmail:
+    Type: String
+    Default: ""
+    AllowedPattern: '^$|^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    ConstraintDescription: Must be empty or a valid email address.
+    Description: >-
+      Optional. Email address subscribed to the alert topic. Leave empty for no email subscription.
+      Never commit a value: pass it on the command line only (for example via --parameter-overrides).
+  FailedInspectionsAlarmThreshold:
+    Type: Number
+    Default: 1
+    MinValue: 1
+    Description: Number of FAILED inspections within one alarm period that puts the failed-inspections alarm into ALARM.
 
 # AgentModelId is either a plain foundation-model id (amazon.nova-pro-v1:0) or a geographic
 # cross-region inference profile id (eu.amazon.nova-pro-v1:0). A profile routes to member regions of
 # its geography, so the underlying foundation-model ARN must be granted in those regions too.
 # Used only to derive the Execution_Role's model ARNs (Req 8.10).
 Conditions:
+  HasAlarmNotificationEmail: !Not [!Equals [!Ref AlarmNotificationEmail, ""]]
   AgentModelIsInferenceProfile: !Or
     - !Equals [!Select [0, !Split [".", !Ref AgentModelId]], "eu"]
     - !Equals [!Select [0, !Split [".", !Ref AgentModelId]], "us"]
@@ -271,12 +285,41 @@ Resources:
               StringEquals:
                 "kms:ViaService": !Sub "dynamodb.${AWS::Region}.amazonaws.com"
                 "kms:CallerAccount": !Ref AWS::AccountId
+          - Sid: CloudWatchAlarmsToAlertTopic
+            Effect: Allow
+            Principal:
+              Service: cloudwatch.amazonaws.com
+            Action:
+              - kms:Decrypt
+              - kms:GenerateDataKey*
+            Resource: "*"
+            Condition:
+              StringEquals:
+                "aws:SourceAccount": !Ref AWS::AccountId
+              ArnLike:
+                "aws:SourceArn": !Sub "arn:${AWS::Partition}:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:examspector-*"
 
   StackKmsKeyAlias:
     Type: AWS::KMS::Alias
     Properties:
       AliasName: alias/examspector
       TargetKeyId: !Ref StackKmsKey
+
+  # ─── Alerting (Feature 7): one SNS topic, encrypted with the stack key ───
+  # No topic policy: CloudWatch alarms in the same account publish without one.
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: examspector-alerts
+      KmsMasterKeyId: !Ref StackKmsKey
+
+  AlertTopicEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasAlarmNotificationEmail
+    Properties:
+      Protocol: email
+      Endpoint: !Ref AlarmNotificationEmail
+      TopicArn: !Ref AlertTopic
 
   # ─── Inspection_Store: one table, on-demand, CMK, TTL on expiresAt, no PITR/streams/backups ───
   InspectionsTable:
@@ -1197,6 +1240,146 @@ Resources:
       LogGroupName: "/aws/lambda/examspector-inspection-runner"
       RetentionInDays: !Ref LogRetentionDays
       KmsKeyId: !GetAtt StackKmsKey.Arn
+
+  # ─── Runner metric filters (spec 07, F-01) ───
+  # The runner records a handled failure as FAILED and returns normally, so Lambda Errors stays 0; only these
+  # filters on the existing content-free log lines can see it. Patterns are quoted single terms (the quotes are
+  # part of the value). No Dimensions and no DefaultValue: the alarms use TreatMissingData notBreaching.
+  FailedInspectionsMetricFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref InspectionRunnerFunctionLogGroup
+      FilterPattern: '"store=fail"'
+      MetricTransformations:
+        - MetricNamespace: ExamSpector
+          MetricName: FailedInspections
+          MetricValue: "1"
+
+  CompletedInspectionsMetricFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref InspectionRunnerFunctionLogGroup
+      FilterPattern: '"store=complete"'
+      MetricTransformations:
+        - MetricNamespace: ExamSpector
+          MetricName: CompletedInspections
+          MetricValue: "1"
+
+  FeatureUnavailableMetricFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref InspectionRunnerFunctionLogGroup
+      FilterPattern: '"feature-unavailable"'
+      MetricTransformations:
+        - MetricNamespace: ExamSpector
+          MetricName: FeatureUnavailableInspections
+          MetricValue: "1"
+
+  # ─── Alarms (spec 07, F-01): ALARM and OK both notify AlertTopic; missing data is not a breach ───
+  FailedInspectionsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    DependsOn: FailedInspectionsMetricFilter
+    Properties:
+      AlarmName: examspector-failed-inspections
+      AlarmDescription: An inspection finished as FAILED (handled failure, invisible to Lambda Errors); see docs/operations.md
+      Namespace: ExamSpector
+      MetricName: FailedInspections
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: !Ref FailedInspectionsAlarmThreshold
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  RunnerErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: examspector-inspection-runner-errors
+      AlarmDescription: The inspection runner Lambda raised an unhandled error; see docs/operations.md
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref InspectionRunnerFunction
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  RunnerThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: examspector-inspection-runner-throttles
+      AlarmDescription: The inspection runner Lambda was throttled, so inspections may be dropped; see docs/operations.md
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref InspectionRunnerFunction
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  ApiServerErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: examspector-api-5xx
+      AlarmDescription: The REST API returned server errors (5XX) on stage prod; see docs/operations.md
+      Namespace: AWS/ApiGateway
+      MetricName: 5XXError
+      Dimensions:
+        - Name: ApiName
+          Value: !Ref AWS::StackName
+        - Name: Stage
+          Value: prod
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      DatapointsToAlarm: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  # ─── Operations dashboard (spec 07, task 5.6): inspection outcome counts and the four alarm states ───
+  # Alarm ARNs come from the Sub variable map (!GetAtt), never a literal. No content, no account id.
+  OperationsDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: examspector-operations
+      DashboardBody: !Sub
+        - |
+          {"widgets":[
+            {"type":"metric","x":0,"y":0,"width":12,"height":6,"properties":{"title":"Inspections","region":"${AWS::Region}","view":"timeSeries","stat":"Sum","period":300,"metrics":[["ExamSpector","CompletedInspections"],["ExamSpector","FailedInspections"],["ExamSpector","FeatureUnavailableInspections"]]}},
+            {"type":"alarm","x":12,"y":0,"width":12,"height":6,"properties":{"title":"Alarms","alarms":["${FailedArn}","${RunnerErrorsArn}","${RunnerThrottlesArn}","${ApiErrorsArn}"]}}
+          ]}
+        - FailedArn: !GetAtt FailedInspectionsAlarm.Arn
+          RunnerErrorsArn: !GetAtt RunnerErrorsAlarm.Arn
+          RunnerThrottlesArn: !GetAtt RunnerThrottlesAlarm.Arn
+          ApiErrorsArn: !GetAtt ApiServerErrorsAlarm.Arn
 
   # ─── Screening Guardrail (Feature 2, task 11.4; Req 18.2, 18.4, 18.14) ───
   # Applied only by the Runner through ApplyGuardrail. It is a SIGNAL: every action is NONE, so the service

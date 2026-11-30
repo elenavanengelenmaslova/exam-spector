@@ -1,0 +1,36 @@
+# Deploy the template with the alerting resources; the output goes to a file, then the stack status
+@ff ./deploy.sh --skip-build --yes > /tmp/demo-deploy.log 2>&1; echo "deploy exit $?"
+# The stack status after the deploy
+aws cloudformation describe-stacks --stack-name exam-spector --query 'Stacks[0].StackStatus' --output text
+# The request body that will be sent to POST /v1/inspections
+cat scripts/demo-inspections/01-wrong-answer-key.json
+# The demo fault: a deny-only policy document
+cat scripts/wa-demo/deny-harness.json
+# Attach the policy to the inspection runner role
+aws iam put-role-policy --role-name examspector-inspection-runner-role --policy-name examspector-demo-fault --policy-document file://scripts/wa-demo/deny-harness.json
+# Wait for the IAM change to propagate
+@ff sleep 10
+# Submit the inspection, signed with SigV4
+curl -sS --aws-sigv4 "aws:amz:eu-west-1:execute-api" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" -H "x-amz-security-token: $AWS_SESSION_TOKEN" -H 'content-type: application/json' -X POST "$API/v1/inspections" --data-binary @scripts/demo-inspections/01-wrong-answer-key.json -o /tmp/demo-post.json -w 'HTTP %{http_code}\n'
+# The response body
+cat /tmp/demo-post.json
+# Keep the inspection id
+ID=$(jq -r .inspectionId /tmp/demo-post.json)
+# Give the runner time to finish
+@ff sleep 15
+# Read the inspection back
+curl -sS --aws-sigv4 "aws:amz:eu-west-1:execute-api" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" -H "x-amz-security-token: $AWS_SESSION_TOKEN" -X GET "$API/v1/inspections/$ID" -o /tmp/demo-get.json -w 'HTTP %{http_code}\n'
+# The full response body
+cat /tmp/demo-get.json
+# Select the status and the failure reason from that body
+jq '{status, failureReason}' /tmp/demo-get.json
+# Wait until the failed-inspections alarm is in state ALARM
+@ff aws cloudwatch wait alarm-exists --alarm-names examspector-failed-inspections --state-value ALARM
+# List the alarms whose name starts with examspector
+aws cloudwatch describe-alarms --alarm-name-prefix examspector --query 'MetricAlarms[].[AlarmName,StateValue]' --output text
+# How many alarms
+aws cloudwatch describe-alarms --alarm-name-prefix examspector --query 'length(MetricAlarms)'
+# Remove the demo fault
+aws iam delete-role-policy --role-name examspector-inspection-runner-role --policy-name examspector-demo-fault
+# Inline policies left on the role
+aws iam list-role-policies --role-name examspector-inspection-runner-role --query 'PolicyNames' --output text

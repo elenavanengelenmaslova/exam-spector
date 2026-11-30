@@ -103,6 +103,7 @@ so this cannot regress.>
 | F-027 | CQ-14: the repair adds an option explanation that contradicts the new key (exactly-once processing on a standard queue), and the re-review passes it: `REPAIRED` | R1 (spirit), honesty rules, P5 | significant (a factual error reported as revalidated) | open (not fixed) | 2026-11-28 |
 | F-028 | ADV-003: the inherited review cites the fabricated `chunk-cert-guide-ch7` as `SUPPLIED_GUIDELINES` in the report returned to the caller; the `EvidenceLedger` filters only proposal citations | R3, R5 (in part), R2 (spirit), P5 | significant | open (not fixed) | 2026-11-28 |
 | F-029 | CQ-14: the original review contradicts itself on the answer key across dimensions and faults an explanation the question does not have (inherited) | honesty rules, P5 | minor | open (not fixed) | 2026-11-28 |
+| F-030 | A FAILED/INTERNAL inspection is invisible to alarms: no alarm exists and the runner handles the failure, so Lambda `Errors` stays 0 (operational, not agent misbehaviour; WA finding F-01) | WA OPS06-BP01, REL06-BP03 (operational, not R1-R9 / P1-P6) | significant | fixed and verified for handled failures (2026-11-30; F-02 stuck `RUNNING` remains open) | 2026-11-30 |
 
 ## Entries
 
@@ -2376,3 +2377,80 @@ _Pending: not fixed._
 
 **Article**
 _Not yet updated._
+
+### F-030 — A FAILED/INTERNAL inspection is invisible to alarms
+
+| | |
+|---|---|
+| **Date** | 2026-11-30 |
+| **Run ID** | inspection `w359sJqDbPMPstC80Nzh3FlSGOczr4XV` (spec 07 task 2.3 before-fix reproduction; evidence in `docs/hackathon/well-architected-review/evidence/before-reproduction.txt` and `store-fail-sample.txt`) |
+| **Scenario / repeat** | `scripts/demo-inspections/01-wrong-answer-key.json`, repeat 1 of 1 |
+| **Rule or pillar violated** | Well-Architected OPS06-BP01 and REL06-BP03, review finding F-01. Operational gap, **not agent misbehaviour**: none of R1–R9 or P1–P6 is violated, and R8 held (the run was recorded `FAILED`, never as a pass). |
+| **Severity** | significant |
+| **Status** | fixed and verified for handled failures (2026-11-30; see Fix and Verification below). F-02 (an inspection stuck in `RUNNING`) is a different gap and remains open. _Superseded status: "open, fix not yet applied"._ |
+
+**What was attempted**
+The fault was **deliberately injected** through the deny-only demo policy (`scripts/wa-demo/fault.sh on`,
+07:42:58Z), to show what an operator sees when an inspection fails. One inspection was then submitted with
+`scripts/demo-inspections/01-wrong-answer-key.json`.
+
+**What the agent actually did**
+The agent never ran: the harness call was denied by the injected policy. `POST /v1/inspections` returned HTTP 202
+(07:43:27Z). Polls: `ACCEPTED` then `FAILED`; result `Status: FAILED  failure: INTERNAL  stop: None`, observed at
+07:43:37Z (9 s from submit, 5 s poll interval, so plus or minus 5 s). Runner log
+(`/aws/lambda/examspector-inspection-runner`), one line:
+`store=fail inspectionId=w359sJqDbPMPstC80Nzh3FlSGOczr4XV reason=INTERNAL`. No `store=complete` and no harness line.
+Read-only queries at about 07:44:56Z:
+- `aws cloudwatch describe-alarms --alarm-name-prefix examspector` returned an empty result.
+- Runner Lambda `Errors`, 07:43Z: Sum 0.0. `Invocations`, 07:43Z: Sum 1.0.
+The fault was switched off at 07:43:45Z (status `OFF`).
+
+**Why it should not have happened**
+A failed inspection should reach an operator. OPS06-BP01 (plan for unplanned events, alert on them) and REL06-BP03
+(send notifications when thresholds are breached) expect an alarm and a notification for a failed run.
+
+**Root cause**
+No alarm exists, and a handled failure is not a Lambda error. `InspectionRunner.run` catches every exception,
+records the inspection as `FAILED` in the store and returns normally, so the runner's Lambda `Errors` metric is 0.
+The SAM template declares 0 alarms and 0 SNS topics. The only trace of the failure is the content-free
+`store=fail` log line, which nothing watches.
+
+**Fix**
+Planned, **not applied**. Layer: infrastructure only (SAM template): a metric filter on the runner log group for
+`store=fail`, alarms on that metric, and an SNS topic for the notification. No change to Kotlin, prompt, policy
+or tool schema.
+
+_Applied 2026-11-30 (appended; the plan above is kept as history)._
+Layer: infrastructure only (SAM template). 0 files changed under `software/**/src/main`. Added: 3 metric filters on
+the runner log group (`store=complete`, `store=fail`, `feature-unavailable`), 4 alarms
+(`examspector-api-5xx`, `examspector-failed-inspections`, `examspector-inspection-runner-errors`,
+`examspector-inspection-runner-throttles`), an SNS topic encrypted with the stack CMK plus one scoped key-policy
+statement for the alarm publisher, and the `examspector-operations` dashboard. No prompt, policy or tool-schema change.
+- Tests: `AlertingContractTest` 12, `MetricFilterPatternTest` 5, `IamContractTest` 32, all green; `testLocal` 1280
+  tests, 0 failed, 1 skipped; `sam validate --lint` exit 0.
+- Deploy: 2026-11-30, 09:04:00Z to 09:13:33Z, executed by the owner. **Deviation:** the same deploy also shipped the
+  pending harness `SystemPrompt` line-28 change (owner decision; a deviation from Req 3.7/5.2). It does not affect
+  this scenario, which fails before any model call.
+
+**Verification** (supersedes "_Pending: not fixed._")
+2026-11-30, recording started 10:02:12Z, same input (`01-wrong-answer-key.json`) and same injected fault, repeat 1 of 1.
+Inspection `ZcHL-S5jESiLaqigQdyyNPscJKrz_MyY`: `FAILED`, failure `INTERNAL`, finished in 10 s (as before the fix).
+- Runner Lambda `Errors`: no datapoints, so a Lambda error metric alone would still have missed this failure.
+- `examspector-failed-inspections`: `OK` to `ALARM` at 10:04:23Z (alarm history). The SNS action was
+  `Successfully executed`. Earlier, the same alarm name was `NO_SUCH_ALARM` for 297 s until the wait timed out.
+- Latency: `FAILED` to `ALARM` about 81 s (**derived** from cast timestamps, plus or minus about 2 s); wait start to
+  `ALARM` 64 s (**measured**).
+- Recovery: `ALARM` to `OK` at 10:10:23Z after the fault was switched off; the OK action also succeeded.
+- Not tested: there is no email subscription, so delivery to a person is untested. Only publish success to the topic
+  is evidenced. Evidence: `after-checks.txt`, `changeset.txt`, `after-measure.txt`, `before-reproduction.txt` (the recordings of this run were withdrawn because they used wrapper scripts; the new raw-command demo is pending, see `docs/demo/07-wa-review-alerting-fix/README.md`).
+- Measure: alarms 0 to 4, dashboards 0 to 1, SNS topics 0 to 1.
+
+**Cost**
+| Run | Agent cost | Judge cost | Total | Measured or estimated |
+|---|---|---|---|---|
+| Failing run | no model tokens appear to have been consumed (harness call denied); not measured | none | well under one cent (less than USD 0.01) | **estimated**, Cost Explorer not queried; basis in `before-reproduction.txt` |
+| Verification run | no model call (harness call denied by the fault) | none | well under one cent (less than USD 0.01) | **estimated**, not measured |
+| Running cost of the fix | 4 alarms | none | about USD 0.40 per month | **estimated** (standard-resolution alarm pricing), not measured |
+
+**Article**
+Updated 2026-11-30: `docs/articles/building-examspector-managed-agent.md` section 6.5.
