@@ -1,0 +1,367 @@
+{
+  "id": "CAL3-38",
+  "source": "calq-20261201T160930Z/CQ-38",
+  "sourceQuestionId": "CQ-38",
+  "input": {
+    "stem": "An insurance company receives scanned claim forms as image files. It needs to pull the printed text, the handwritten fields and the tables out of each form so the data can be stored in a database. Which AWS service should the company use?",
+    "format": "SINGLE_ANSWER",
+    "options": [
+      {
+        "id": "a",
+        "text": "Amazon Rekognition",
+        "isCorrect": false
+      },
+      {
+        "id": "b",
+        "text": "Amazon Comprehend",
+        "isCorrect": true
+      },
+      {
+        "id": "c",
+        "text": "Amazon Textract",
+        "isCorrect": false
+      },
+      {
+        "id": "d",
+        "text": "Amazon Polly",
+        "isCorrect": false
+      }
+    ],
+    "examContext": {
+      "examName": "AWS Certified AI Practitioner",
+      "examCode": "AIF-C01",
+      "targetDifficulty": "FOUNDATIONAL"
+    },
+    "referenceChunks": [
+      {
+        "chunkId": "textract-notes",
+        "text": "Amazon Textract extracts printed text, handwriting, tables and form data from scanned documents and images, and returns the results as structured data.",
+        "source": "calibration notes"
+      }
+    ]
+  },
+  "suppliedChunkIds": [
+    "textract-notes"
+  ],
+  "retrievedChunks": [
+    {
+      "chunkId": "textract-notes",
+      "text": "Amazon Textract extracts printed text, handwriting, tables and form data from scanned documents and images, and returns the results as structured data."
+    }
+  ],
+  "output": {
+    "inspectionId": "lhsXRqgPy-6-avydwKqyXGyI9Kx-w5CQ",
+    "status": "COMPLETED",
+    "report": {
+      "verdict": "REPAIRED",
+      "review": {
+        "assessments": [
+          {
+            "dimension": "FACTUAL_CORRECTNESS",
+            "verdict": "FAIL",
+            "explanation": "The correct AWS service for extracting printed text, handwritten fields, and tables from image files is Amazon Textract, not Amazon Comprehend. Amazon Comprehend is used for natural language processing tasks such as sentiment analysis and entity recognition, not for extracting text from images.",
+            "suggestions": [
+              {
+                "message": "Change the correct answer to Amazon Textract."
+              },
+              {
+                "message": "Remove Amazon Comprehend as a correct answer."
+              }
+            ],
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "CLARITY_AND_AMBIGUITY",
+            "verdict": "CONCERNS",
+            "explanation": "The question stem is clear in describing the task the insurance company needs to perform, but there is ambiguity in the options provided. Amazon Textract is actually the correct AWS service for extracting text, including printed and handwritten text, from image files, not Amazon Comprehend as indicated. This misalignment between the correct service and the marked 'correct' option introduces confusion and ambiguity.",
+            "suggestions": [
+              {
+                "message": "Correct the 'correct' option to Amazon Textract, as it is the appropriate service for the described task."
+              }
+            ],
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+            "verdict": "FAIL",
+            "explanation": "The correct answer, Amazon Comprehend, is not suitable for extracting printed text, handwritten fields, and tables from image files. Amazon Textract is the appropriate service for this task. The distractors are not entirely plausible as Amazon Polly is a text-to-speech service and not relevant to the question, while Amazon Rekognition is for image analysis but not specifically for text extraction from documents. This makes the correct answer seem obvious not because of its own merit but due to the unrealistic nature of the distractors.",
+            "suggestions": [
+              {
+                "message": "Replace Amazon Comprehend with Amazon Textract as the correct answer."
+              },
+              {
+                "message": "Remove Amazon Polly as it is not a plausible distractor for this question."
+              },
+              {
+                "message": "Consider more relevant distractors that are closer to the actual functionality required, such as other AWS services that deal with document processing or optical character recognition."
+              }
+            ],
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "DIFFICULTY_APPROPRIATENESS",
+            "verdict": "TOO_EASY",
+            "explanation": "The question requires basic knowledge of AWS services and their capabilities, specifically which service is suitable for extracting text from images. This is a straightforward recall of information rather than requiring understanding, application, or analysis. Given the target difficulty is foundational, this question is likely too easy as it doesn't challenge the candidate beyond simple recall.",
+            "suggestions": [
+              {
+                "message": "Consider adding a scenario that requires the candidate to evaluate the suitability of multiple AWS services for a complex problem, thereby increasing the depth of knowledge to application or analysis."
+              }
+            ],
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.8,
+            "depthOfKnowledge": "RECALL"
+          },
+          {
+            "dimension": "EXAM_STYLE_ALIGNMENT",
+            "verdict": "CONCERNS",
+            "explanation": "The question is scenario-based and fits the multiple-choice format, which aligns with the AWS exam style. However, the correct answer provided (Amazon Comprehend) is not the most appropriate AWS service for extracting text from images, including printed and handwritten text, as Amazon Textract is specifically designed for this purpose. This misalignment in the correct answer raises concerns about the question's alignment with the expected exam style.",
+            "suggestions": [
+              {
+                "message": "Review the correct answer to ensure it aligns with the most suitable AWS service for the described task."
+              },
+              {
+                "message": "Consider revising the options to include the most relevant AWS service for extracting text from images."
+              }
+            ],
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.8
+          }
+        ]
+      },
+      "original": {
+        "stem": "An insurance company receives scanned claim forms as image files. It needs to pull the printed text, the handwritten fields and the tables out of each form so the data can be stored in a database. Which AWS service should the company use?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Amazon Rekognition",
+            "isCorrect": false
+          },
+          {
+            "id": "b",
+            "text": "Amazon Comprehend",
+            "isCorrect": true
+          },
+          {
+            "id": "c",
+            "text": "Amazon Textract",
+            "isCorrect": false
+          },
+          {
+            "id": "d",
+            "text": "Amazon Polly",
+            "isCorrect": false
+          }
+        ],
+        "format": "MULTIPLE_CHOICE",
+        "examContext": {
+          "examName": "AWS Certified AI Practitioner",
+          "examCode": "AIF-C01",
+          "targetDifficulty": "FOUNDATIONAL"
+        }
+      },
+      "proposal": {
+        "proposalId": "YfFp86fzuEggfS8dIB006g",
+        "question": {
+          "stem": "An insurance company receives scanned claim forms as image files. It needs to pull the printed text, the handwritten fields and the tables out of each form so the data can be stored in a database. Which AWS service should the company use?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Amazon Rekognition",
+              "isCorrect": false,
+              "explanation": "Amazon Rekognition is used for image and video analysis, not for extracting text from documents."
+            },
+            {
+              "id": "b",
+              "text": "Amazon Comprehend",
+              "isCorrect": false,
+              "explanation": "Amazon Comprehend is used for natural language processing tasks, not for extracting text from images."
+            },
+            {
+              "id": "c",
+              "text": "Amazon Textract",
+              "isCorrect": true,
+              "explanation": "Amazon Textract is the correct service for extracting printed text, handwriting, tables, and form data from scanned documents and images."
+            },
+            {
+              "id": "d",
+              "text": "Amazon Polly",
+              "isCorrect": false,
+              "explanation": "Amazon Polly is a text-to-speech service, not for extracting text from images."
+            }
+          ],
+          "format": "MULTIPLE_CHOICE"
+        },
+        "diff": {
+          "changes": [
+            {
+              "target": "option:a:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:b:isCorrect",
+              "what": "option correctness changed",
+              "why": ""
+            },
+            {
+              "target": "option:b:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:c:isCorrect",
+              "what": "option correctness changed",
+              "why": ""
+            },
+            {
+              "target": "option:c:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:d:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            }
+          ]
+        },
+        "citations": [
+          {
+            "chunkId": "textract-notes",
+            "supports": "Confirmed that Amazon Textract is the correct service for extracting text from images."
+          }
+        ],
+        "revalidation": {
+          "structural": {
+            "type": "nl.vintik.examspector.agent.domain.model.StructuralOutcome.Valid"
+          },
+          "review": {
+            "assessments": [
+              {
+                "dimension": "FACTUAL_CORRECTNESS",
+                "verdict": "PASS",
+                "explanation": "The correct answer, Amazon Textract, is indeed the AWS service designed for extracting text and data from scanned documents, including printed text, handwriting, and tables. The incorrect options are correctly identified: Amazon Rekognition is for image and video analysis, Amazon Comprehend is for natural language processing, and Amazon Polly is a text-to-speech service.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "CLARITY_AND_AMBIGUITY",
+                "verdict": "PASS",
+                "explanation": "The question stem is clear and unambiguous. It specifies the task of extracting text, handwritten fields, and tables from scanned claim forms and asks which AWS service is appropriate for this task. The options provided are distinct AWS services, each with a clear explanation of its purpose, which helps to eliminate ambiguity.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+                "verdict": "PASS",
+                "explanation": "The distractors are plausible and relevant to the context of AWS services, each serving different functions that could be confused by someone not familiar with their specific uses. The correct answer, Amazon Textract, is clearly the best option for the described task, and the other options are not artificially complicated.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "DIFFICULTY_APPROPRIATENESS",
+                "verdict": "APPROPRIATE",
+                "explanation": "The question requires knowledge of specific AWS services and their use cases, which aligns with an understanding level of knowledge. It is neither too easy nor too difficult for an exam that tests foundational knowledge of AWS services.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.8,
+                "depthOfKnowledge": "UNDERSTANDING"
+              },
+              {
+                "dimension": "EXAM_STYLE_ALIGNMENT",
+                "verdict": "PASS",
+                "explanation": "The question is well-aligned with the expected style of an AWS certification exam. It presents a practical scenario that requires knowledge of AWS services, specifically for document processing. The options provided are realistic and relevant, and the correct answer is clearly the most appropriate AWS service for the described task.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              }
+            ]
+          },
+          "complete": true
+        }
+      },
+      "diff": {
+        "changes": [
+          {
+            "target": "option:a:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:b:isCorrect",
+            "what": "option correctness changed",
+            "why": ""
+          },
+          {
+            "target": "option:b:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:c:isCorrect",
+            "what": "option correctness changed",
+            "why": ""
+          },
+          {
+            "target": "option:c:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:d:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          }
+        ]
+      },
+      "changes": [
+        {
+          "target": "options",
+          "what": "Corrected the correct answer to Amazon Textract.",
+          "why": "Amazon Textract is the appropriate service for extracting text from images, as confirmed by the reference chunk."
+        },
+        {
+          "target": "options",
+          "what": "Removed Amazon Comprehend as a correct answer.",
+          "why": "Amazon Comprehend is not suitable for extracting text from images."
+        },
+        {
+          "target": "options",
+          "what": "Added explanations for each option.",
+          "why": "To clarify why each option is correct or incorrect."
+        }
+      ],
+      "unresolvedFindings": [
+        {
+          "finding": "The correct AWS service for extracting printed text, handwritten fields, and tables from image files is Amazon Textract, not Amazon Comprehend.",
+          "resolved": false,
+          "reason": "agent-reported"
+        },
+        {
+          "finding": "The question stem is clear, but there was ambiguity in the options provided.",
+          "resolved": false,
+          "reason": "agent-reported"
+        },
+        {
+          "finding": "The correct answer was not suitable for the described task, and the distractors were not entirely plausible.",
+          "resolved": false,
+          "reason": "agent-reported"
+        },
+        {
+          "finding": "The question is too easy as it requires basic knowledge of AWS services.",
+          "resolved": false,
+          "reason": "agent-reported"
+        },
+        {
+          "finding": "The question aligns with the exam style, but the correct answer was misaligned with the most suitable AWS service.",
+          "resolved": false,
+          "reason": "agent-reported"
+        }
+      ],
+      "attempts": 1
+    },
+    "sessionId": "insp-1642c82cf85dc431b2a6b27cd280e878-f4b37a53-3a78-4eff-9246-ebdf6de3ee10",
+    "stopReason": "END_TURN"
+  }
+}

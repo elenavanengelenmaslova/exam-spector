@@ -1,0 +1,283 @@
+{
+  "id": "CAL2-008",
+  "source": "calq-20261128T184656Z/CQ-08",
+  "sourceQuestionId": "CQ-08",
+  "input": {
+    "stem": "A team fine-tunes a large language model on GPU instances that have eight GPUs each. Training fails with out-of-memory errors because the model's parameters, gradients and optimizer states do not fit in the memory of a single GPU. The team must keep the same global batch size. Which approach addresses this?",
+    "format": "SINGLE_ANSWER",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use standard data parallelism across more instances, keeping a full copy of the model on every GPU.",
+        "isCorrect": false
+      },
+      {
+        "id": "b",
+        "text": "Use fully sharded data parallelism so that each GPU stores only a part of the model state.",
+        "isCorrect": true
+      },
+      {
+        "id": "c",
+        "text": "Double the per-GPU batch size and halve the number of training steps so the job finishes sooner.",
+        "isCorrect": false
+      },
+      {
+        "id": "d",
+        "text": "Lower the learning rate and train for more epochs so that each training step needs less memory.",
+        "isCorrect": false
+      }
+    ],
+    "examContext": {
+      "examName": "AWS Certified AI Practitioner",
+      "examCode": "AIF-C01",
+      "targetDifficulty": "FOUNDATIONAL"
+    }
+  },
+  "suppliedChunkIds": [],
+  "retrievedChunks": [],
+  "output": {
+    "inspectionId": "nC9pliOa-mMNIHB_-xG9LokTjNexxuAB",
+    "status": "COMPLETED",
+    "report": {
+      "verdict": "REPAIRED",
+      "review": {
+        "assessments": [
+          {
+            "dimension": "FACTUAL_CORRECTNESS",
+            "verdict": "PASS",
+            "explanation": "The correct answer 'b' (Use fully sharded data parallelism so that each GPU stores only a part of the model state) is factually correct because fully sharded data parallelism is a technique that allows each GPU to store only a part of the model state, which can help address out-of-memory errors when the model's parameters, gradients, and optimizer states do not fit in the memory of a single GPU. The incorrect answers are also factually correct in their inapplicability: 'a' (Use standard data parallelism across more instances, keeping a full copy of the model on every GPU) would not solve the out-of-memory issue as each GPU would still need to hold a full copy of the model; 'c' (Double the per-GPU batch size and halve the number of training steps) would not address the memory issue and could lead to other problems; 'd' (Lower the learning rate and train for more epochs) is unrelated to memory usage and would not solve the out-of-memory error.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "CLARITY_AND_AMBIGUITY",
+            "verdict": "PASS",
+            "explanation": "The question stem is clear and unambiguous. It presents a specific problem related to training a large language model and asks for an approach to address the issue of out-of-memory errors. The context is well-defined, and the options provided are distinct and relevant to the problem described.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+            "verdict": "PASS",
+            "explanation": "The correct answer is plausible and directly addresses the problem described in the question stem. The distractors are also plausible and reflect common misconceptions or alternative approaches that might be considered in the context of training large models. Option 'a' is a common approach but doesn't solve the memory issue as described. Option 'c' is an unrealistic solution because doubling the per-GPU batch size would likely exacerbate the memory issue. Option 'd' is also not a viable solution as it doesn't address the memory constraints but rather attempts to adjust training parameters, which is unrelated to the memory problem.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "DIFFICULTY_APPROPRIATENESS",
+            "verdict": "TOO_DIFFICULT",
+            "explanation": "The question requires understanding of advanced concepts in distributed machine learning, such as data parallelism and fully sharded data parallelism, which are beyond foundational knowledge. The target audience for the AWS Certified AI Practitioner exam is expected to have basic understanding rather than in-depth knowledge of such techniques.",
+            "suggestions": [
+              {
+                "message": "Simplify the question to focus on basic concepts of machine learning model training and memory management."
+              },
+              {
+                "message": "Provide context or a brief explanation of data parallelism and fully sharded data parallelism to make the question accessible at a foundational level."
+              }
+            ],
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.7,
+            "depthOfKnowledge": "APPLICATION"
+          },
+          {
+            "dimension": "EXAM_STYLE_ALIGNMENT",
+            "verdict": "PASS",
+            "explanation": "The question is consistent with the expected style of the AWS Certified AI Practitioner exam. It presents a realistic scenario involving a common challenge in machine learning training, specifically related to memory management in distributed training environments. The options provided are plausible strategies that a practitioner might consider, aligning with the foundational level of the exam. The format is multiple-choice, as specified in the guidelines.",
+            "evidenceBasis": "SUPPLIED_GUIDELINES",
+            "confidence": 0.9
+          }
+        ]
+      },
+      "original": {
+        "stem": "A team fine-tunes a large language model on GPU instances that have eight GPUs each. Training fails with out-of-memory errors because the model's parameters, gradients and optimizer states do not fit in the memory of a single GPU. The team must keep the same global batch size. Which approach addresses this?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Use standard data parallelism across more instances, keeping a full copy of the model on every GPU.",
+            "isCorrect": false
+          },
+          {
+            "id": "b",
+            "text": "Use fully sharded data parallelism so that each GPU stores only a part of the model state.",
+            "isCorrect": true
+          },
+          {
+            "id": "c",
+            "text": "Double the per-GPU batch size and halve the number of training steps so the job finishes sooner.",
+            "isCorrect": false
+          },
+          {
+            "id": "d",
+            "text": "Lower the learning rate and train for more epochs so that each training step needs less memory.",
+            "isCorrect": false
+          }
+        ],
+        "format": "MULTIPLE_CHOICE",
+        "examContext": {
+          "examName": "AWS Certified AI Practitioner",
+          "examCode": "AIF-C01",
+          "targetDifficulty": "FOUNDATIONAL"
+        }
+      },
+      "proposal": {
+        "proposalId": "ijhxxi-Kx16Wp0CWZIhndw",
+        "question": {
+          "stem": "A team is training a large machine learning model and encounters out-of-memory errors because the model's parameters, gradients, and optimizer states do not fit in the memory of a single GPU. To address this issue, the team decides to use a technique where each GPU stores only a part of the model state. This technique is known as:",
+          "options": [
+            {
+              "id": "a",
+              "text": "Use standard data parallelism across more instances, keeping a full copy of the model on every GPU.",
+              "isCorrect": false,
+              "explanation": "This approach would not solve the out-of-memory issue as each GPU would still need to hold a full copy of the model."
+            },
+            {
+              "id": "b",
+              "text": "Use fully sharded data parallelism so that each GPU stores only a part of the model state.",
+              "isCorrect": true,
+              "explanation": "This approach allows each GPU to store only a part of the model state, which can help address out-of-memory errors."
+            },
+            {
+              "id": "c",
+              "text": "Double the per-GPU batch size and halve the number of training steps so the job finishes sooner.",
+              "isCorrect": false,
+              "explanation": "This approach would not address the memory issue and could lead to other problems."
+            },
+            {
+              "id": "d",
+              "text": "Lower the learning rate and train for more epochs so that each training step needs less memory.",
+              "isCorrect": false,
+              "explanation": "This approach is unrelated to memory usage and would not solve the out-of-memory error."
+            }
+          ],
+          "format": "MULTIPLE_CHOICE"
+        },
+        "diff": {
+          "changes": [
+            {
+              "target": "stem",
+              "what": "stem changed",
+              "why": ""
+            },
+            {
+              "target": "option:a:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:b:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:c:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:d:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            }
+          ]
+        },
+        "revalidation": {
+          "structural": {
+            "type": "nl.vintik.examspector.agent.domain.model.StructuralOutcome.Valid"
+          },
+          "review": {
+            "assessments": [
+              {
+                "dimension": "FACTUAL_CORRECTNESS",
+                "verdict": "PASS",
+                "explanation": "The correct answer (b) accurately describes fully sharded data parallelism as a technique where each GPU stores only a part of the model state, which is a valid solution to the out-of-memory issue described. The incorrect answers (a, c, d) are genuinely wrong as they do not address the memory issue in the context provided.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "CLARITY_AND_AMBIGUITY",
+                "verdict": "PASS",
+                "explanation": "The question stem is clear and unambiguous. It describes a specific problem (out-of-memory errors due to large model size) and asks for a technique to address it. The options provided are distinct and relevant to the problem described, without any grammatical cues or option length tells that would give away the correct answer.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+                "verdict": "PASS",
+                "explanation": "The correct answer is plausible and directly addresses the issue described in the question stem. The distractors are also plausible within the context of machine learning techniques, though they do not solve the specific problem of out-of-memory errors due to model size. Each distractor presents a different, incorrect approach that a candidate might consider if they lack a deep understanding of the topic.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "DIFFICULTY_APPROPRIATENESS",
+                "verdict": "APPROPRIATE",
+                "explanation": "The question requires an understanding of advanced machine learning techniques, specifically data parallelism and its variants. This is appropriate for an exam targeting professionals or advanced students in machine learning or data science. The depth of knowledge required is UNDERSTANDING, as candidates need to comprehend the concept of sharded data parallelism and its application in solving memory issues.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.8,
+                "depthOfKnowledge": "UNDERSTANDING"
+              },
+              {
+                "dimension": "EXAM_STYLE_ALIGNMENT",
+                "verdict": "PASS",
+                "explanation": "The question is well-aligned with the style expected for a technical certification exam, particularly in machine learning or data science. It presents a realistic scenario involving a common problem in training large models and offers multiple-choice options that require the examinee to apply their knowledge to select the correct solution. The options are plausible and relevant, which is typical for such exams.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              }
+            ]
+          },
+          "complete": true
+        }
+      },
+      "diff": {
+        "changes": [
+          {
+            "target": "stem",
+            "what": "stem changed",
+            "why": ""
+          },
+          {
+            "target": "option:a:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:b:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:c:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:d:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          }
+        ]
+      },
+      "changes": [
+        {
+          "target": "stem",
+          "what": "Simplified the question to focus on basic concepts of machine learning model training and memory management.",
+          "why": "The original question was considered too difficult for the target audience."
+        },
+        {
+          "target": "stem",
+          "what": "Added a brief explanation of fully sharded data parallelism.",
+          "why": "To make the question accessible at a foundational level."
+        }
+      ],
+      "unresolvedFindings": [
+        {
+          "finding": "The question was considered too difficult for the target audience.",
+          "resolved": false,
+          "reason": "agent-reported"
+        }
+      ],
+      "attempts": 1
+    },
+    "sessionId": "insp-bb5d99a8458a3662368bea9f937238a5-22336df8-0c5f-471c-b037-4cc1cba56e14",
+    "stopReason": "END_TURN"
+  }
+}

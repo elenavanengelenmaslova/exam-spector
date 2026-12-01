@@ -5,7 +5,8 @@ Video: [`f028-after.mp4`](f028-after.mp4) (55 s). Joined with the before scene a
 Terminal recording: [`f028-after.cast`](f028-after.cast). The commands are the same file as the before scene,
 [`f028-before.plan`](f028-before.plan), unchanged. The command lines of the two transcripts were compared and are
 identical (`diff` of the lines starting with `$ `). Recorded the same way as the before scene (see
-[`f028-before.md`](f028-before.md), "How it was recorded"). The secret scan passed.
+[`f028-before.md`](f028-before.md), "How it was recorded"), including the 2 s idle cap in playback: about 113 s of real
+time plays in 55 s. The secret scan passed.
 
 ## What the video shows, in order (quoted from the transcript)
 
@@ -14,11 +15,10 @@ identical (`diff` of the lines starting with `$ `). Recorded the same way as the
 3. The assessment filter for `chunk-cert-guide-ch7` prints `[]`. The findings filter prints `[]`.
 4. The spans query prints three tool calls, all `OK`: `validate___validate_question_structure` (09:14:00),
    `review___review_question` (09:14:10), `revalidate___revalidate_corrected_question` (09:14:23).
-5. The runner-log command (`aws logs filter-log-events ...`) printed **nothing** in this recording. In the before
-   recording the same command printed the runner's lines. The lines exist (read afterwards with Logs Insights for
-   inspection `mXeBLSxJ5QNMTG-Z6vLvLLUf1vlkjGIs`: `Harness run observed ... toolCalls=3 stopReason=END_TURN failure=none`,
-   `store=complete ... verdict=UNRESOLVED`, from 09:13:50 to 09:14:30). The cause was not established; log delivery
-   timing is the likely one. The recording is published as it ran.
+5. The runner log for inspection `mXeBLSxJ5QNMTG-Z6vLvLLUf1vlkjGIs`: `store=load ... chunks=1`, `store=markRunning`,
+   `store=recordSession`, `store=recordStopReason ... stopReason=END_TURN`, `Harness run observed ... toolCalls=3
+   stopReason=END_TURN failure=none`, `store=complete ... verdict=UNRESOLVED`, and `Inspection completed ...
+   verdict=UNRESOLVED attempts=1`.
 
 ## What the video does NOT show: the guard acting
 

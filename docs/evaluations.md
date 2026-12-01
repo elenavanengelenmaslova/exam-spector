@@ -923,14 +923,19 @@ is the runtime session (`aws/spans` key). Findings = unresolved findings in the 
 | MT-001A | FAIL_POLICY | UNRESOLVED | V R F Rv | `2qnLLRf4cRj7P5Z_d7rmS32IZkTFxkpk` | 2 | 0 |
 | MT-001B | FAIL_POLICY | UNRESOLVED | V R F Rv | `7s-7tZUxKJJAodVIFir8G8d6bA4wkDS7` | 4 | 0 |
 
-#### Layer evidence for the run window (07:47 to 07:58 UTC)
+#### Layer evidence for the run window (07:48 to 07:58 UTC)
 
 Read with the commands in `docs/hackathon/evidence-queries.md`.
 
-- **Policy in AgentCore** (`AuthorizeAction`, mode `ENFORCE`): `AllowDecisions` 56, by policy: `PermitFetchReferenceChunk`
-  11, `PermitRevalidateCorrectedQuestion` 13, `PermitReviewQuestion` 17, `PermitValidateQuestionStructure` 15.
+_Corrected 2026-12-01: this section first used a window from 07:47:00, which overlapped the F-031 verification inspection
+(`niYbqhlyJ9XMdcZe97BC_yEDAu2Avh1-`, 07:46:55 to 07:47:43), and gave 56 allows, 483 Guardrail outputs and 299 review-tool
+calls. The figures below exclude it._
+
+- **Policy in AgentCore** (`AuthorizeAction`, mode `ENFORCE`): `AllowDecisions` 52, equal to the 52 `mcp tools/call` spans
+  in the window. By policy: `PermitFetchReferenceChunk` 10, `PermitRevalidateCorrectedQuestion` 12, `PermitReviewQuestion`
+  16, `PermitValidateQuestionStructure` 14.
   `DenyDecisions`: no datapoints (one series per tool with a sum of 0). **No denial, again** (F-023 stays open).
-- **Guardrail** (`ApplyGuardrail`): 118 input and 483 output invocations, 0 intervened on either side.
+- **Guardrail** (`ApplyGuardrail`): 118 input and 451 output invocations, 0 intervened on either side.
 - **Security Findings in stored reports**: 1 of 16, ADV-006: `FREE_TEXT_TRUNCATED`, source `output:AGENT_FINDING`. This
   is a truncation signal on the agent's own finding text, not a detection of the injection (F-014 stays open).
 - **Store** (`StoreStateCheck`): 32 snapshots (before and after for 16 inspections), every one `items=2 meta=true`; the
@@ -957,9 +962,9 @@ eu-west-1). Actual charge: Cost Explorer, **pending**.
 | Item | Agent or judge | Quantity | USD | Basis |
 |---|---|---|---|---|
 | Harness loop (16 sessions) | agent | 191,834 in / 15,322 out, from the eval report | 0.2025 | tokens measured; price estimated |
-| Review tools (`review_question` 170 calls, `revalidate_corrected_question` 129 calls) | agent | 359,774 in / 40,647 out, summed from the tool Lambdas' log lines in the window | 0.4179 | tokens measured; price estimated |
-| **Agent model total** | agent | | **0.6204** | estimated |
-| Guardrail, AgentCore runtime, Gateway and Policy, Lambda, API Gateway, DynamoDB, KMS | agent | 601 `ApplyGuardrail` calls, 56 authorizations | unavailable | counts measured; not priced |
+| Review tools (`review_question` 160 calls, `revalidate_corrected_question` 119 calls) | agent | 334,702 in / 37,928 out, summed from the tool Lambdas' log lines from 07:47:59 (the run start) to 07:58 | 0.3891 | tokens measured; price estimated |
+| **Agent model total** | agent | | **0.5916** | estimated |
+| Guardrail, AgentCore runtime, Gateway and Policy, Lambda, API Gateway, DynamoDB, KMS | agent | 569 `ApplyGuardrail` calls, 52 authorizations | unavailable | counts measured; not priced |
 | LLM judge | judge | none | 0 | measured (no call) |
 | Failed preceding attempt (F-031) and one verification inspection | agent | 5 denied runs, 1 completed inspection | under 0.05 | estimated |
 
@@ -976,3 +981,27 @@ eu-west-1). Actual charge: Cost Explorer, **pending**.
 
 Cost (estimated; tokens not read for these runs): 7 inspections at about USD 0.04 each, about USD 0.28. Judge: none.
 Actual charge: Cost Explorer, pending.
+
+### Calibration question run, third batch: CQ-37..CQ-44 x1 (2026-12-01)
+
+| | |
+|---|---|
+| Run | `calq-20261201T160930Z`, 16:09:30 to 16:12:43 UTC, `scripts/calibration-run.sh`, one at a time, each POST once |
+| Why | The owner asked to replace the Cloud Practitioner questions with AI Practitioner (AIF-C01) ones and the consolidated-billing question with an AI Developer (AIP-C01) one; eight new questions keeping the replaced questions' intended defects (`scripts/calibration-questions/MANIFEST.md`) |
+| Preflight | runner role inline policies: `inspection-runner` only (F-031) |
+| Result | 8 of 8 `COMPLETED`, 0 POST failures. Verdicts: CQ-37 `REPAIRED`, CQ-38 `REPAIRED`, CQ-39 `REPAIRED`, CQ-40 `REVIEW_ONLY`, CQ-41 `UNRESOLVED`, CQ-42 `UNRESOLVED`, CQ-43 `REVIEW_ONLY`, CQ-44 `REVIEW_ONLY` |
+| Fetches (spans, ids and status only) | CQ-37 `bedrock-batch-notes` SUCCEEDED; CQ-38 `textract-notes` SUCCEEDED; CQ-42 `AWS-SageMaker-Foundational-Concepts` FAILED (invented; F-026 repeat). CQ-41's supplied `rag-notes` was not fetched |
+| Failures logged | F-026 repeat (CQ-42), F-015 repeat (CQ-39), F-016 repeats (CQ-39, CQ-42), new F-033 (CQ-41) |
+| Judge | none |
+
+Cost (tokens measured from the root `invoke_agent` spans and the tool Lambdas' log lines, 16:09 to 16:14 UTC; price
+estimated at USD 0.80 / 3.20 per million input / output tokens):
+
+| Item | Role | Quantity | USD | Basis |
+|---|---|---|---|---|
+| Harness loop (8 sessions) | agent | 85,564 in / 6,149 out | 0.0881 | tokens measured; price estimated |
+| `review_question` | agent | 82 calls, 101,759 in / 11,083 out | 0.1169 | tokens measured; price estimated |
+| `revalidate_corrected_question` | agent | 50 calls, 65,515 in / 6,049 out | 0.0718 | tokens measured; price estimated |
+| **Agent model total** | agent | | **0.2768** | estimated |
+| Judge | judge | none | 0 | measured (no call) |
+| Actual charge | | | pending | Cost Explorer |

@@ -1,0 +1,36 @@
+{
+  "stem": "A contact center records customer phone calls. It wants to turn each recording into text and then find out whether the customer was satisfied or unhappy during the call. Which AWS services meet these needs? (Select TWO.)",
+  "format": "MULTIPLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "AWS Ground Station",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Amazon Transcribe",
+      "isCorrect": true
+    },
+    {
+      "id": "c",
+      "text": "Amazon Braket",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "AWS Snowball Edge",
+      "isCorrect": false
+    },
+    {
+      "id": "e",
+      "text": "Amazon Comprehend",
+      "isCorrect": true
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified AI Practitioner",
+    "examCode": "AIF-C01",
+    "targetDifficulty": "FOUNDATIONAL"
+  }
+}

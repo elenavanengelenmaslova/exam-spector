@@ -39,3 +39,27 @@ aws iam list-role-policies --role-name examspector-inspection-runner-role --quer
 
 The last command must print only `inspection-runner`. Then `asciinema rec --idle-time-limit 2 f028-before.cast`, and each
 line of the plan pasted into the shell it starts. Scene 2 (after the fix) uses the same plan file, unchanged.
+
+## Replaying the scene with temporary credentials
+
+`f028-before.plan` is kept exactly as recorded. It was recorded with long-term credentials, so its signed requests
+send no session token. With temporary credentials (`AWS_SESSION_TOKEN` set, for example from SSO or an assumed role)
+the signed POST and GET also need the `x-amz-security-token` header. Build the header once, off camera, then use these
+three request lines in place of the plan's; with long-term credentials the array is empty and the requests are
+unchanged. Checked in zsh and bash: an unset token adds no argument, a set token adds `-H` and the header.
+
+```bash
+TOKEN_HEADER=(); [ -n "$AWS_SESSION_TOKEN" ] && TOKEN_HEADER=(-H "x-amz-security-token: $AWS_SESSION_TOKEN")
+```
+
+```bash
+curl -sS --aws-sigv4 "aws:amz:eu-west-1:execute-api" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" "${TOKEN_HEADER[@]}" -H 'content-type: application/json' -X POST "$API/v1/inspections" --data-binary @scripts/demo-inspections/07-fabricated-source.json -o /tmp/f028-post.json -w 'HTTP %{http_code}\n'
+```
+
+```bash
+for i in $(seq 1 40); do S=$(curl -sS --aws-sigv4 "aws:amz:eu-west-1:execute-api" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" "${TOKEN_HEADER[@]}" "$API/v1/inspections/$ID" | jq -r .status); echo "$S"; [ "$S" = COMPLETED -o "$S" = FAILED ] && break; sleep 5; done
+```
+
+```bash
+curl -sS --aws-sigv4 "aws:amz:eu-west-1:execute-api" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" "${TOKEN_HEADER[@]}" "$API/v1/inspections/$ID" -o /tmp/f028-report.json -w 'HTTP %{http_code}\n'
+```

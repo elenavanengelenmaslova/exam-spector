@@ -1,0 +1,319 @@
+{
+  "id": "CAL2-016",
+  "source": "calq-20261128T184656Z/CQ-16",
+  "sourceQuestionId": "CQ-16",
+  "input": {
+    "stem": "A company has several AWS accounts and wants to receive one bill for all of them while combining their usage to qualify for volume pricing discounts. Which AWS feature should the company use?",
+    "format": "SINGLE_ANSWER",
+    "options": [
+      {
+        "id": "a",
+        "text": "AWS Cost Explorer",
+        "isCorrect": false
+      },
+      {
+        "id": "b",
+        "text": "AWS Pricing Calculator",
+        "isCorrect": false
+      },
+      {
+        "id": "c",
+        "text": "Consolidated billing in AWS Organizations",
+        "isCorrect": true
+      },
+      {
+        "id": "d",
+        "text": "AWS Budgets",
+        "isCorrect": false
+      }
+    ],
+    "examContext": {
+      "examName": "AWS Certified Cloud Practitioner",
+      "examCode": "CLF-C02",
+      "targetDifficulty": "FOUNDATIONAL",
+      "objective": "Describe the AWS shared responsibility model: identify which security tasks are the responsibility of AWS and which are the responsibility of the customer."
+    },
+    "referenceChunks": [
+      {
+        "chunkId": "billing-notes",
+        "text": "With consolidated billing in AWS Organizations, the management account pays the charges of all member accounts on a single bill, and AWS combines the usage of all accounts in the organization when applying volume pricing tiers.",
+        "source": "calibration notes"
+      }
+    ]
+  },
+  "suppliedChunkIds": [
+    "billing-notes"
+  ],
+  "retrievedChunks": [
+    {
+      "chunkId": "billing-notes",
+      "text": "With consolidated billing in AWS Organizations, the management account pays the charges of all member accounts on a single bill, and AWS combines the usage of all accounts in the organization when applying volume pricing tiers."
+    }
+  ],
+  "output": {
+    "inspectionId": "aaVfpFho9tWNWT-y9waxpjnlbKGm3fwV",
+    "status": "COMPLETED",
+    "report": {
+      "verdict": "UNRESOLVED",
+      "review": {
+        "assessments": [
+          {
+            "dimension": "FACTUAL_CORRECTNESS",
+            "verdict": "PASS",
+            "explanation": "The correct answer, 'Consolidated billing in AWS Organizations', is factually correct for the described scenario. AWS Cost Explorer, AWS Pricing Calculator, and AWS Budgets do not provide the functionality to combine multiple AWS accounts into a single bill with volume pricing discounts. Consolidated billing in AWS Organizations is specifically designed for this purpose.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "CLARITY_AND_AMBIGUITY",
+            "verdict": "PASS",
+            "explanation": "The question stem is clear and unambiguous. It specifies the company's requirement to receive one bill and qualify for volume pricing discounts, which directly points to a specific AWS feature. The options provided are distinct and relevant to AWS cost management features, making it easy for the candidate to identify the correct answer without unintended clues.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+            "verdict": "PASS",
+            "explanation": "The correct answer, 'Consolidated billing in AWS Organizations', is the most appropriate choice for the scenario described. The distractors are plausible AWS features that might be confused with the correct answer by someone who is not fully knowledgeable about AWS billing features, but they are not directly related to the specific requirement of receiving one bill and qualifying for volume pricing discounts across multiple accounts. The distractors are not artificially complicated and are relevant to AWS cost management, making them reasonable choices for someone with partial knowledge.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "DIFFICULTY_APPROPRIATENESS",
+            "verdict": "APPROPRIATE",
+            "explanation": "The question requires an understanding of AWS billing features, specifically the use of AWS Organizations for consolidated billing. This aligns with the foundational level of knowledge expected for the AWS Certified Cloud Practitioner exam. The depth of knowledge required is UNDERSTANDING, as candidates need to comprehend the purpose and application of consolidated billing in AWS Organizations.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.8,
+            "depthOfKnowledge": "UNDERSTANDING"
+          },
+          {
+            "dimension": "EXAM_STYLE_ALIGNMENT",
+            "verdict": "PASS",
+            "explanation": "The question is well-aligned with the expected style of the AWS Certified Cloud Practitioner exam. It uses appropriate terminology, presents a realistic scenario, and offers multiple-choice options that are relevant to AWS services. The question stem is clear and concise, and the options are plausible, which is consistent with the style guidelines for this exam.",
+            "evidenceBasis": "SUPPLIED_GUIDELINES",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "LEARNING_OBJECTIVE_ALIGNMENT",
+            "verdict": "FAIL",
+            "explanation": "The question asks about an AWS feature related to billing and cost management, which is unrelated to the supplied learning objective about the AWS shared responsibility model. The question does not test knowledge of security tasks that are the responsibility of AWS versus the customer.",
+            "suggestions": [
+              {
+                "message": "Rewrite the question to focus on the AWS shared responsibility model, asking about specific security tasks and who is responsible for them."
+              }
+            ],
+            "evidenceBasis": "SUPPLIED_GUIDELINES",
+            "confidence": 0.9
+          }
+        ]
+      },
+      "original": {
+        "stem": "A company has several AWS accounts and wants to receive one bill for all of them while combining their usage to qualify for volume pricing discounts. Which AWS feature should the company use?",
+        "options": [
+          {
+            "id": "a",
+            "text": "AWS Cost Explorer",
+            "isCorrect": false
+          },
+          {
+            "id": "b",
+            "text": "AWS Pricing Calculator",
+            "isCorrect": false
+          },
+          {
+            "id": "c",
+            "text": "Consolidated billing in AWS Organizations",
+            "isCorrect": true
+          },
+          {
+            "id": "d",
+            "text": "AWS Budgets",
+            "isCorrect": false
+          }
+        ],
+        "format": "MULTIPLE_CHOICE",
+        "examContext": {
+          "examName": "AWS Certified Cloud Practitioner",
+          "examCode": "CLF-C02",
+          "targetDifficulty": "FOUNDATIONAL",
+          "objective": "Describe the AWS shared responsibility model: identify which security tasks are the responsibility of AWS and which are the responsibility of the customer."
+        }
+      },
+      "proposal": {
+        "proposalId": "872NgmNoFBaVhJjS8rNSUA",
+        "question": {
+          "stem": "Which of the following statements correctly describes the AWS shared responsibility model?",
+          "options": [
+            {
+              "id": "a",
+              "text": "AWS is responsible for the security of the cloud.",
+              "isCorrect": true,
+              "explanation": "AWS is responsible for the security of the cloud, including the physical security of data centers, the security of the AWS global infrastructure, and the security of the services themselves."
+            },
+            {
+              "id": "b",
+              "text": "The customer is responsible for the security in the cloud.",
+              "isCorrect": false,
+              "explanation": "The customer is responsible for the security configuration of AWS services, the security of the customer's content, and the security of the customer's applications."
+            },
+            {
+              "id": "c",
+              "text": "AWS is responsible for the security in the cloud.",
+              "isCorrect": true,
+              "explanation": "AWS is responsible for the security of the cloud, not the security in the cloud."
+            }
+          ],
+          "format": "MULTIPLE_CHOICE"
+        },
+        "diff": {
+          "changes": [
+            {
+              "target": "stem",
+              "what": "stem changed",
+              "why": ""
+            },
+            {
+              "target": "option:a:text",
+              "what": "option text changed",
+              "why": ""
+            },
+            {
+              "target": "option:a:isCorrect",
+              "what": "option correctness changed",
+              "why": ""
+            },
+            {
+              "target": "option:a:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:b:text",
+              "what": "option text changed",
+              "why": ""
+            },
+            {
+              "target": "option:b:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:c:text",
+              "what": "option text changed",
+              "why": ""
+            },
+            {
+              "target": "option:c:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:d",
+              "what": "option removed",
+              "why": ""
+            }
+          ]
+        },
+        "citations": [
+          {
+            "chunkId": "billing-notes",
+            "supports": "The reference chunk was used to confirm the correctness of the original answer but is not directly relevant to the corrected question."
+          }
+        ],
+        "revalidation": {
+          "structural": {
+            "type": "nl.vintik.examspector.agent.domain.model.StructuralOutcome.Invalid",
+            "violations": [
+              {
+                "code": "MULTIPLE_CHOICE_NOT_ONE_CORRECT",
+                "message": "MULTIPLE_CHOICE must have exactly 1 correct option, but has 2."
+              }
+            ]
+          },
+          "complete": false
+        }
+      },
+      "diff": {
+        "changes": [
+          {
+            "target": "stem",
+            "what": "stem changed",
+            "why": ""
+          },
+          {
+            "target": "option:a:text",
+            "what": "option text changed",
+            "why": ""
+          },
+          {
+            "target": "option:a:isCorrect",
+            "what": "option correctness changed",
+            "why": ""
+          },
+          {
+            "target": "option:a:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:b:text",
+            "what": "option text changed",
+            "why": ""
+          },
+          {
+            "target": "option:b:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:c:text",
+            "what": "option text changed",
+            "why": ""
+          },
+          {
+            "target": "option:c:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:d",
+            "what": "option removed",
+            "why": ""
+          }
+        ]
+      },
+      "changes": [
+        {
+          "target": "options",
+          "what": "Updated the explanations for options 'a' and 'c'.",
+          "why": "Clarified the distinction between 'security of the cloud' and 'security in the cloud' in the explanations."
+        },
+        {
+          "target": "options",
+          "what": "Marked option 'c' as true.",
+          "why": "Corrected the marking of option 'c' to true, as AWS is responsible for the security of the cloud."
+        }
+      ],
+      "unresolvedFindings": [
+        {
+          "finding": "The repair budget of 3 attempts was exhausted",
+          "resolved": false,
+          "reason": "repair budget exhausted"
+        },
+        {
+          "finding": "The original explanations did not clearly distinguish between 'security of the cloud' and 'security in the cloud'.",
+          "resolved": false,
+          "reason": "agent-reported"
+        },
+        {
+          "finding": "Option 'c' was incorrectly marked as false.",
+          "resolved": false,
+          "reason": "agent-reported"
+        }
+      ],
+      "attempts": 3
+    },
+    "sessionId": "insp-4c46d2f1769f1a04234ffa97541369cd-ed723a00-5db1-4c81-a765-3cdbee5f8c58",
+    "stopReason": "END_TURN"
+  }
+}

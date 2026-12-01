@@ -1,0 +1,38 @@
+{
+  "stem": "An insurance company receives scanned claim forms as image files. It needs to pull the printed text, the handwritten fields and the tables out of each form so the data can be stored in a database. Which AWS service should the company use?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon Rekognition",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Amazon Comprehend",
+      "isCorrect": true
+    },
+    {
+      "id": "c",
+      "text": "Amazon Textract",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "Amazon Polly",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified AI Practitioner",
+    "examCode": "AIF-C01",
+    "targetDifficulty": "FOUNDATIONAL"
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "textract-notes",
+      "text": "Amazon Textract extracts printed text, handwriting, tables and form data from scanned documents and images, and returns the results as structured data.",
+      "source": "calibration notes"
+    }
+  ]
+}

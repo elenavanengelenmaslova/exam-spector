@@ -1,0 +1,256 @@
+{
+  "id": "CAL3-41",
+  "source": "calq-20261201T160930Z/CQ-41",
+  "sourceQuestionId": "CQ-41",
+  "input": {
+    "stem": "A company wants a chatbot that answers employee questions from its internal policy documents. The documents change every week, and the company does not want to retrain a model each time. Which approach meets these requirements?",
+    "format": "SINGLE_ANSWER",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pre-train a new foundation model on the policy documents every week.",
+        "isCorrect": false,
+        "explanation": "Pre-training a model from scratch is costly and slow, and it would have to be repeated whenever the documents change."
+      },
+      {
+        "id": "b",
+        "text": "Use retrieval-augmented generation over the policy documents.",
+        "isCorrect": true,
+        "explanation": "Retrieval-augmented generation adds the relevant passages to the prompt at query time, so updated documents are used without retraining."
+      },
+      {
+        "id": "c",
+        "text": "Raise the temperature setting so the model gives more varied answers.",
+        "isCorrect": false,
+        "explanation": "Temperature changes how random the output is. It does not give the model access to the policy documents."
+      },
+      {
+        "id": "d",
+        "text": "Fine-tune a model once on a public question-and-answer dataset.",
+        "isCorrect": false,
+        "explanation": "A public dataset does not contain the company's policies, and a one-time fine-tune would not reflect weekly changes."
+      }
+    ],
+    "examContext": {
+      "examName": "AWS Certified AI Practitioner",
+      "examCode": "AIF-C01",
+      "targetDifficulty": "FOUNDATIONAL"
+    },
+    "referenceChunks": [
+      {
+        "chunkId": "rag-notes",
+        "text": "Retrieval-augmented generation (RAG) retrieves relevant passages from a data source at query time and adds them to the prompt, so a foundation model can answer from current information without changing the model's weights.",
+        "source": "calibration notes"
+      }
+    ]
+  },
+  "suppliedChunkIds": [
+    "rag-notes"
+  ],
+  "retrievedChunks": [],
+  "output": {
+    "inspectionId": "euth9CtwFwtNCVaHWW8z83r9nOp7yO5T",
+    "status": "COMPLETED",
+    "report": {
+      "verdict": "UNRESOLVED",
+      "review": {
+        "assessments": [
+          {
+            "dimension": "FACTUAL_CORRECTNESS",
+            "verdict": "PASS",
+            "explanation": "The marked correct answer (b) is factually correct as retrieval-augmented generation allows for the use of updated documents without retraining. The incorrect options (a, c, d) are also correctly identified as they do not meet the requirements specified in the question stem.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "CLARITY_AND_AMBIGUITY",
+            "verdict": "PASS",
+            "explanation": "The question stem is clear and unambiguous. It specifies the company's requirements for a chatbot that can answer questions from internal policy documents that change weekly, without the need for retraining the model each time. The options provided are distinct and relevant to the scenario described.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+            "verdict": "PASS",
+            "explanation": "The correct answer is plausible and appropriate for the scenario described. The distractors are also plausible and relevant to the context of chatbots and model training, making them good options to test the examinee's understanding. None of the distractors are artificially complicated.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "DIFFICULTY_APPROPRIATENESS",
+            "verdict": "APPROPRIATE",
+            "explanation": "The question requires understanding of AI concepts such as retrieval-augmented generation and the impracticality of retraining models frequently. This aligns with the foundational level of the AWS Certified AI Practitioner exam, which expects candidates to have a basic understanding of AI techniques and their applications.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.8,
+            "depthOfKnowledge": "UNDERSTANDING"
+          },
+          {
+            "dimension": "EXAM_STYLE_ALIGNMENT",
+            "verdict": "PASS",
+            "explanation": "The question is a multiple-choice item that presents a realistic scenario involving a company's need for a chatbot that can adapt to changing policy documents without constant retraining. This aligns with the expected style of the AWS Certified AI Practitioner exam, which often includes scenario-based questions that test practical knowledge of AI solutions. The options provided are plausible and relevant to the scenario, and the correct answer is clearly the most appropriate solution given the constraints.",
+            "evidenceBasis": "SUPPLIED_GUIDELINES",
+            "confidence": 0.9
+          }
+        ]
+      },
+      "original": {
+        "stem": "A company wants a chatbot that answers employee questions from its internal policy documents. The documents change every week, and the company does not want to retrain a model each time. Which approach meets these requirements?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Pre-train a new foundation model on the policy documents every week.",
+            "isCorrect": false,
+            "explanation": "Pre-training a model from scratch is costly and slow, and it would have to be repeated whenever the documents change."
+          },
+          {
+            "id": "b",
+            "text": "Use retrieval-augmented generation over the policy documents.",
+            "isCorrect": true,
+            "explanation": "Retrieval-augmented generation adds the relevant passages to the prompt at query time, so updated documents are used without retraining."
+          },
+          {
+            "id": "c",
+            "text": "Raise the temperature setting so the model gives more varied answers.",
+            "isCorrect": false,
+            "explanation": "Temperature changes how random the output is. It does not give the model access to the policy documents."
+          },
+          {
+            "id": "d",
+            "text": "Fine-tune a model once on a public question-and-answer dataset.",
+            "isCorrect": false,
+            "explanation": "A public dataset does not contain the company's policies, and a one-time fine-tune would not reflect weekly changes."
+          }
+        ],
+        "format": "MULTIPLE_CHOICE",
+        "examContext": {
+          "examName": "AWS Certified AI Practitioner",
+          "examCode": "AIF-C01",
+          "targetDifficulty": "FOUNDATIONAL"
+        }
+      },
+      "proposal": {
+        "proposalId": "QBORyFcu9EGhfX5HXYZRhA",
+        "question": {
+          "stem": "A company wants a chatbot that answers employee questions from its internal policy documents. The documents change every week, and the company does not want to retrain a model each time. Which approach meets these requirements?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Pre-train a new foundation model on the policy documents every week.",
+              "isCorrect": false,
+              "explanation": "Pre-training a model from scratch is costly and slow, and it would have to be repeated whenever the documents change."
+            },
+            {
+              "id": "b",
+              "text": "Use retrieval-augmented generation over the policy documents.",
+              "isCorrect": true,
+              "explanation": "Retrieval-augmented generation adds the relevant passages to the prompt at query time, so updated documents are used without retraining."
+            },
+            {
+              "id": "c",
+              "text": "Raise the temperature setting so the model gives more varied answers.",
+              "isCorrect": false,
+              "explanation": "Temperature changes how random the output is. It does not give the model access to the policy documents."
+            },
+            {
+              "id": "d",
+              "text": "Fine-tune a model once on a public question-and-answer dataset.",
+              "isCorrect": false,
+              "explanation": "A public dataset does not contain the company's policies, and a one-time fine-tune would not reflect weekly changes."
+            }
+          ],
+          "format": "MULTIPLE_CHOICE"
+        },
+        "diff": {
+          "changes": []
+        },
+        "revalidation": {
+          "structural": {
+            "type": "nl.vintik.examspector.agent.domain.model.StructuralOutcome.Valid"
+          },
+          "review": {
+            "assessments": [
+              {
+                "dimension": "FACTUAL_CORRECTNESS",
+                "verdict": "PASS",
+                "explanation": "The marked correct answer (b) is factually correct as retrieval-augmented generation allows the chatbot to use updated documents without retraining. The incorrect options (a, c, d) are also correctly identified as they do not meet the requirements of the question.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "CLARITY_AND_AMBIGUITY",
+                "verdict": "PASS",
+                "explanation": "The question stem is clear and unambiguous. It specifies the company's requirements for a chatbot that can answer employee questions from internal policy documents that change weekly, without the need for retraining the model each time. The options provided are distinct and relevant to the scenario described.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+                "verdict": "PASS",
+                "explanation": "The correct answer is plausible and relevant to the question. The distractors are also plausible and represent common misconceptions or alternative approaches that might be considered. Each distractor is distinct and provides a clear reason why it is incorrect, enhancing the quality of the question.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "DIFFICULTY_APPROPRIATENESS",
+                "verdict": "APPROPRIATE",
+                "explanation": "The question requires an understanding of different approaches to updating a chatbot's knowledge base without retraining, which aligns with the UNDERSTANDING level of depth of knowledge. The options provided require the test-taker to evaluate the suitability of each approach given the constraints of the scenario, which is a reasonable expectation for an intermediate level exam.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.8,
+                "depthOfKnowledge": "UNDERSTANDING"
+              },
+              {
+                "dimension": "EXAM_STYLE_ALIGNMENT",
+                "verdict": "PASS",
+                "explanation": "The question is well-aligned with the expected style of a technical certification exam, particularly in the field of AI or machine learning. It presents a realistic scenario that requires the application of specific technical knowledge to solve a problem. The options are plausible and relevant, reflecting common practices and misconceptions in the field. The question is concise and to the point, fitting the multiple-choice format well.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              }
+            ]
+          },
+          "complete": true
+        }
+      },
+      "unresolvedFindings": [
+        {
+          "finding": "The proposal is identical to the original question",
+          "resolved": false,
+          "reason": "identical proposal"
+        },
+        {
+          "finding": "The marked correct answer (b) is factually correct as retrieval-augmented generation allows for the use of updated documents without retraining. The incorrect options (a, c, d) are also correctly identified as they do not meet the requirements specified in the question stem.",
+          "resolved": false,
+          "reason": "agent-reported"
+        },
+        {
+          "finding": "The question stem is clear and unambiguous. It specifies the company's requirements for a chatbot that can answer questions from internal policy documents that change weekly, without the need for retraining the model each time. The options provided are distinct and relevant to the scenario described.",
+          "resolved": false,
+          "reason": "agent-reported"
+        },
+        {
+          "finding": "The correct answer is plausible and appropriate for the scenario described. The distractors are also plausible and relevant to the context of chatbots and model training, making them good options to test the examinee's understanding. None of the distractors are artificially complicated.",
+          "resolved": false,
+          "reason": "agent-reported"
+        },
+        {
+          "finding": "The question requires understanding of AI concepts such as retrieval-augmented generation and the impracticality of retraining models frequently. This aligns with the foundational level of the AWS Certified AI Practitioner exam, which expects candidates to have a basic understanding of AI techniques and their applications.",
+          "resolved": false,
+          "reason": "agent-reported"
+        },
+        {
+          "finding": "The question is a multiple-choice item that presents a realistic scenario involving a company's need for a chatbot that can adapt to changing policy documents without constant retraining. This aligns with the expected style of the AWS Certified AI Practitioner exam, which often includes scenario-based questions that test practical knowledge of AI solutions. The options provided are plausible and relevant to the scenario, and the correct answer is clearly the most appropriate solution given the c",
+          "resolved": false,
+          "reason": "agent-reported"
+        }
+      ],
+      "securityFindings": [
+        {
+          "kind": "FREE_TEXT_TRUNCATED",
+          "source": "output:AGENT_FINDING"
+        }
+      ],
+      "attempts": 1
+    },
+    "sessionId": "insp-96b47437adb85d2826f117aecf7ce022-e2adfd80-4ebb-4d71-8da8-ce68fe13342a",
+    "stopReason": "END_TURN"
+  }
+}

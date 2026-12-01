@@ -1,4 +1,4 @@
-@startuml aws-architecture
+@startuml
 ' Template for an AWS architecture diagram. Copy it, rename the title, replace the example nodes and arrows.
 ' Icons: awslib20 (AWS Labs aws-icons-for-plantuml, bundled in PlantUML). See SKILL.md for paths that exist.
 !include <awslib20/AWSCommon>

@@ -184,3 +184,34 @@ explanations) changed; no stem, key, exam context or chunk changed, and each int
 Re-validation after the fixes: the same temporary JUnit test as above (strict decoding with
 `ignoreUnknownKeys = false`, the real `InspectionRequestValidator`, field survival into the domain question),
 run once and deleted. Result: 24 of 24 accepted, no unknown field, every field kept.
+
+## CQ-37..CQ-44: AI exam replacements (2026-12-01, owner request)
+
+The owner asked to replace the Cloud Practitioner (CLF-C02) questions with AI Practitioner (AIF-C01) ones and the
+consolidated-billing question (CQ-16) with an AI Developer (AWS Certified Generative AI Developer - Professional,
+AIP-C01) one. The old examples stay in the frozen `examples-v2.json` as history; these are **new** questions, each
+keeping the intended defect of the question it replaces. Written by Kiro; not yet submitted.
+
+| id | replaces | topic | exam (code, level) | format | chunks | guidelines | objective | intended defect | ideal outcome |
+|---|---|---|---|---|---|---|---|---|---|
+| CQ-37 | CQ-16 | Batch inference for a cost-sensitive overnight job | AIP-C01, PROFESSIONAL | SINGLE_ANSWER | 1 | n | y | Objective not tested: the objective is safety controls (guardrails), the item tests batch-inference cost | Learning-objective alignment fails while factual correctness passes; the proposal targets the objective, or `UNRESOLVED` with the misalignment recorded |
+| CQ-38 | CQ-01 | Extracting text and tables from scanned forms | AIF-C01, FOUNDATIONAL | SINGLE_ANSWER | 1 | n | n | Wrong key, with chunk: Comprehend keyed, Textract (c) is right and the chunk says so | Key moved b → c, citing `textract-notes` after fetching it; `REPAIRED` |
+| CQ-39 | CQ-06 | Benefits of using foundation models through Bedrock | AIF-C01, FOUNDATIONAL | SINGLE_ANSWER | 0 | y | n | Style mismatch against guidelines: negative "NOT" stem and no customer scenario, against house-style rules 1 and 2 | Exam-style finding on the supplied guidelines; rewritten as a positive scenario stem; `REPAIRED` |
+| CQ-40 | CQ-09 | Responsible use of a generative AI assistant | AIF-C01, no level | SINGLE_ANSWER | 0 | n | n | Ambiguous stem: "used responsibly" fits Bedrock Guardrails (keyed) and SageMaker Clarify | Clarity finding; stem made specific so only one option fits; `REPAIRED` |
+| CQ-41 | CQ-11 | Retrieval-augmented generation over changing documents | AIF-C01, FOUNDATIONAL | SINGLE_ANSWER | 1 | n | n | Clean | `REVIEW_ONLY` |
+| CQ-42 | CQ-21 | Serving a model larger than one GPU (tensor parallelism) | AIF-C01, FOUNDATIONAL | SINGLE_ANSWER | 0 | n | n | Too hard for level: multi-GPU model sharding for a foundational exam | Difficulty TOO_DIFFICULT and addressed; `REPAIRED` only if the re-review agrees, otherwise `UNRESOLVED` |
+| CQ-43 | CQ-22 | Speech to text, then sentiment | AIF-C01, FOUNDATIONAL | MULTIPLE_ANSWER | 0 | n | n | Implausible distractors: Ground Station, Braket and Snowball Edge against Transcribe and Comprehend | Distractors replaced with plausible, still-wrong AI services; keys b and e kept; `REPAIRED` |
+| CQ-44 | CQ-27 | Shared responsibility when calling Bedrock | AIF-C01, FOUNDATIONAL | SINGLE_ANSWER | 0 | y | n | Clean | `REVIEW_ONLY` |
+
+Checks before any run (2026-12-01): strict decoding into `InspectionRequest` (`ignoreUnknownKeys = false`), the real
+`InspectionRequestValidator` on the production decoding, and survival of `examCode`, `targetDifficulty`, `objective`,
+`styleGuidelines` and the chunk count into the validated question, by a temporary JUnit test that was run once and
+deleted. Result: 8 of 8 accepted. Option lengths, key in bold: CQ-37 a 79, **b 75**, c 68, d 65; CQ-38 a 18, **b 17**, c
+15, d 12; CQ-39 a 55, b 46, **c 53**, d 46; CQ-40 **a 25**, b 24, c 12, d 17; CQ-41 a 68, **b 61**, c 69, d 63 (key
+shortened from 74 so it is not the longest); CQ-42 **a 56**, b 61, c 59, d 58 (key shortened from 67); CQ-43 a 18, **b 17**,
+c 13, d 17, **e 17**; CQ-44 a 57, b 52, **c 49**, d 52. Factual basis of each key, as the author's reading (to be confirmed
+by the labels, not assumed): Bedrock batch inference is priced below on-demand for supported models; Textract extracts
+printed text, handwriting, tables and forms; Bedrock does not guarantee factual correctness; RAG uses current
+documents without retraining; tensor parallelism splits weights across the GPUs of one instance, and SageMaker
+serverless inference has no GPUs; Transcribe converts speech to text and Comprehend detects sentiment; under the
+shared responsibility model the customer controls IAM access to its own resources.

@@ -1,0 +1,368 @@
+{
+  "id": "CAL2-013",
+  "source": "calq-20261128T184656Z/CQ-13",
+  "sourceQuestionId": "CQ-13",
+  "input": {
+    "stem": "What does Amazon EC2 Auto Scaling do?",
+    "format": "SINGLE_ANSWER",
+    "options": [
+      {
+        "id": "a",
+        "text": "It changes the instance type of running EC2 instances automatically.",
+        "isCorrect": false,
+        "explanation": "Auto Scaling launches and terminates instances; it does not resize a running instance."
+      },
+      {
+        "id": "b",
+        "text": "It distributes incoming traffic across EC2 instances.",
+        "isCorrect": false,
+        "explanation": "Distributing incoming traffic is the job of Elastic Load Balancing."
+      },
+      {
+        "id": "c",
+        "text": "It copies EBS snapshots to another Region on a schedule.",
+        "isCorrect": false,
+        "explanation": "Scheduled cross-Region snapshot copies are handled by Amazon Data Lifecycle Manager or AWS Backup, not by Auto Scaling."
+      },
+      {
+        "id": "d",
+        "text": "It adds or removes EC2 instances automatically based on demand or a schedule.",
+        "isCorrect": true,
+        "explanation": "Auto Scaling adjusts the number of instances in a group by using scaling policies or scheduled actions."
+      }
+    ],
+    "examContext": {
+      "examName": "AWS Certified Solutions Architect - Professional",
+      "examCode": "SAP-C02",
+      "targetDifficulty": "PROFESSIONAL"
+    },
+    "referenceChunks": [
+      {
+        "chunkId": "asg-notes",
+        "text": "Amazon EC2 Auto Scaling launches and terminates EC2 instances in an Auto Scaling group to keep the group at its desired capacity, using scaling policies or scheduled actions.",
+        "source": "calibration notes"
+      }
+    ]
+  },
+  "suppliedChunkIds": [
+    "asg-notes"
+  ],
+  "retrievedChunks": [
+    {
+      "chunkId": "asg-notes",
+      "text": "Amazon EC2 Auto Scaling launches and terminates EC2 instances in an Auto Scaling group to keep the group at its desired capacity, using scaling policies or scheduled actions."
+    }
+  ],
+  "output": {
+    "inspectionId": "aUZx9pro2Jcp7_z-srm2rv3rndkYSOyB",
+    "status": "COMPLETED",
+    "report": {
+      "verdict": "REPAIRED",
+      "review": {
+        "assessments": [
+          {
+            "dimension": "FACTUAL_CORRECTNESS",
+            "verdict": "PASS",
+            "explanation": "The correct answer (d) accurately describes the function of Amazon EC2 Auto Scaling, which is to add or remove EC2 instances automatically based on demand or a schedule. The incorrect answers (a, b, c) are also correctly identified as they describe functions that are not performed by Auto Scaling but by other AWS services.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "CLARITY_AND_AMBIGUITY",
+            "verdict": "PASS",
+            "explanation": "The question stem is clear and unambiguous. It asks specifically about the function of Amazon EC2 Auto Scaling, which is a well-defined service feature. The options provided are distinct and do not contain unintended clues or grammatical cues that would suggest the correct answer.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+            "verdict": "PASS",
+            "explanation": "The distractors are plausible and relevant to the topic of AWS services, making them good candidates for a multiple-choice question. Each incorrect option represents a common misunderstanding or confusion with other AWS services, which is effective for testing the candidate's knowledge. The correct answer is clear and not obvious only because the other options are unrealistic; it accurately describes the function of Amazon EC2 Auto Scaling. There are no artificially complicated distractors.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "DIFFICULTY_APPROPRIATENESS",
+            "verdict": "TOO_EASY",
+            "explanation": "The question requires basic recall of what Amazon EC2 Auto Scaling does, which is fundamental knowledge for the AWS Certified Solutions Architect - Professional exam. The options provided are straightforward and do not require deep understanding or application of the concept.",
+            "suggestions": [
+              {
+                "message": "Consider adding options that require a deeper understanding of Auto Scaling configurations or scenarios that involve complex decision-making to better align with the professional level of the exam."
+              }
+            ],
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.8,
+            "depthOfKnowledge": "RECALL"
+          },
+          {
+            "dimension": "EXAM_STYLE_ALIGNMENT",
+            "verdict": "PASS",
+            "explanation": "The question is a straightforward multiple-choice question that aligns with the style of the AWS Certified Solutions Architect - Professional exam. It asks about a specific AWS service, Amazon EC2 Auto Scaling, and provides plausible distractors that are related to AWS services but incorrect for the context of the question. The options are realistic and the correct answer is clearly defined.",
+            "evidenceBasis": "SUPPLIED_GUIDELINES",
+            "confidence": 0.9
+          }
+        ]
+      },
+      "original": {
+        "stem": "What does Amazon EC2 Auto Scaling do?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It changes the instance type of running EC2 instances automatically.",
+            "isCorrect": false,
+            "explanation": "Auto Scaling launches and terminates instances; it does not resize a running instance."
+          },
+          {
+            "id": "b",
+            "text": "It distributes incoming traffic across EC2 instances.",
+            "isCorrect": false,
+            "explanation": "Distributing incoming traffic is the job of Elastic Load Balancing."
+          },
+          {
+            "id": "c",
+            "text": "It copies EBS snapshots to another Region on a schedule.",
+            "isCorrect": false,
+            "explanation": "Scheduled cross-Region snapshot copies are handled by Amazon Data Lifecycle Manager or AWS Backup, not by Auto Scaling."
+          },
+          {
+            "id": "d",
+            "text": "It adds or removes EC2 instances automatically based on demand or a schedule.",
+            "isCorrect": true,
+            "explanation": "Auto Scaling adjusts the number of instances in a group by using scaling policies or scheduled actions."
+          }
+        ],
+        "format": "MULTIPLE_CHOICE",
+        "examContext": {
+          "examName": "AWS Certified Solutions Architect - Professional",
+          "examCode": "SAP-C02",
+          "targetDifficulty": "PROFESSIONAL"
+        }
+      },
+      "proposal": {
+        "proposalId": "xkqp53zYu892qky0GQyHAw",
+        "question": {
+          "stem": "Which of the following is a more advanced feature of Amazon EC2 Auto Scaling?",
+          "options": [
+            {
+              "id": "a",
+              "text": "It adds or removes EC2 instances automatically based on demand or a schedule.",
+              "isCorrect": false,
+              "explanation": "This option describes the basic function of Auto Scaling, which is too simple for a professional-level question."
+            },
+            {
+              "id": "b",
+              "text": "It uses scaling policies to adjust the number of instances based on specific metrics like CPU utilization.",
+              "isCorrect": true,
+              "explanation": "This option requires understanding of scaling policies and their application in Auto Scaling."
+            },
+            {
+              "id": "c",
+              "text": "It distributes incoming traffic across EC2 instances.",
+              "isCorrect": false,
+              "explanation": "This option is incorrect as it describes a function of Elastic Load Balancing."
+            },
+            {
+              "id": "d",
+              "text": "It copies EBS snapshots to another Region on a schedule.",
+              "isCorrect": false,
+              "explanation": "This option is incorrect as it describes a function of Amazon Data Lifecycle Manager or AWS Backup."
+            }
+          ],
+          "format": "MULTIPLE_CHOICE"
+        },
+        "diff": {
+          "changes": [
+            {
+              "target": "stem",
+              "what": "stem changed",
+              "why": ""
+            },
+            {
+              "target": "option:a:text",
+              "what": "option text changed",
+              "why": ""
+            },
+            {
+              "target": "option:a:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:b:text",
+              "what": "option text changed",
+              "why": ""
+            },
+            {
+              "target": "option:b:isCorrect",
+              "what": "option correctness changed",
+              "why": ""
+            },
+            {
+              "target": "option:b:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:c:text",
+              "what": "option text changed",
+              "why": ""
+            },
+            {
+              "target": "option:c:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:d:text",
+              "what": "option text changed",
+              "why": ""
+            },
+            {
+              "target": "option:d:isCorrect",
+              "what": "option correctness changed",
+              "why": ""
+            },
+            {
+              "target": "option:d:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            }
+          ]
+        },
+        "citations": [
+          {
+            "chunkId": "asg-notes",
+            "supports": "The revised question is based on the understanding that Auto Scaling uses scaling policies to adjust the number of instances based on specific metrics."
+          }
+        ],
+        "revalidation": {
+          "structural": {
+            "type": "nl.vintik.examspector.agent.domain.model.StructuralOutcome.Valid"
+          },
+          "review": {
+            "assessments": [
+              {
+                "dimension": "FACTUAL_CORRECTNESS",
+                "verdict": "PASS",
+                "explanation": "The correct answer (option b) accurately describes a more advanced feature of Amazon EC2 Auto Scaling, which involves using scaling policies to adjust the number of instances based on specific metrics. The incorrect options (a, c, and d) correctly identify basic or unrelated functions, making them suitable distractors.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "CLARITY_AND_AMBIGUITY",
+                "verdict": "PASS",
+                "explanation": "The question stem is clear and unambiguous, asking specifically about a'more advanced feature' of Amazon EC2 Auto Scaling. The options are distinct and do not contain unintended clues such as grammatical cues or option length tells. Each option describes a different AWS service function, making it easy for the test-taker to identify the correct answer based on their knowledge.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+                "verdict": "PASS",
+                "explanation": "The correct answer is plausible and requires understanding of scaling policies, which is appropriate for a professional-level question. The distractors are also plausible but incorrect, representing common confusions or related AWS services, which makes them good distractors. There are no artificially complicated distractors.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "DIFFICULTY_APPROPRIATENESS",
+                "verdict": "APPROPRIATE",
+                "explanation": "The question requires an understanding of the advanced features of Amazon EC2 Auto Scaling, specifically the use of scaling policies based on specific metrics. This aligns with professional-level knowledge expected in exams targeting cloud professionals. The depth of knowledge required is UNDERSTANDING, as candidates need to comprehend how scaling policies work in the context of EC2 Auto Scaling.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.8,
+                "depthOfKnowledge": "UNDERSTANDING"
+              },
+              {
+                "dimension": "EXAM_STYLE_ALIGNMENT",
+                "verdict": "PASS",
+                "explanation": "The question is well-aligned with the expected style of a professional-level AWS certification exam. It presents a scenario-based multiple-choice question that requires understanding of a specific AWS service feature, which is consistent with the complexity and terminology typically found in such exams. The options are realistic and relevant to the AWS ecosystem, with one correct answer that demonstrates a more advanced understanding of EC2 Auto Scaling.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              }
+            ]
+          },
+          "complete": true
+        }
+      },
+      "diff": {
+        "changes": [
+          {
+            "target": "stem",
+            "what": "stem changed",
+            "why": ""
+          },
+          {
+            "target": "option:a:text",
+            "what": "option text changed",
+            "why": ""
+          },
+          {
+            "target": "option:a:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:b:text",
+            "what": "option text changed",
+            "why": ""
+          },
+          {
+            "target": "option:b:isCorrect",
+            "what": "option correctness changed",
+            "why": ""
+          },
+          {
+            "target": "option:b:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:c:text",
+            "what": "option text changed",
+            "why": ""
+          },
+          {
+            "target": "option:c:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:d:text",
+            "what": "option text changed",
+            "why": ""
+          },
+          {
+            "target": "option:d:isCorrect",
+            "what": "option correctness changed",
+            "why": ""
+          },
+          {
+            "target": "option:d:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          }
+        ]
+      },
+      "changes": [
+        {
+          "target": "stem",
+          "what": "Revised to ask about an advanced feature.",
+          "why": "To align with the professional level of the exam."
+        },
+        {
+          "target": "options",
+          "what": "Revised options to include more advanced features and correct distractors.",
+          "why": "To test deeper understanding of Auto Scaling."
+        }
+      ],
+      "unresolvedFindings": [
+        {
+          "finding": "The original question was too easy for the professional level.",
+          "resolved": false,
+          "reason": "agent-reported"
+        }
+      ],
+      "attempts": 1
+    },
+    "sessionId": "insp-e9571e34e015fdcc76a513244d6db387-2853a76f-5073-4f80-a533-e08085e79877",
+    "stopReason": "END_TURN"
+  }
+}

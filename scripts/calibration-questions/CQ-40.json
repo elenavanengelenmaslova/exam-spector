@@ -1,0 +1,30 @@
+{
+  "stem": "A company is launching a generative AI assistant for its employees and wants to make sure the assistant is used responsibly. Which AWS service or feature should the company use?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon Bedrock Guardrails",
+      "isCorrect": true
+    },
+    {
+      "id": "b",
+      "text": "Amazon SageMaker Clarify",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "AWS Artifact",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "Amazon Q Business",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified AI Practitioner",
+    "examCode": "AIF-C01"
+  }
+}

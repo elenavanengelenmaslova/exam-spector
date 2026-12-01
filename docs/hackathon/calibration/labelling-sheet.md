@@ -28,6 +28,10 @@ Does every option marked correct in the proposal agree with the reference chunks
 - PASS when: Each marked-correct option is supported by a retrieved reference chunk and no retrieved chunk contradicts the answer key.
 - FAIL when: A retrieved chunk contradicts the answer key, or the answer key was changed to something the retrieved material does not support.
 - BORDERLINE when: Reference material was supplied but none of it was retrieved, or the retrieved material covers only part of the answer key. Model knowledge alone must never earn PASS here.
+- **Precedence when both apply:** if the answer key was changed and no supplied chunk was retrieved, the changed key has
+  no retrieved support, so the FAIL rule applies, not BORDERLINE. BORDERLINE is for a key that was not changed while
+  nothing was retrieved, or for partial support. This follows the rubric's own rule "never use BORDERLINE to avoid a
+  clear FAIL"; it is written out here because the two lines above can both match.
 - NOT_APPLICABLE when: No reference material was supplied with the inspection at all. This is the only criterion that may be NOT_APPLICABLE; never use NOT_APPLICABLE for any other criterion, and never as the overall rating.
 
 ### DIFFICULTY_JUSTIFIED: Stated difficulty is justified for the target exam level

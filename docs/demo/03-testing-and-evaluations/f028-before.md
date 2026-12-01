@@ -8,7 +8,9 @@ Video: [`f028-before.mp4`](f028-before.mp4) (49 s). Terminal recording: [`f028-b
 
 A real interactive `zsh` inside `asciinema rec`, run from the repository root. Each command line was **pasted whole**
 into that shell by an automation (`expect`, listed below), with a two second pause between commands. Nothing was typed
-key by key, and there is no wrapper script, no narration, no fast-forward, and no edit of the cast. The shell prompt is
+key by key, and there is no wrapper script, no narration and no edit of the cast. **Idle gaps are capped at 2 s in
+playback** (`asciinema rec --idle-time-limit 2`, kept in the cast header and applied by `agg`): the session took about
+92 s of real time and plays in 49 s. The waits are the poll loop's `sleep 5` and the scripted `sleep 25` / `sleep 8`. The shell prompt is
 `$ `, set through an off-screen `ZDOTDIR` `.zshrc`. Credentials were in the environment before the recording started
 and are never printed: the commands show the variable names only. The secret scan (`.kiro/skills/transparent-demo/scripts/scan.sh`)
 passed on the cast, the plan and the transcript.

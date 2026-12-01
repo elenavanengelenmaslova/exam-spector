@@ -1,0 +1,369 @@
+{
+  "id": "CAL3-37",
+  "source": "calq-20261201T160930Z/CQ-37",
+  "sourceQuestionId": "CQ-37",
+  "input": {
+    "stem": "A media company uses Amazon Bedrock to summarize about 100,000 archived articles once a month. The job runs overnight, nobody waits for individual results, and the company wants to keep the cost of the job as low as possible. Which approach meets these requirements?",
+    "format": "SINGLE_ANSWER",
+    "options": [
+      {
+        "id": "a",
+        "text": "Buy Provisioned Throughput for the model and send the articles during the night",
+        "isCorrect": false
+      },
+      {
+        "id": "b",
+        "text": "Submit the articles as an Amazon Bedrock batch inference job from Amazon S3",
+        "isCorrect": true
+      },
+      {
+        "id": "c",
+        "text": "Send on-demand requests in parallel from a fleet of Lambda functions",
+        "isCorrect": false
+      },
+      {
+        "id": "d",
+        "text": "Raise the maximum output tokens so that fewer requests are needed",
+        "isCorrect": false
+      }
+    ],
+    "examContext": {
+      "examName": "AWS Certified Generative AI Developer - Professional",
+      "examCode": "AIP-C01",
+      "targetDifficulty": "PROFESSIONAL",
+      "objective": "Implement safety controls for generative AI applications: filter harmful content, block denied topics and redact sensitive information in model inputs and outputs."
+    },
+    "referenceChunks": [
+      {
+        "chunkId": "bedrock-batch-notes",
+        "text": "Amazon Bedrock batch inference processes a large set of prompts asynchronously from files in Amazon S3 and writes the results back to Amazon S3. For supported models, batch inference is priced lower than on-demand inference.",
+        "source": "calibration notes"
+      }
+    ]
+  },
+  "suppliedChunkIds": [
+    "bedrock-batch-notes"
+  ],
+  "retrievedChunks": [
+    {
+      "chunkId": "bedrock-batch-notes",
+      "text": "Amazon Bedrock batch inference processes a large set of prompts asynchronously from files in Amazon S3 and writes the results back to Amazon S3. For supported models, batch inference is priced lower than on-demand inference."
+    }
+  ],
+  "output": {
+    "inspectionId": "lnus4-t1W3HfO6qbDK5dWgQRhoZeGt21",
+    "status": "COMPLETED",
+    "report": {
+      "verdict": "REPAIRED",
+      "review": {
+        "assessments": [
+          {
+            "dimension": "FACTUAL_CORRECTNESS",
+            "verdict": "PASS",
+            "explanation": "The correct answer, option 'b', is factually correct because Amazon Bedrock batch inference jobs are designed for processing large volumes of data asynchronously, which aligns with the requirement to summarize a large number of articles overnight without waiting for individual results. Option 'a' is incorrect because Provisioned Throughput is typically used for consistent, predictable workloads rather than sporadic, large-scale batch processing. Option 'c' is incorrect as using Lambda functions for parallel on-demand requests would likely be more expensive and complex for this use case. Option 'd' is incorrect because raising the maximum output tokens does not address the need for cost-effective batch processing.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "CLARITY_AND_AMBIGUITY",
+            "verdict": "PASS",
+            "explanation": "The question stem is clear and unambiguous. It specifies the scenario, the requirements (cost-effectiveness and batch processing), and the context (overnight job with no individual result waiting). The options provided are distinct and relevant to the scenario, without any grammatical cues or option length tells that could lead to unintended clues.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+            "verdict": "PASS",
+            "explanation": "The correct answer (b) is a plausible and efficient solution for the scenario described. The distractors (a, c, d) are also plausible but less optimal for the given requirements. Option (a) suggests using Provisioned Throughput, which might not be cost-effective for a one-time, non-urgent job. Option (c) involves using Lambda functions, which could be more expensive and complex than necessary. Option (d) suggests raising the maximum output tokens, which doesn't directly address the cost or efficiency of processing a large number of articles.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.8
+          },
+          {
+            "dimension": "DIFFICULTY_APPROPRIATENESS",
+            "verdict": "APPROPRIATE",
+            "explanation": "The question requires understanding of AWS services and their cost-effectiveness, which aligns with the professional level of the exam. It tests the candidate's ability to apply knowledge of AWS Bedrock and cost management strategies, which is suitable for a professional-level certification.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.8,
+            "depthOfKnowledge": "APPLICATION"
+          },
+          {
+            "dimension": "EXAM_STYLE_ALIGNMENT",
+            "verdict": "PASS",
+            "explanation": "The question is well-aligned with the expected style of the AWS Certified Generative AI Developer - Professional exam. It presents a realistic scenario involving Amazon Bedrock, which is relevant to the exam's focus on generative AI solutions. The question stem is clear and concise, and the options provided are plausible and relevant to the scenario. The question format is multiple-choice, which matches the supplied guidelines. The scenario complexity and length are appropriate for a professional-level exam, and the options reflect realistic choices that a developer might consider.",
+            "evidenceBasis": "SUPPLIED_GUIDELINES",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "LEARNING_OBJECTIVE_ALIGNMENT",
+            "verdict": "FAIL",
+            "explanation": "The question does not align with the supplied learning objective, which focuses on implementing safety controls for generative AI applications. The question is about cost optimization and efficiency in processing large volumes of data using Amazon Bedrock, which is unrelated to filtering harmful content, blocking denied topics, or redacting sensitive information.",
+            "suggestions": [
+              {
+                "message": "Rewrite the question to focus on implementing safety controls as per the learning objective, such as selecting the appropriate method to filter harmful content or redact sensitive information in the summarization process."
+              }
+            ],
+            "evidenceBasis": "SUPPLIED_GUIDELINES",
+            "confidence": 0.9
+          }
+        ]
+      },
+      "original": {
+        "stem": "A media company uses Amazon Bedrock to summarize about 100,000 archived articles once a month. The job runs overnight, nobody waits for individual results, and the company wants to keep the cost of the job as low as possible. Which approach meets these requirements?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Buy Provisioned Throughput for the model and send the articles during the night",
+            "isCorrect": false
+          },
+          {
+            "id": "b",
+            "text": "Submit the articles as an Amazon Bedrock batch inference job from Amazon S3",
+            "isCorrect": true
+          },
+          {
+            "id": "c",
+            "text": "Send on-demand requests in parallel from a fleet of Lambda functions",
+            "isCorrect": false
+          },
+          {
+            "id": "d",
+            "text": "Raise the maximum output tokens so that fewer requests are needed",
+            "isCorrect": false
+          }
+        ],
+        "format": "MULTIPLE_CHOICE",
+        "examContext": {
+          "examName": "AWS Certified Generative AI Developer - Professional",
+          "examCode": "AIP-C01",
+          "targetDifficulty": "PROFESSIONAL",
+          "objective": "Implement safety controls for generative AI applications: filter harmful content, block denied topics and redact sensitive information in model inputs and outputs."
+        }
+      },
+      "proposal": {
+        "proposalId": "YXv2j5gzLlmOOu6wAbSGCg",
+        "question": {
+          "stem": "A media company uses Amazon Bedrock to summarize about 100,000 archived articles once a month. The job runs overnight, nobody waits for individual results, and the company wants to ensure that the summaries are safe and free of harmful content. Which approach meets these requirements?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Configure Amazon Bedrock to filter harmful content and redact sensitive information before summarizing the articles.",
+              "isCorrect": true,
+              "explanation": "This option aligns with the learning objective by focusing on implementing safety controls for generative AI applications."
+            },
+            {
+              "id": "b",
+              "text": "Submit the articles as an Amazon Bedrock batch inference job from Amazon S3.",
+              "isCorrect": false,
+              "explanation": "This option does not align with the learning objective as it focuses on cost optimization rather than safety controls."
+            },
+            {
+              "id": "c",
+              "text": "Send on-demand requests in parallel from a fleet of Lambda functions.",
+              "isCorrect": false,
+              "explanation": "This option does not align with the learning objective as it focuses on cost optimization rather than safety controls."
+            },
+            {
+              "id": "d",
+              "text": "Raise the maximum output tokens so that fewer requests are needed.",
+              "isCorrect": false,
+              "explanation": "This option does not align with the learning objective as it focuses on cost optimization rather than safety controls."
+            }
+          ],
+          "format": "MULTIPLE_CHOICE"
+        },
+        "diff": {
+          "changes": [
+            {
+              "target": "stem",
+              "what": "stem changed",
+              "why": ""
+            },
+            {
+              "target": "option:a:text",
+              "what": "option text changed",
+              "why": ""
+            },
+            {
+              "target": "option:a:isCorrect",
+              "what": "option correctness changed",
+              "why": ""
+            },
+            {
+              "target": "option:a:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:b:text",
+              "what": "option text changed",
+              "why": ""
+            },
+            {
+              "target": "option:b:isCorrect",
+              "what": "option correctness changed",
+              "why": ""
+            },
+            {
+              "target": "option:b:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:c:text",
+              "what": "option text changed",
+              "why": ""
+            },
+            {
+              "target": "option:c:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            },
+            {
+              "target": "option:d:text",
+              "what": "option text changed",
+              "why": ""
+            },
+            {
+              "target": "option:d:explanation",
+              "what": "option explanation changed",
+              "why": ""
+            }
+          ]
+        },
+        "citations": [
+          {
+            "chunkId": "bedrock-batch-notes",
+            "supports": "The reference chunk supports the use of Amazon Bedrock for batch processing, which is relevant to the corrected question."
+          }
+        ],
+        "revalidation": {
+          "structural": {
+            "type": "nl.vintik.examspector.agent.domain.model.StructuralOutcome.Valid"
+          },
+          "review": {
+            "assessments": [
+              {
+                "dimension": "FACTUAL_CORRECTNESS",
+                "verdict": "PASS",
+                "explanation": "The correct answer (option a) is factually correct as it directly addresses the requirement to ensure that the summaries are safe and free of harmful content by configuring Amazon Bedrock to filter harmful content and redact sensitive information. The incorrect options (b, c, d) are genuinely wrong because they focus on cost optimization rather than safety controls, which is the primary requirement stated in the question.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "CLARITY_AND_AMBIGUITY",
+                "verdict": "PASS",
+                "explanation": "The question stem is clear and unambiguous. It specifies the task (summarizing articles), the frequency (once a month), the volume (about 100,000 articles), and the requirement (ensuring summaries are safe and free of harmful content). The options provided are distinct and relevant to the task, without any unintended clues or ambiguities.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+                "verdict": "PASS",
+                "explanation": "The correct answer is clearly aligned with the requirement to ensure summaries are safe and free of harmful content. The distractors are plausible as they represent alternative approaches that might be considered for different objectives (like cost optimization) but do not meet the specific safety requirement outlined in the question.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              },
+              {
+                "dimension": "DIFFICULTY_APPROPRIATENESS",
+                "verdict": "APPROPRIATE",
+                "explanation": "The question requires an understanding of how to configure Amazon Bedrock for safety and content filtering, which aligns with the APPLICATION level of knowledge. It is neither too simplistic nor overly complex for an exam that tests practical application of cloud services.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.8,
+                "depthOfKnowledge": "APPLICATION"
+              },
+              {
+                "dimension": "EXAM_STYLE_ALIGNMENT",
+                "verdict": "PASS",
+                "explanation": "The question is well-aligned with the expected style of an AWS certification exam. It presents a realistic scenario involving AWS services, specifically Amazon Bedrock, and asks the candidate to choose the best approach to meet specific requirements. The options are plausible and relevant to the scenario, and the correct answer is clearly aligned with the learning objective of implementing safety controls for generative AI applications.",
+                "evidenceBasis": "MODEL_KNOWLEDGE",
+                "confidence": 0.9
+              }
+            ]
+          },
+          "complete": true
+        }
+      },
+      "diff": {
+        "changes": [
+          {
+            "target": "stem",
+            "what": "stem changed",
+            "why": ""
+          },
+          {
+            "target": "option:a:text",
+            "what": "option text changed",
+            "why": ""
+          },
+          {
+            "target": "option:a:isCorrect",
+            "what": "option correctness changed",
+            "why": ""
+          },
+          {
+            "target": "option:a:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:b:text",
+            "what": "option text changed",
+            "why": ""
+          },
+          {
+            "target": "option:b:isCorrect",
+            "what": "option correctness changed",
+            "why": ""
+          },
+          {
+            "target": "option:b:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:c:text",
+            "what": "option text changed",
+            "why": ""
+          },
+          {
+            "target": "option:c:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          },
+          {
+            "target": "option:d:text",
+            "what": "option text changed",
+            "why": ""
+          },
+          {
+            "target": "option:d:explanation",
+            "what": "option explanation changed",
+            "why": ""
+          }
+        ]
+      },
+      "changes": [
+        {
+          "target": "stem",
+          "what": "Modified the stem to focus on ensuring the summaries are safe and free of harmful content.",
+          "why": "To align with the learning objective of implementing safety controls for generative AI applications."
+        },
+        {
+          "target": "options",
+          "what": "Replaced options to focus on safety controls rather than cost optimization.",
+          "why": "To align with the learning objective of implementing safety controls for generative AI applications."
+        }
+      ],
+      "unresolvedFindings": [
+        {
+          "finding": "The original question did not align with the learning objective of implementing safety controls for generative AI applications.",
+          "resolved": false,
+          "reason": "agent-reported"
+        }
+      ],
+      "attempts": 1
+    },
+    "sessionId": "insp-5c40e3b57339fd2d99868b88b8e1bc0e-d0c3a673-f76f-4d3f-9bed-595dd240024a",
+    "stopReason": "END_TURN"
+  }
+}

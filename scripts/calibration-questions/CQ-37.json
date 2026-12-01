@@ -1,0 +1,39 @@
+{
+  "stem": "A media company uses Amazon Bedrock to summarize about 100,000 archived articles once a month. The job runs overnight, nobody waits for individual results, and the company wants to keep the cost of the job as low as possible. Which approach meets these requirements?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Buy Provisioned Throughput for the model and send the articles during the night",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Submit the articles as an Amazon Bedrock batch inference job from Amazon S3",
+      "isCorrect": true
+    },
+    {
+      "id": "c",
+      "text": "Send on-demand requests in parallel from a fleet of Lambda functions",
+      "isCorrect": false
+    },
+    {
+      "id": "d",
+      "text": "Raise the maximum output tokens so that fewer requests are needed",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified Generative AI Developer - Professional",
+    "examCode": "AIP-C01",
+    "targetDifficulty": "PROFESSIONAL",
+    "objective": "Implement safety controls for generative AI applications: filter harmful content, block denied topics and redact sensitive information in model inputs and outputs."
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "bedrock-batch-notes",
+      "text": "Amazon Bedrock batch inference processes a large set of prompts asynchronously from files in Amazon S3 and writes the results back to Amazon S3. For supported models, batch inference is priced lower than on-demand inference.",
+      "source": "calibration notes"
+    }
+  ]
+}

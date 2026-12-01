@@ -107,25 +107,27 @@ export API="$(aws cloudformation describe-stacks --stack-name exam-spector --que
    payloads in data files, the off-camera preparation, and what the recording does not show. The agent checks the
    commands against the refusal rules of `run.sh` (no `env`, `set`, `export`, `printenv`, no echoing `$AWS_*`, no
    `curl -v`, no wrapper scripts, no `cat` of helper source) even though `run.sh` is not used.
-2. **Records in a real shell.** From the repository root, the agent starts `asciinema rec --idle-time-limit 2
-   <name>.cast` under `expect` (preinstalled on macOS; `tmux` also works). `expect` is outside the recording: it
+2. **Records in a real shell.** From the repository root, the agent starts `asciinema rec <name>.cast` under
+   `expect`, with no idle-time limit (preinstalled on macOS; `tmux` also works). `expect` is outside the recording: it
    starts the recorder, waits for the shell prompt, **sends one whole command line at once** (a paste, never typed key
    by key), waits for the prompt to come back, pauses a second or two, and sends the next. At the end it sends `exit`.
    The recording shows only a prompt and the pasted commands with their real output. Credentials are in the
    environment before the recording starts and are never typed, echoed or exported on screen. A command that needs a
-   real wait (a deploy, `aws cloudwatch wait`) waits for real. Nothing is fast-forwarded.
+   real wait (a deploy, `aws cloudwatch wait`) waits for real. Nothing is fast-forwarded, and playback and rendering keep
+   the recording's original idle durations, long waits included: do not pass `--idle-time-limit` to `asciinema rec`
+   or `agg`. If a scene was recorded with a limit, its markdown says so and gives the real and the played duration.
 3. **Does not disclose less because it looks natural.** The scene markdown says plainly that the commands were pasted
    into a real interactive shell by an automation, that nothing was typed or edited, and what ran off camera. A
    viewer must be able to tell what is real. If the owner prefers to paste the commands by hand, that is a valid
    alternative and the markdown says so instead.
-4. **Checks it.** `scripts/scan.sh` on the `.cast` (a failed scan means nothing is rendered or published; fix the
+4. **Checks it.** `.kiro/skills/transparent-demo/scripts/scan.sh` on the `.cast` (a failed scan means nothing is rendered or published; fix the
    plan and record again), the plain transcript with `asciinema convert -f txt` outside the repository, then `agg`
    and `ffmpeg` only if the scan passes, then two or three frames looked at by eye.
 5. **Writes the scene markdown from the real transcript only.** Quote values exactly. If the run showed something
    unexpected, that is the result. Never re-run until it looks right and publish only that run: list every run.
 
 **Before and after.** The same commands are pasted in both recordings. The agent compares the command lines of the two
-casts (not the output) before joining them with `scripts/concat.sh` and a card of letters only, such as `AFTER FIX`.
+casts (not the output) before joining them with `.kiro/skills/transparent-demo/scripts/concat.sh` and a card of letters only, such as `AFTER FIX`.
 
 **Screenshots.** Frames extracted from the recording are fine. A screenshot of a browser or console is taken by the
 owner and checked by hand for account ids, ARNs, API hostnames and the profile name, because `scan.sh` does not read

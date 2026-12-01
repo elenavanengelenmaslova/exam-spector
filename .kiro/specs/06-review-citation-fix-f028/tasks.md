@@ -22,7 +22,7 @@ Parked on 2026-11-29 for another hackathon. Same rules as spec 03 task 18:
   - [x] 3.1 `ReviewCitationGuard` implemented; `ChunkId.FORMAT` and `ReviewScope.ids` added
   - [x] 3.2 Wired into `ReportAssembler` (`Input.scope`, original review and re-review) and `InspectionRunner` (passes the stored chunk ids)
   - [x] 3.3 `ReviewCitationGuardTest` (7 tests, green), including the replay of the real failing report
-  - [x] 3.4 Full verification (2026-12-01: `./gradlew build testLocal` green, `sam validate --lint` exit 0): `./gradlew build`, `./gradlew testLocal`, `sam validate --lint` from `deployment/aws/sam` (so far only the agent-application, eval and one orchestrator contract test were run)
+  - [x] 3.4 Full verification (2026-12-01: `./gradlew build testLocal` green, `sam validate --lint` exit 0): `./gradlew build`, `./gradlew testLocal`, `sam validate --lint` from `deployment/aws/sam`
   - [x] 3.5 `docs/failure-log.md` F-028 **Fix** section: rule, layer, test names, and "verification pending"
   - [x] 3.6 `docs/agent-policies.md` and `docs/architecture.md`: add `ReviewCitationGuard` to the R2/R3 enforcement rows
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
