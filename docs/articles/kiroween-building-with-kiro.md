@@ -34,7 +34,7 @@ prefixes carry the execution order.
 | `02-investigative-review-and-repair` | Investigation, repair, revalidation, guardrail screening, async API | 14 / 14 |
 | `03-testing-and-evaluations` | Six evaluation pillars on AgentCore Evaluations, code-based evaluators | 15 / 16 |
 | `04-deployment-docs-and-demo` | Deploy, adversarial suite live, documentation, publication | 0 / 7 |
-| `05-scenario-runner-and-demo` | Scenario runner and demo | 1 / 15 |
+| `05-scenario-runner-and-demo` | Scenario runner and demo (dropped and removed 2026-12-01: the wrapper-script approach looked generated; demos are now pasted commands, see the `transparent-demo` skill) | 1 / 15 |
 | `99-deferred-response-streaming-sse` | SSE streaming, deliberately deferred | 0 / 5 |
 
 _Counts are top-level checklist items in each `tasks.md`, read 2026-11-26._
@@ -112,7 +112,7 @@ was respected, not worked around; the user ran the command where it was legitima
   permitted them.
 - On 2026-11-25 the guard blocked recording a terminal session after loading AWS credentials into
   environment variables, because the recording could capture them. The raw-API demo
-  (`scripts/demo-raw.sh`) was then designed so credentials are loaded outside the recording and the
+  (`scripts/demo-raw.sh`, since removed; it stays in git history) was then designed so credentials are loaded outside the recording and the
   printed commands show variable names only.
 
 An honest counter-example from the same session: an earlier manual command used shell tracing

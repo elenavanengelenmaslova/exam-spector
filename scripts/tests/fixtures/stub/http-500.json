@@ -1,1 +1,0 @@
-{"rules":[{"name":"http-500","bodyContains":"","post":{"status":500,"body":{"error":"Stub internal error"}}}]}

@@ -1,0 +1,78 @@
+@startuml exam-spector-architecture
+!include <awslib20/AWSCommon>
+!include <awslib20/General/User>
+!include <awslib20/NetworkingContentDelivery/APIGateway>
+!include <awslib20/Compute/Lambda>
+!include <awslib20/Database/DynamoDB>
+!include <awslib20/ManagementGovernance/CloudWatch>
+!include <awslib20/SecurityIdentityCompliance/KeyManagementService>
+!include <awslib20/ArtificialIntelligence/Bedrock>
+
+skinparam backgroundColor white
+skinparam defaultFontName Helvetica
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #3b4a5a
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #b0302a
+skinparam rectangle {
+  BorderColor #8c9aa8
+  FontColor #232f3e
+}
+left to right direction
+
+User(caller, "Caller", "content team or generator")
+
+rectangle "AWS account, eu-west-1" as acct #FFFFFF {
+
+  APIGateway(api, "API Gateway", "3 routes, IAM (SigV4) only")
+  Lambda(inspapi, "Inspection API", "validate, persist, async start")
+  DynamoDB(table, "Inspections table", "TTL on every item")
+  KeyManagementService(kms, "Customer-managed key", "table, logs, spans")
+
+  rectangle "Inspection runner (Lambda, no retries)" as runnerbox #F4F7FA {
+    Lambda(runner, "Runner", "server-owned parameters")
+    rectangle "Kotlin decision core\nFinalVerdictPolicy, EvidenceLedger,\nReviewCitationGuard, RepairBudget" as core #FFF4E5
+  }
+
+  rectangle "Bedrock Guardrail" as gr #F4F7FA {
+    Bedrock(guard, "ApplyGuardrail", "detect-only: a signal")
+  }
+
+  rectangle "Amazon Bedrock AgentCore" as ac #F4F7FA {
+    rectangle "Managed Harness\nNova Pro, 4-tool allowlist,\nlimits set, memory off" as harness #E8F1FB
+    rectangle "Gateway (AWS_IAM)\nPolicy in AgentCore, Cedar,\nENFORCE, default deny" as gw #E8F1FB
+  }
+
+  rectangle "Four read-only tool Lambdas, one role each" as tools #F4F7FA {
+    Lambda(t1, "validate_question_structure", "")
+    Lambda(t2, "review_question", "inherited reviewer")
+    Lambda(t3, "fetch_reference_chunk", "GetItem only")
+    Lambda(t4, "revalidate_corrected_question", "")
+  }
+
+  Bedrock(model, "Bedrock model", "review prompts")
+  CloudWatch(cw, "CloudWatch", "spans, logs, alarms")
+}
+
+caller --> api : "SigV4"
+api --> inspapi
+inspapi --> table : "input validated\nbefore persisting"
+runner <-down- inspapi : "Event invoke (202 returned)"
+runner --> guard : "screen input, output\nR5 signal only, never a control"
+runner --> harness : "InvokeHarness\nfresh session each run"
+harness --> gw : "R7 only 4 tools"
+gw --> t1 : "R9 read-only,\nno write tool"
+gw --> t2
+gw --> t3
+gw --> t4
+t3 --> table : "R6 store key + GetItem"
+t2 --> model
+t4 --> model
+runner --> core : "R2 R3 citations filtered\nR1 R8 verdict recomputed"
+core --> table : "R4 original kept unchanged\nverdict never from agent prose"
+harness ..> cw : spans
+gw ..> cw : "allow/deny decisions"
+runner ..> cw : "content-free logs"
+table .. kms
+@enduml

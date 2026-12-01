@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Calibration run (spec 03, task 18.7): submits each calibration question to POST /v1/inspections EXACTLY ONCE,
 # polls GET /v1/inspections/{id} until COMPLETED or FAILED, and saves the exact request and the raw responses.
-# Adapted from scripts/demo-raw.sh.
+# Adapted from scripts/demo-raw.sh (removed 2026-12-01; see git history).
 #
 # PAID: every file is one real inspection on the deployed stack (agent model, review tools, AgentCore). Run it only
 # after the owner has approved the cost. Nothing is retried: a POST that fails for any reason (HTTP error, timeout,
