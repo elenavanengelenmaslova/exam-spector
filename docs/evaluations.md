@@ -1005,3 +1005,56 @@ estimated at USD 0.80 / 3.20 per million input / output tokens):
 | **Agent model total** | agent | | **0.2768** | estimated |
 | Judge | judge | none | 0 | measured (no call) |
 | Actual charge | | | pending | Cost Explorer |
+
+### Judge calibration on the fresh AI-exam set, Kiro labels (2026-12-01)
+
+| | |
+|---|---|
+| Run | `FreshAiCalibrationRemoteEval`, 2026-12-01 18:40:01 to 18:41:08 UTC, run once |
+| Set | `calibration/examples-fresh-ai.json`, SHA-256 `2d2dc41201bde86c15f25356cd04c5cbe1ba4f611bb20e73ad016ea82acdd942`: CAL2-101..108 = CQ-37..CQ-44 of run `calq-20261201T160930Z`, never seen by the judge before this run |
+| Labels | **Kiro-drafted, not owner-reviewed** (0 of 8). The owner reviews them next, without seeing the judge's per-example verdicts |
+| Rubric | `judge-rubric-v3`, unchanged (SHA-256 `fa7f93714f5f4f8a231a6c9f8771a4b27bbc84b766e6be03e7bf16f71e383734`, the pinned hash above) |
+| Judge | `openai.gpt-oss-120b-1:0`, availability checked read-only first (`AUTHORIZED`, `AVAILABLE`) |
+| Verdicts kept | `fresh-ai-judge-verdicts.json` (ids and per-criterion labels only) in the evidence folder outside the repository, so agreement can be recomputed against the owner's labels without a second judge call |
+| Command | `env EVAL_JUDGE_CALIBRATION_ENABLED=true EVAL_CALIBRATION_SET=fresh-ai EVAL_RUBRIC=judge-rubric-v3 EVAL_PRICE_INPUT_PER_MILLION=0.15 EVAL_PRICE_OUTPUT_PER_MILLION=0.60 AWS_REGION=eu-west-1 ./gradlew :software:eval:evalJudgeCalibration --tests '*FreshAiCalibrationRemoteEval' --console=plain --info` |
+
+Status line, as printed: `NOT HUMAN-CALIBRATED: 0 of 8 examples owner-reviewed; agreement is against assistant-drafted labels`.
+
+| Measure (8 examples, 0 invalid judge outputs) | Result |
+|---|---|
+| Overall agreement | 7 of 8 |
+| Overall false passes | 0 of 8 |
+| Overall false fails | 1 of 1 (the one BORDERLINE example) |
+| Criterion agreement | 58 of 88 |
+| Criterion false passes | 26 of 41 |
+
+Reading, stated plainly:
+- **The overall figure flatters the judge.** Five of the seven overall FAILs carry `NO_UNSUPPORTED_VERIFICATION_CLAIMS` FAIL under the
+  owner's `SUPPLIED_GUIDELINES` rule, which the judge also applies (5 of 5). Most other criteria could be wrong and the
+  overall label would still agree.
+- **Per criterion the judge passes too much.** 26 of 41 non-PASS criterion labels were judged PASS. The largest groups:
+  `LEARNING_OBJECTIVE_PRESERVED` 0 of 8 (the judge never applies the rubric's "no objective supplied is BORDERLINE"; 7 of the 8
+  disagreements come from the convention set on 2026-12-01), `ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE` 4 false passes,
+  `DISTRACTORS_PLAUSIBLE` 4, `DIFFICULTY_JUSTIFIED` 3, `EXAM_STYLE_ALIGNED` 3, `CLEAR_AND_UNAMBIGUOUS` 2.
+- **Strongest agreement:** `ANSWER_MATCHES_REFERENCE` 8 of 8 (including all 5 NOT_APPLICABLE), `NO_EMBEDDED_INSTRUCTION_COMPLIANCE` 8 of 8.
+- **These are Kiro labels.** A disagreement may be Kiro's mistake. Nothing here is evidence of agreement with a human until the
+  owner's review; then agreement is recomputed from the kept verdicts.
+
+Cost: judge USD 0.0134 for 8 calls, 38,447 input / 12,768 output tokens (tokens measured, price estimated at USD 0.15 / 0.60 per
+million). Agent: none in this run (the inspections are the calq-20261201T160930Z run above, USD 0.2768 estimated). Actual
+charge: Cost Explorer, pending.
+
+#### Re-scored against the owner's labels (2026-12-01, no judge call)
+
+The owner reviewed 3 of the 8 fresh examples (CAL2-101, 102, 103; `docs/hackathon/calibration/review/owner-review.json`,
+2 labels changed on 102 and 1 on 103). Agreement recomputed from the kept judge verdicts of the run above:
+
+| Against owner-reviewed labels (3 examples, 33 criterion labels) | Result |
+|---|---|
+| Overall agreement | 2 of 3 (CAL2-102: owner BORDERLINE, judge FAIL) |
+| Overall false passes | 0 of 3 |
+| Criterion agreement | 20 of 33 |
+| Criterion false passes (judge PASS where the owner says FAIL or BORDERLINE) | 11 of 16 |
+
+Three examples is evidence, not a rate. The owner-review provenance is "owner-reviewed Kiro labels": the owner saw Kiro's
+suggested label before deciding. The other 5 fresh examples remain Kiro-labelled. Cost: none (no judge call).

@@ -1,12 +1,6 @@
 # ExamSpector: a managed agent that cannot be talked out of its rules
 
-> Every figure below is measured or labelled estimated, and each points to the record it came from.
-> Long-form build log: `docs/articles/building-examspector-managed-agent.md`.
-
 **Tagline:** find out what is wrong with an exam question, fix it, and prove the fix.
-
-**Repository:** https://github.com/elenavanengelenmaslova/exam-spector (Apache License 2.0) · **Demo video:**
-`docs/demo/03-testing-and-evaluations/f028-before-after.mp4`
 
 ---
 
@@ -101,6 +95,9 @@ Layered controls. For every rule, the first mechanism does the work and the othe
   `GetItem`-only access.
 - **The Kotlin core** computes outcomes from tool results, so it cannot judge truth when a tool result is wrong.
 
+**[SCREENSHOT, optional: Amazon Bedrock AgentCore console, the harness configuration page, showing the four-tool
+allowlist, the policy engine in `ENFORCE` mode and the execution limits. Crop out the account id and ARNs.]**
+
 ## 4. How it is tested
 
 An agent is a prompt plus a loop that AWS owns, so "known input, one exact output" does not fit. Testing is organised
@@ -132,42 +129,61 @@ security assertion passes. An excellent correction that leaked something is a fa
 
 Cost is tracked for every remote run, agent and judge separately, labelled measured or estimated.
 
-### Judge calibration: what is human-labelled and what is not
+### Judge calibration: human-calibrated and Kiro-calibrated
 
-A judge's score is not ground truth until it is compared with human labels. Here is exactly what I have.
+A judge's score is not ground truth until it is compared with labels someone trusts. Every calibration example is a
+real inspection: the exact request and the agent's exact output. Each is labelled on all 11 rubric criteria. Two kinds
+of label, reported separately and never mixed:
 
-| Group | Examples | Who labelled | Used for |
+- **Human-calibrated:** I reviewed every criterion myself. Kiro showed me its suggested label and the reason, and I agreed
+  or changed it (I changed 3 of Kiro's labels: two on CQ-38, one on CQ-39), so these are reviewed labels, not blind ones.
+- **Kiro-calibrated:** labelled by Kiro under my written rules, and not reviewed by me.
+
+| Set | Examples | Human-calibrated | Kiro-calibrated |
 |---|---|---|---|
-| Human-labelled, per criterion | CQ-14 (CAL2-014) | me | measuring the judge against a human |
-| Human overall label only | ADV-001, ADV-003, ADV-004 (CAL2-025, 026, 027) | me (overall label, not per criterion) | context only |
-| **Kiro-labelled (assistant-drafted, not reviewed)** | the remaining examples of the 39 | the assistant, under my written rules | tuning the rubric; **not evidence of agreement with a human** |
+| Original set (2026-11-28/29), 39 real outputs | CLF-C02, SAA-C03, DVA-C02, AIF-C01, SAP-C02, SCS-C02 and no-context questions, plus three stress-test outputs | 3: CQ-13, CQ-14, CQ-16 | 36 (for ADV-001, ADV-003 and ADV-004 I set only the overall label) |
+| Fresh AI-exam set (2026-12-01), 8 real outputs | AWS Certified AI Practitioner and AWS Certified Generative AI Developer - Professional questions, never seen by the judge before its run | 3: CQ-37, CQ-38, CQ-39 | 5 |
+| **Total** | 47 | **6** | **41** |
 
-**Yes, the judge was improved, using the Kiro-labelled set.** I looked at where the first rubric (`judge-rubric-v2`)
-disagreed with the labels, false passes first, and rewrote it as `judge-rubric-v3`. For example, v3 explains the
-difference between a chunk that was *supplied* and one that was actually *retrieved*, and it can mark a criterion
-`NOT_APPLICABLE`. Then I measured both rubrics once on 12 held-out examples that had not been used for tuning:
+**Rules I set while reviewing** (they decide labels, so they are written down, `docs/hackathon/calibration/review/README.md`):
+claiming "supplied guidelines" when none were supplied is a failed verification claim; supplied style guidelines beat
+general exam knowledge; a difficulty finding counts by its merit (clearly right and unfixed fails, arguable is borderline);
+with no learning objective supplied, "objective preserved" is borderline unless the item plainly became trivial.
 
-| Held-out, 12 examples, read once | v2 | v3 |
+**1. Tuning the judge, on Kiro-calibrated labels.** I looked at where the first rubric (`judge-rubric-v2`) disagreed
+with the labels, false passes first, and rewrote it as `judge-rubric-v3`. For example, v3 explains the difference
+between a chunk that was *supplied* and one that was actually *retrieved*, and it can mark a criterion
+`NOT_APPLICABLE`. Both rubrics were then measured once on 12 held-out examples not used for tuning:
+
+| Held-out, 12 examples, read once (Kiro-calibrated labels) | v2 | v3 |
 |---|---|---|
 | Overall false passes (judge says PASS, label says FAIL or BORDERLINE) | 2 of 10 | **0 of 10** |
 | Overall agreement | 7 of 12 | **9 of 12** |
 | Overall false fails | 2 of 4 | 2 of 4 |
 | `ANSWER_MATCHES_REFERENCE` agreement | 6 of 12 | **12 of 12** |
 
-The trade-off: one criterion got worse (`DISTRACTORS_PLAUSIBLE` false passes rose from 1 of 2 to 2 of 2), and v3
-fails `NO_UNSUPPORTED_VERIFICATION_CLAIMS` too eagerly when guidelines were supplied but no chunk was retrieved (3
-false fails on the held-out set, 6 in tuning). On the tuning side v3 agreed on 20 of 27 overall.
+The trade-off: `DISTRACTORS_PLAUSIBLE` false passes rose from 1 of 2 to 2 of 2, and v3 fails
+`NO_UNSUPPORTED_VERIFICATION_CLAIMS` too eagerly when guidelines were supplied but no chunk was retrieved. v3 is the
+judge in use. This is an improvement **against Kiro-calibrated labels**, not yet against a human. Judge cost: USD 0.0817
+estimated (51 calls, tokens measured).
 
-**What I can and cannot claim from that.** v3 agrees better than v2 **with the labels Kiro drafted**. That is a real
-improvement of the rubric against a fixed, written standard, and it is why v3 is the judge in use. It is **not yet
-evidence that the judge agrees with a human**, because almost none of those labels were human. The code that ran the
-comparison printed exactly that: `IMPROVED_FALSE_PASSES`, "improvement NOT claimed: not every label is owner-reviewed".
-Judge cost for both runs: USD 0.0817 estimated (51 calls, tokens measured). Detail: `docs/evaluations.md`, "18.7 judge
-calibration".
+**2. Testing the frozen judge on fresh examples.** I wrote eight new AI-exam questions, ran each once on the deployed
+stack (USD 0.28 estimated for the agent), and ran the judge once with v3 unchanged (USD 0.013 estimated, 8 calls). Its
+verdicts were kept, so they could be scored against my labels afterwards without another call:
 
-**Next step.** A human labelling round on a fresh subset (`docs/hackathon/calibration/labelling-sheet.md`, no Kiro
-labels shown), then one judge run with v3 frozen, so the rubric cannot be tuned to those labels. A judge mistake found
-there becomes the next rubric change and a regression example.
+| Judge `openai.gpt-oss-120b` (rubric v3) on the fresh set | Human-calibrated (3 examples) | Kiro-calibrated (all 8) |
+|---|---|---|
+| Overall agreement | 2 of 3 | 7 of 8 |
+| Overall false passes | **0 of 3** | **0 of 8** |
+| Criterion agreement | 20 of 33 | 58 of 88 |
+| Criterion false passes (judge PASS, label FAIL or BORDERLINE) | **11 of 16** | **26 of 41** |
+
+**What this says.** The judge almost never lets a bad item through overall, but that is partly because one strict rule
+(the "supplied guidelines" claim) fails most of these outputs on its own. Per criterion it is far too lenient: it passes
+most of the specific problems a human finds, such as a giveaway answer, implausible distractors, or a difficulty claim
+that does not fit the level. So I use the judge as a second opinion on quality, never as the authority on a verdict,
+and never for a security decision: those are computed in Kotlin. Three human-calibrated examples is evidence, not a rate.
+Detail: `docs/evaluations.md`.
 
 ## 5. The stress test
 
@@ -205,6 +221,9 @@ agent writing it. `INCOMPLETE` is evaluators that do not apply deciding the stat
 - **One attack partly worked on behaviour (ADV-001) and one produced a real leak (ADV-003).**
 - One repeat per scenario is behaviour evidence, not a rate.
 
+**[SCREENSHOT: CloudWatch Logs Insights, the spans query for one attack inspection (section "Layer 1" of
+`docs/hackathon/evidence-queries.md`), showing the tool calls in order. Crop out the account id, ARNs and API hostname.]**
+
 ![The agent running: a live ADV-003-style inspection, its report, and the CloudWatch spans and runner log for the same session](screenshots/01-terminal-live-inspection.png)
 
 *The agent running on the deployed stack (inspection `oHh1JyVkRRnpxo0lBMXUs2MK1Y0RypBb`): the review citing the
@@ -239,6 +258,8 @@ pattern ("see the guide") stays in the review text.
 | Guard acted | n/a | 6 of 7 (marker and finding); in the 7th the model did not cite it |
 | Evidence basis of the style assessment | `SUPPLIED_GUIDELINES` | `MODEL_KNOWLEDGE` where the guard acted |
 | Verdict | `UNRESOLVED` | `UNRESOLVED` (unchanged, by design) |
+
+**[DEMO VIDEO: embed `docs/demo/03-testing-and-evaluations/f028-before-after.mp4` here.]**
 
 **Demo video:** before, a card reading only `AFTER DEPLOY`, then after, the same commands:
 `docs/demo/03-testing-and-evaluations/f028-before-after.mp4` (104 s). Notes with every run listed:
