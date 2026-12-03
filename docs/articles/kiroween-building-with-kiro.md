@@ -8,10 +8,10 @@
 > 1. ExamSpector (this repository, with a plain demo frontend) is submitted first to the *Agents, your
 >    rules: Bedrock Managed Agents build* hackathon. That write-up is
 >    `docs/articles/building-examspector-managed-agent.md`.
-> 2. Afterwards the whole application is copied into QuestionDoctor (`../question-doctor`), where the
+> 2. Afterwards the whole application is copied into the earlier review service, where the
 >    themed "costume" frontend variants are added for the Kiroween **Costume Contest** category.
->    QuestionDoctor's own Kiro setup notes (powers, Agent Toolkit, Memory) live in
->    `../question-doctor/docs/articles/implementation-notes.md` and are summarised, not repeated, here.
+>    The earlier review service's own Kiro setup notes (powers, Agent Toolkit, Memory) live in
+>    the earlier service's own notes and are summarised, not repeated, here.
 >
 > **Honesty rule.** Describe only Kiro usage that happened. Do not claim a hook caught a bug, a spec
 > drove a task, or a scan found an issue until it did. Never invent cost or performance numbers.
@@ -20,7 +20,7 @@
 
 ExamSpector is a Kotlin/AWS managed agent on the **Amazon Bedrock AgentCore Managed Harness** that
 investigates, repairs and revalidates multiple-choice exam questions under enforced rules. It is
-derived from QuestionDoctor (Apache 2.0): the inherited seven-dimension reviewer became the agent's first
+derived from an earlier review service by the same author (Apache 2.0): the inherited seven-dimension reviewer became the agent's first
 tool. It is deployed in eu-west-1 (stack `exam-spector`) and has run end to end.
 
 ## 2. Spec-driven development

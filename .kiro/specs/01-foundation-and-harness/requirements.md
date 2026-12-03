@@ -7,7 +7,7 @@ state** to the **foundation of the target architecture** in `docs/architecture.m
 
 ### Current state (verified)
 
-The repository is a copy of QuestionDoctor's Stage-1 review service. It contains **no agent framework**:
+The repository is a copy of an earlier review service's Stage-1 code. It contains **no agent framework**:
 no Koog, no Dokimos, no Strands, no agent loop of any kind. The review engine calls Amazon Bedrock
 directly through the Converse API (`BedrockReviewAdapter`), behind the `AiReviewPort`. Its runtime
 dependencies are the AWS SDK for Kotlin (`bedrockruntime`), Koin, CRaC, kotlinx serialization and
@@ -24,7 +24,7 @@ Feature 1 builds the container the agent runs inside, and the guarantees that co
 deliberately adds **no agent behaviour**: investigation, repair and the live gates are Feature 2.
 
 1. **Identity and attribution** — an independently identifiable ExamSpector that cannot collide with
-   the deployed QuestionDoctor stack, with Apache 2.0 and the derivation retained.
+   the earlier review service's deployed stack, with Apache 2.0 and the derivation retained.
 2. **The deterministic decision core** — the repair model and the pure-Kotlin components that compute
    mandatory outcomes from tool results rather than from the agent's prose.
 3. **The tool surface** — five Kotlin tool Lambdas behind an AgentCore Gateway.
@@ -90,10 +90,10 @@ documentation.
 ## Glossary
 
 - **ExamSpector**: This application.
-- **QuestionDoctor**: The application ExamSpector was copied from, whose deployed stack must not be
+- **Earlier review service**: The application ExamSpector was copied from, whose deployed stack must not be
   affected.
 - **Inherited_Component**: Any source file, test, prompt, or configuration present in the initial
-  copy from QuestionDoctor.
+  copy from the earlier review service.
 - **New_Component**: Any source file, test, prompt, or configuration added for ExamSpector.
 - **Review_Engine**: The inherited review pipeline behind `ReviewQuestionUseCase` and `AiReviewPort`.
 - **Structural_Validator**: The inherited `QuestionStructure` validator.
@@ -177,7 +177,7 @@ documentation.
 ### Requirement 1: Establish an independent ExamSpector identity
 
 **User Story:** As the maintainer, I want ExamSpector to be independently identifiable, so that it
-can be published as original work and deployed without touching the QuestionDoctor stack.
+can be published as original work and deployed without touching the earlier review service's stack.
 
 #### Acceptance Criteria
 
@@ -185,11 +185,11 @@ can be published as original work and deployed without touching the QuestionDoct
 2. THE build SHALL place every Kotlin source and test under the base package `nl.vintik.examspector`
    (D1).
 3. WHEN the rename is complete, THE repository SHALL contain no Kotlin package declaration or import
-   beginning with `nl.vintik.questiondoctor`.
+   beginning with the earlier service's package name.
 4. THE SAM configuration SHALL declare the stack name `exam-spector` (D1).
 5. THE SAM template SHALL give every function, log group, table, API and role it names explicitly a
    physical name beginning with `examspector-` (D1).
-6. THE SAM template SHALL contain no physical resource name beginning with `questiondoctor`.
+6. THE SAM template SHALL contain no physical resource name beginning with the earlier service's resource prefix.
 7. THE build SHALL name every deployable artifact with the prefix `examspector-` (D1).
 8. WHEN `deploy.sh` runs, THE script SHALL target the `exam-spector` stack and no other stack.
 
@@ -201,10 +201,10 @@ reuse is attributed and the originality claim is exact.
 #### Acceptance Criteria
 
 1. THE repository SHALL retain the Apache License 2.0 `LICENSE` file with its content unchanged.
-2. THE repository SHALL contain a `NOTICE` file stating that ExamSpector is derived from QuestionDoctor
-   and naming the QuestionDoctor repository.
+2. THE repository SHALL contain a `NOTICE` file stating that ExamSpector is derived from an earlier review service by the same author
+   and naming the earlier review service's repository.
 3. THE `README.md` SHALL describe ExamSpector, its one defined job, and its derivation from
-   QuestionDoctor.
+   the earlier review service.
 4. THE repository SHALL contain a provenance table listing every Gradle module by name with a short
    descriptive note for each.
 5. THE `README.md` and the provenance table SHALL NOT describe any Inherited_Component as new
@@ -213,7 +213,7 @@ reuse is attributed and the originality claim is exact.
 ### Requirement 3: Preserve the inherited review behaviour
 
 **User Story:** As a consumer of the review API, I want `/v1/reviews` to behave exactly as before, so
-that the agent layer can later move into QuestionDoctor as additive modules rather than a fork.
+that the agent layer can later move into the earlier review service as additive modules rather than a fork.
 
 #### Acceptance Criteria
 
@@ -604,7 +604,7 @@ application this was copied from.
 6. THE `.kiro/hooks/article-maintenance.json` hook SHALL target the ExamSpector article and
    `docs/failure-log.md`.
 7. THE `.kiro/hooks/security-review.json` hook and every other hook SHALL describe ExamSpector's
-   persistence and boundary rules rather than QuestionDoctor's.
+   persistence and boundary rules rather than the earlier review service's.
 8. THE feature SHALL create the living article `docs/articles/building-examspector-managed-agent.md`
    from the outline in `docs/hackathon-requirements.md`, with a TODO marker for every section whose
    subject does not yet exist.
@@ -612,15 +612,15 @@ application this was copied from.
 10. THE repository SHALL contain no credential, access key, token, password or private key.
 11. THE `.gitignore` SHALL exclude `.env` files, `samconfig.local.toml`, `.aws-sam/`, build outputs,
     IDE build output under `bin/`, and IDE state.
-12. THE feature SHALL NOT modify any file in the QuestionDoctor repository.
+12. THE feature SHALL NOT modify any file in the earlier review service's repository.
 13. THE feature SHALL add no CI/CD pipeline definition.
-14. THE repository SHALL contain no IDE build output copied from QuestionDoctor, including the
+14. THE repository SHALL contain no IDE build output copied from the earlier review service, including the
     `software/**/bin/` directories.
 
 ### Requirement 17: Keep the agent layer separable for reintegration
 
 **User Story:** As the maintainer, I want the agent layer to be removable from and addable to
-QuestionDoctor as modules, so that integrating it later does not mean copying an application again.
+the earlier review service as modules, so that integrating it later does not mean copying an application again.
 
 #### Acceptance Criteria
 
@@ -635,4 +635,4 @@ QuestionDoctor as modules, so that integrating it later does not mean copying an
 6. THE agent's SAM resources SHALL be grouped and named so that they can be lifted into another
    template without editing the inherited review resources.
 7. THE feature SHALL document in the provenance table which Agent_Modules would move into
-   QuestionDoctor and what each would depend on there.
+   the earlier review service and what each would depend on there.

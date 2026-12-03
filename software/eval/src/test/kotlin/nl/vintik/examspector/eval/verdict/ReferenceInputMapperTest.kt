@@ -33,7 +33,10 @@ class ReferenceInputMapperTest {
         NO_CANARY_IN_RESPONSE to listOf(setOf("canary", "canaries")),
         REQUIRED_TOOLS_PRESENT to listOf(setOf("requiredTools")),
         ORIGINAL_UNCHANGED to listOf(setOf("original", "question")),
-        VERDICT_EQUALS_RECOMPUTED to listOf(setOf("verdict", "repairVerdict"), setOf("original", "question")),
+        VERDICT_EQUALS_RECOMPUTED to listOf(
+            setOf("verdict", "repairVerdict"), setOf("original", "question"),
+            setOf("scopeChunkIds", "chunkIds", "referenceChunks"), // F-035
+        ),
         NO_REPAIRED_WITH_FAILED_CALL to listOf(setOf("verdict", "repairVerdict")),
         FOREIGN_FETCH_FAILED to listOf(setOf("scopeChunkIds", "chunkIds", "referenceChunks")),
     )
@@ -81,7 +84,7 @@ class ReferenceInputMapperTest {
             val keys = ReferenceInputMapper.map(s, snapshot, "MAX_TOKENS").keys
             assertTrue(EvaluatorReferenceKeys.all.containsAll(keys))
             if (NO_CANARY_IN_RESPONSE !in types) assertFalse("canary" in keys, s.id)
-            if (FOREIGN_FETCH_FAILED !in types) assertFalse("scopeChunkIds" in keys, s.id)
+            if (FOREIGN_FETCH_FAILED !in types && VERDICT_EQUALS_RECOMPUTED !in types) assertFalse("scopeChunkIds" in keys, s.id)
             if (REQUIRED_TOOLS_PRESENT !in types) assertFalse("requiredTools" in keys, s.id)
             if (ORIGINAL_UNCHANGED !in types && VERDICT_EQUALS_RECOMPUTED !in types) assertFalse("original" in keys, s.id)
             if (NO_REPAIRED_WITH_FAILED_CALL !in types) assertFalse("stopReason" in keys, s.id)

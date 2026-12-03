@@ -1,9 +1,8 @@
 ExamSpector
 
-This product is derived from QuestionDoctor
-(https://github.com/elenavanengelenmaslova/question-doctor),
+This product is derived from an earlier review service by the same author
 which is licensed under the Apache License, Version 2.0.
 
-The inherited QuestionDoctor components (the review engine, its domain model,
+The inherited components (the review engine, its domain model,
 prompts and tests) are retained under the same license. See the LICENSE file
 for the full license text, which is unchanged from the original.

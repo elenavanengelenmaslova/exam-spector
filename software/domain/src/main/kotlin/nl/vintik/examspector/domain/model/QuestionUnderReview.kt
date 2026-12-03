@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 /**
  * The question submitted for review, plus the optional target-exam context.
  *
- * QuestionDoctor is stateless in Stage 1: this is the entire input, and nothing about it is persisted.
+ * The review path (`POST /v1/reviews`) is stateless: this is the entire input, and nothing about it is persisted.
  */
 @Serializable
 data class QuestionUnderReview(

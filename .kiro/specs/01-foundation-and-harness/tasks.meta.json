@@ -18,7 +18,7 @@
         "timestamp": 1795178883039
       }
     ],
-    "1.2 Rename SAM stack, function names, and log groups with no `questiondoctor-*` collision": [
+    "1.2 Rename SAM stack, function names, and log groups with no collision with the earlier service's resource names": [
       {
         "executionId": "042d669c-da61-4f01-b09c-1a199c70f9ab",
         "chatSessionId": "sess_67233769-e1aa-4258-9c89-e4eeb0092e5b",

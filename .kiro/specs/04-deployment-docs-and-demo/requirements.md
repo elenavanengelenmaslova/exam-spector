@@ -16,15 +16,15 @@ becomes an entry in `docs/failure-log.md` and a section of the article.
 
 ## Requirements
 
-### Requirement 1: Deploy ExamSpector without touching QuestionDoctor
+### Requirement 1: Deploy ExamSpector without touching the earlier review service
 
-**User Story:** As an operator, I want a safe first deploy, so that the existing QuestionDoctor stack
+**User Story:** As an operator, I want a safe first deploy, so that the earlier review service's stack
 is unaffected.
 
 #### Acceptance Criteria
 
 _TBD. Must cover: an adapted `deploy.sh`; `sam validate --lint` exiting 0; explicit user approval
-before the first deploy; verification that no resource name collides with `questiondoctor-*`; and the
+before the first deploy; verification that no resource name collides with the earlier service's resource names; and the
 deployed stack reaching a usable state._
 
 ### Requirement 2: Verify enforcement against the live agent
@@ -67,7 +67,7 @@ written (replaces `hackathon-submission.md`); and every row of `hackathon-requir
 
 #### Acceptance Criteria
 
-_TBD. Must cover: the agent's job; how it differs from the published QuestionDoctor reviewer; the rule
+_TBD. Must cover: the agent's job; how it differs from the published reviewer; the rule
 set; per-rule enforcement with the architecture diagram; at least five real adversarial results
 including prompt injection; rules that broke and how they were fixed; measured efficiency and model
 comparison; reproduction instructions; screenshots; and **no automatic publication**._

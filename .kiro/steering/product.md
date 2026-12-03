@@ -17,14 +17,14 @@ answer options and the answer key), propose a complete corrected version, revali
 report both what it found and the suggested fix, with a verdict saying whether the fix was proven
 (`REPAIRED`) or what remains open (`UNRESOLVED`, the proposal still returned).
 
-**Tagline:** Find out what is wrong with an exam question, fix it, and prove the fix.
+**Tagline:** Catch flawed exam questions before your candidates do. Find what's wrong. Suggest a fix.
 
 ExamSpector is a reviewer and repairer. It is not a question generator, not a grader, and not an
 authority on any exam's official standards.
 
-## Relationship to QuestionDoctor
+## Relationship to the earlier review service
 
-ExamSpector is derived from QuestionDoctor (Apache License 2.0). QuestionDoctor answers *"is this
+ExamSpector is derived from an earlier review service by the same author (Apache License 2.0). The earlier review service answers *"is this
 question good?"* with one stateless request and seven independent assessments. ExamSpector answers
 *"what is actually wrong, is the evidence real, and here is a corrected version that has been
 revalidated."*
@@ -52,7 +52,7 @@ revalidated."*
 ## Target Users
 
 - **Exam authors / content teams** — repair draft questions before publishing
-- **Platforms generating questions with AI** (e.g. Examspresso) — a downstream investigator and
+- **Platforms generating questions with AI** — a downstream investigator and
   repairer for generated questions
 - **Instructional designers** — check and fix alignment to objectives and target difficulty
 
@@ -60,7 +60,7 @@ revalidated."*
 
 | Tool | Purpose | Origin |
 |---|---|---|
-| `review_question` | Seven-dimension quality review | **Inherited** QuestionDoctor reviewer |
+| `review_question` | Seven-dimension quality review | **Inherited** reviewer |
 | `validate_question_structure` | Deterministic structural check, no model | Inherited `QuestionStructure`, exposed as a tool |
 | `fetch_reference_chunk` | Return one reference chunk, only if in this inspection's scope | New |
 | `revalidate_corrected_question` | Structural check plus full review of a proposal | New |
@@ -191,7 +191,7 @@ Out of scope for the product:
 
 ## Product Positioning
 
-- A focused investigator and repairer, not a generator — complements generators like Examspresso
+- A focused investigator and repairer, not a generator — complements question generators
 - Honest about the limits of model judgment; never overclaims official conformance
 - Outcomes decided by code, not by the agent's prose
 - Independent dimensions so consumers can act on exactly the concern that matters

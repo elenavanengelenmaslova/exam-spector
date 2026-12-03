@@ -5,8 +5,7 @@ inclusion: always
 # ExamSpector — Project Structure
 
 Mirrors the clean-architecture, capability-organised layout of
-[MockNest Serverless](../../../mocknest-serverless-recovered) and
-[Examspresso](../../../examspresso).
+the author's earlier Kotlin serverless projects.
 
 ## Gradle Multi-Module Layout (Stage 1 target)
 

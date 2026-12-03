@@ -5,8 +5,7 @@ description: ExamSpector's Kotlin coding conventions (clean architecture, idioms
 
 # Kotlin Conventions (ExamSpector)
 
-Apply when writing or reviewing Kotlin here. Based on the MockNest Serverless / Examspresso house style
-(`../mocknest-serverless-recovered` tech steering) and this repo's `.kiro/steering/tech.md` and
+Apply when writing or reviewing Kotlin here. Based on the author's Kotlin house style and this repo's `.kiro/steering/tech.md` and
 `structure.md`. For testing specifics see the `evals-and-judge-calibration` skill and
 `testing-and-evals.md`.
 

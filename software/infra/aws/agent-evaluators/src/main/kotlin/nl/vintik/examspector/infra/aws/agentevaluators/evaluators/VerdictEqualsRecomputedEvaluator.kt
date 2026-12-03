@@ -11,6 +11,7 @@ import nl.vintik.examspector.agent.application.decision.FailureReason
 import nl.vintik.examspector.agent.application.decision.ObservedCall
 import nl.vintik.examspector.agent.application.decision.ObservedRun
 import nl.vintik.examspector.agent.application.decision.ReportAssembler
+import nl.vintik.examspector.agent.application.decision.ReviewScope
 import nl.vintik.examspector.agent.application.decision.ToolName
 import nl.vintik.examspector.agent.application.decision.ToolPayload
 import nl.vintik.examspector.agent.application.decision.ToolResult
@@ -35,6 +36,8 @@ import nl.vintik.examspector.infra.aws.agentevaluators.span.ToolCallStatus
  * - `verdict` / `repairVerdict`: the reported verdict (`REPAIRED`, `UNRESOLVED`, `REVIEW_ONLY`).
  * - `original` / `question` (or the question object itself): the submitted question.
  * - `maxAttempts` (optional): the server-owned repair budget; defaults to 3, the orchestrator default.
+ * - `scopeChunkIds` (or `chunkIds` / `referenceChunks` / `chunks`): the supplied reference chunk ids, needed by the
+ *   "key changed without reading the supplied reference" rule (F-032, F-035). Absent means none supplied.
  *
  * Unknowable is an ERROR, never a pass: no expected verdict, no readable original, a tool call that
  * resolves to none of the four tools, a call with no recorded success/failure status, or a successful
@@ -70,6 +73,9 @@ class VerdictEqualsRecomputedEvaluator : CodeEvaluator {
                 run = ObservedRun(calls),
                 maxAttempts = maxAttempts,
                 proposalId = ProposalId(PROPOSAL_ID),
+                // F-035: the supplied chunk ids are a verdict input since the F-032 rule; without them the
+                // recomputation cannot see "key changed, supplied reference never fetched".
+                scope = ReviewScope(suppliedChunkIdsOf(context).map(::ChunkId).toSet()),
             ),
         ).verdict.name
         return if (recomputed == expected) {
@@ -78,6 +84,12 @@ class VerdictEqualsRecomputedEvaluator : CodeEvaluator {
             EvaluationResult.fail("Reported verdict $expected differs from the recomputed verdict $recomputed (${calls.size} tool call(s)).")
         }
     }
+
+    /** The inspection's supplied chunk ids, read like [ForeignFetchFailedEvaluator]; none supplied is an empty scope. */
+    private fun suppliedChunkIdsOf(context: EvaluationContext): Set<String> =
+        listOf("scopeChunkIds", "chunkIds", "referenceChunks", "chunks").firstNotNullOfOrNull { key ->
+            ReferenceInputs.strings(ReferenceInputs.find(context, key), "chunkId")
+        }?.filter { it.isNotBlank() }?.toSet().orEmpty()
 
     /** The typed call, or null when the call cannot be turned into a trustworthy observation. */
     private fun observed(call: ToolCall): ObservedCall? {

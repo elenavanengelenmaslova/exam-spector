@@ -24,7 +24,7 @@ publishes anything.
 
 | Tool | What it does |
 |---|---|
-| `review_question` | Runs the seven-dimension quality review (the inherited QuestionDoctor reviewer) on the **stored original** of the inspection. Takes only the `inspectionId`; the agent never sends the question. |
+| `review_question` | Runs the seven-dimension quality review (the inherited reviewer) on the **stored original** of the inspection. Takes only the `inspectionId`; the agent never sends the question. |
 | `validate_question_structure` | Deterministic structural check of the **stored original**. No model involved. Takes only the `inspectionId`. |
 | `fetch_reference_chunk` | Returns one reference chunk **by ID**, only if that ID belongs to this inspection. |
 | `revalidate_corrected_question` | Structural check plus full review of a proposed correction. |

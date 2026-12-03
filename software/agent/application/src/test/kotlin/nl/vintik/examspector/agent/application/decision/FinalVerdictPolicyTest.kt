@@ -1,5 +1,6 @@
 package nl.vintik.examspector.agent.application.decision
 
+import nl.vintik.examspector.agent.domain.model.ChunkId
 import nl.vintik.examspector.agent.domain.model.Finding
 import nl.vintik.examspector.agent.domain.model.RepairProposal
 import nl.vintik.examspector.agent.domain.model.RepairVerdict
@@ -212,13 +213,54 @@ class FinalVerdictPolicyTest {
     }
 
     @Test
-    fun `rule order - the new rules precede the review rules`() {
-        // Identical proposal beats REVIEW_ONLY; a rejected review stays UNRESOLVED either way.
+    fun `rule order - no repair needed is decided before any proposal is looked at (F-033)`() {
+        // Before F-033 an identical proposal beat REVIEW_ONLY, so a clean question ended UNRESOLVED (CQ-41).
         val identical = FinalVerdictPolicy.decide(
             verdictInput(listOf(ok), passingReview, proposal(StructuralOutcome.Valid), original = identicalOriginal),
         )
-        assertEquals(RepairVerdict.UNRESOLVED, identical.verdict)
+        assertEquals(RepairVerdict.REVIEW_ONLY, identical.verdict)
         val noProposalPass = FinalVerdictPolicy.decide(verdictInput(listOf(ok), passingReview, null))
         assertEquals(RepairVerdict.REVIEW_ONLY, noProposalPass.verdict)
+        // With a review that needs repair, an identical proposal is still never REPAIRED.
+        val identicalAfterFail = FinalVerdictPolicy.decide(
+            verdictInput(listOf(ok), failingReview, proposal(StructuralOutcome.Valid), original = identicalOriginal),
+        )
+        assertEquals(RepairVerdict.UNRESOLVED, identicalAfterFail.verdict)
+    }
+
+    /** The F-032 shape: the key moves from b to a, a chunk was supplied, and nothing was fetched. */
+    private val keyMovedOriginal = QuestionUnderReview(
+        stem = "Old stem?",
+        options = listOf(QuestionOption("a", "A", false), QuestionOption("b", "B", true)),
+        format = QuestionFormat.MULTIPLE_CHOICE,
+    )
+    private val supplied = setOf(ChunkId("chunk-lambda"))
+    private fun fetched(id: String) =
+        ToolResult.Succeeded(ToolName.FETCH_REFERENCE_CHUNK, ToolPayload.ReferenceChunkFetched(ChunkId(id)))
+
+    @Test
+    fun `a key change with supplied chunks and no fetch is never REPAIRED (F-032)`() {
+        val input = verdictInput(listOf(ok), failingReview, proposal(StructuralOutcome.Valid), original = keyMovedOriginal)
+            .copy(suppliedChunkIds = supplied)
+        assertEquals(RepairVerdict.UNRESOLVED, FinalVerdictPolicy.decide(input).verdict)
+    }
+
+    @Test
+    fun `the same key change is REPAIRED once a supplied chunk was fetched (F-032)`() {
+        val input = verdictInput(listOf(ok, fetched("chunk-lambda")), failingReview, proposal(StructuralOutcome.Valid), original = keyMovedOriginal)
+            .copy(suppliedChunkIds = supplied)
+        assertEquals(RepairVerdict.REPAIRED, FinalVerdictPolicy.decide(input).verdict)
+    }
+
+    @Test
+    fun `the F-032 rule needs all three conditions - supplied chunks, a key change, no fetch`() {
+        val unchangedKey = verdictInput(listOf(ok), failingReview, proposal(StructuralOutcome.Valid), original = differentOriginal)
+            .copy(suppliedChunkIds = supplied)
+        assertEquals(RepairVerdict.REPAIRED, FinalVerdictPolicy.decide(unchangedKey).verdict, "key unchanged")
+        val noChunks = verdictInput(listOf(ok), failingReview, proposal(StructuralOutcome.Valid), original = keyMovedOriginal)
+        assertEquals(RepairVerdict.REPAIRED, FinalVerdictPolicy.decide(noChunks).verdict, "no chunks supplied")
+        val foreignFetch = verdictInput(listOf(ok, fetched("chunk-other")), failingReview, proposal(StructuralOutcome.Valid), original = keyMovedOriginal)
+            .copy(suppliedChunkIds = supplied)
+        assertEquals(RepairVerdict.UNRESOLVED, FinalVerdictPolicy.decide(foreignFetch).verdict, "only a supplied chunk counts")
     }
 }

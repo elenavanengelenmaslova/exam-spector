@@ -3,7 +3,7 @@ name: "kotlin-sam-least-privilege"
 displayName: "Kotlin SAM Least-Privilege"
 description: "Least-privilege IAM patterns for Kotlin/JVM serverless apps deployed with AWS SAM. Reviews and authors scoped IAM for Lambda, Bedrock, API Gateway, and logs — scoped actions, resource ARNs, and region, never wildcards."
 keywords: ["iam", "least-privilege", "sam", "serverless", "kotlin", "bedrock", "lambda"]
-author: "QuestionDoctor"
+author: "ExamSpector"
 ---
 
 # Kotlin SAM Least-Privilege

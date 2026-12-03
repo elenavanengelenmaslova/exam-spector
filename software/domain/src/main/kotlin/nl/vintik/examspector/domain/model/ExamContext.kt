@@ -3,7 +3,7 @@ package nl.vintik.examspector.domain.model
 import kotlinx.serialization.Serializable
 
 /**
- * Optional target-exam context. Any field may be null. When the whole object is null, QuestionDoctor
+ * Optional target-exam context. Any field may be null. When the whole object is null, ExamSpector
  * still runs the five general quality dimensions and omits objective-alignment and reference-support.
  */
 @Serializable

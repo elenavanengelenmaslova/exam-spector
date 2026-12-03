@@ -16,7 +16,7 @@
 
 ## Executive Summary
 - **Date**: 2026-11-30
-- **Workload**: ExamSpector (Kotlin/JVM managed agent on Amazon Bedrock AgentCore Harness; derived from QuestionDoctor)
+- **Workload**: ExamSpector (Kotlin/JVM managed agent on Amazon Bedrock AgentCore Harness; derived from an earlier review service by the same author)
 - **Business Criticality**: Standard (hackathon-stage, suggest-only, ephemeral data, 24 h TTL, single Region accepted)
 - **Lens Applied**: General
 - **Packages Analyzed**: `deployment/aws/sam/template.yaml` (2,902 lines, was 2,719), `software/**`, `docs/`, `scripts/`, `.kiro/`; plus the deployed stack and account, read-only

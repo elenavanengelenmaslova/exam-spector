@@ -32,7 +32,7 @@ rectangle "AWS account, eu-west-1" as acct #FFFFFF {
 
   rectangle "Inspection runner (Lambda, no retries)" as runnerbox #F4F7FA {
     Lambda(runner, "Runner", "server-owned parameters")
-    rectangle "Kotlin decision core\nFinalVerdictPolicy, EvidenceLedger,\nReviewCitationGuard, RepairBudget" as core #FFF4E5
+    rectangle "Verdict code (deterministic)\nverdict, citation checks,\nretry budget" as core #FFF4E5
   }
 
   rectangle "Bedrock Guardrail" as gr #F4F7FA {
@@ -45,10 +45,10 @@ rectangle "AWS account, eu-west-1" as acct #FFFFFF {
   }
 
   rectangle "Four read-only tool Lambdas, one role each" as tools #F4F7FA {
-    Lambda(t1, "validate_question_structure", "")
-    Lambda(t2, "review_question", "inherited reviewer")
-    Lambda(t3, "fetch_reference_chunk", "GetItem only")
-    Lambda(t4, "revalidate_corrected_question", "")
+    Lambda(t1, "validate_question_structure", "deterministic")
+    Lambda(t2, "review_question", "calls a model")
+    Lambda(t3, "fetch_reference_chunk", "deterministic, GetItem only")
+    Lambda(t4, "revalidate_corrected_question", "calls a model")
   }
 
   Bedrock(model, "Bedrock model", "review prompts")

@@ -26,7 +26,7 @@ deployment. Deployment is Feature 4 and needs explicit approval.
 
 - [x] 1. Establish the ExamSpector identity _(blocked on D1)_
   - [x] 1.1 Rename root project, base package, and artifact names
-  - [x] 1.2 Rename SAM stack, function names, and log groups with no `questiondoctor-*` collision
+  - [x] 1.2 Rename SAM stack, function names, and log groups with no collision with the earlier service's resource names
   - [x] 1.3 Add attribution: retain `LICENSE`, add NOTICE/README derivation section
   - [x] 1.4 Add the module provenance table marking each module inherited or new
   - [x] 1.5 Rewrite `README.md` for ExamSpector
