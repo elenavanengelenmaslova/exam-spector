@@ -4,8 +4,8 @@ inclusion: always
 
 # ExamSpector — Security Policies
 
-These apply from the first commit, even though there are no pipelines. Based on the Examspresso and
-MockNest security conventions, extended for an agent that holds a tool surface and a small,
+These apply from the first commit, even though there are no pipelines. Based on the author's earlier
+serverless security conventions, extended for an agent that holds a tool surface and a small,
 short-lived store. The per-rule enforcement map lives in `docs/agent-policies.md`; the component
 design lives in `docs/architecture.md`. This file is the standing rule set.
 
@@ -129,7 +129,7 @@ Per-inspection scope is enforced by **the store key and the tool, not by Cedar p
 
 ## Data Handling & Privacy (revised persistence posture, D2)
 
-ExamSpector is **no longer stateless**. QuestionDoctor's "never persist submitted content" rule is
+ExamSpector is **no longer stateless**. The earlier review service's "never persist submitted content" rule is
 superseded for inspections, because verifying a protected action against real external state and
 running asynchronously both need a store. The posture is the smallest one that works.
 

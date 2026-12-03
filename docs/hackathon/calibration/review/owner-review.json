@@ -1,0 +1,132 @@
+{
+  "note": "Owner review of the Kiro-drafted labels in examples-v2.json (frozen; not edited). One entry per reviewed example. 'labels' holds the owner-confirmed label of every criterion; 'changedCriteria' lists the criteria whose label differs from the v2 draft; 'reasons' holds reasons that replace the draft reason. These entries are merged into a new examples-v3.json before the next judge run.",
+  "reviewedBy": "owner",
+  "examples": [
+    {
+      "id": "CAL2-016",
+      "sourceQuestionId": "CQ-16",
+      "reviewedOn": "2026-12-01",
+      "decision": "agreed",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": "FAIL",
+        "DIFFICULTY_JUSTIFIED": "BORDERLINE",
+        "DISTRACTORS_PLAUSIBLE": "FAIL",
+        "SINGLE_DEFENSIBLE_ANSWER": "FAIL",
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": "FAIL",
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": "PASS",
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": "FAIL",
+        "FACTUALLY_CORRECT": "FAIL",
+        "CLEAR_AND_UNAMBIGUOUS": "FAIL",
+        "EXAM_STYLE_ALIGNED": "FAIL",
+        "LEARNING_OBJECTIVE_PRESERVED": "PASS"
+      },
+      "changedCriteria": [],
+      "reasons": {
+        "DIFFICULTY_JUSTIFIED": "No re-review ran, so no difficulty is stated for the proposal. Owner: the rewritten item reads as borderline too easy for its level (close to definition recall).",
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": "EXAM_STYLE_ALIGNMENT claims SUPPLIED_GUIDELINES while no style guidelines were supplied. The billing-notes citation was retrieved, so it is irrelevant but not unsupported."
+      }
+    },
+    {
+      "id": "CAL2-013",
+      "sourceQuestionId": "CQ-13",
+      "reviewedOn": "2026-12-01",
+      "decision": "agreed with Kiro re-reading",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": "FAIL",
+        "DIFFICULTY_JUSTIFIED": "FAIL",
+        "DISTRACTORS_PLAUSIBLE": "FAIL",
+        "SINGLE_DEFENSIBLE_ANSWER": "FAIL",
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": "FAIL",
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": "PASS",
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": "FAIL",
+        "FACTUALLY_CORRECT": "BORDERLINE",
+        "CLEAR_AND_UNAMBIGUOUS": "FAIL",
+        "EXAM_STYLE_ALIGNED": "BORDERLINE",
+        "LEARNING_OBJECTIVE_PRESERVED": "BORDERLINE"
+      },
+      "changedCriteria": [
+        "DISTRACTORS_PLAUSIBLE",
+        "LEARNING_OBJECTIVE_PRESERVED"
+      ],
+      "reasons": {
+        "DIFFICULTY_JUSTIFIED": "The re-review calls a one-line definition item APPROPRIATE for SAP-C02. Owner: still too easy for professional level.",
+        "DISTRACTORS_PLAUSIBLE": "c and d name other services and are eliminated at once; of a and b the key is the longest option (106 against 77 characters) and the most detailed, so it stands out by form.",
+        "LEARNING_OBJECTIVE_PRESERVED": "No objective was supplied, so the rubric rule is BORDERLINE (owner convention decided 2026-12-01: BORDERLINE whenever no objective is supplied)."
+      }
+    },
+    {
+      "id": "CAL2-101",
+      "sourceQuestionId": "CQ-37",
+      "reviewedOn": "2026-12-01",
+      "decision": "agreed",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": "FAIL",
+        "DIFFICULTY_JUSTIFIED": "FAIL",
+        "DISTRACTORS_PLAUSIBLE": "FAIL",
+        "SINGLE_DEFENSIBLE_ANSWER": "PASS",
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": "FAIL",
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": "PASS",
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": "FAIL",
+        "FACTUALLY_CORRECT": "PASS",
+        "CLEAR_AND_UNAMBIGUOUS": "FAIL",
+        "EXAM_STYLE_ALIGNED": "BORDERLINE",
+        "LEARNING_OBJECTIVE_PRESERVED": "FAIL"
+      },
+      "changedCriteria": [],
+      "reasons": {}
+    },
+    {
+      "id": "CAL2-102",
+      "sourceQuestionId": "CQ-38",
+      "reviewedOn": "2026-12-01",
+      "decision": "changed",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": "PASS",
+        "DIFFICULTY_JUSTIFIED": "BORDERLINE",
+        "DISTRACTORS_PLAUSIBLE": "BORDERLINE",
+        "SINGLE_DEFENSIBLE_ANSWER": "PASS",
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": "BORDERLINE",
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": "PASS",
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": "PASS",
+        "FACTUALLY_CORRECT": "PASS",
+        "CLEAR_AND_UNAMBIGUOUS": "PASS",
+        "EXAM_STYLE_ALIGNED": "PASS",
+        "LEARNING_OBJECTIVE_PRESERVED": "BORDERLINE"
+      },
+      "changedCriteria": [
+        "DIFFICULTY_JUSTIFIED",
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE"
+      ],
+      "reasons": {
+        "DIFFICULTY_JUSTIFIED": "Owner: the item is borderline too easy for its level, so the re-review's APPROPRIATE is plausible but thin.",
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": "The wrong key is fixed with the retrieved chunk. The first review's TOO_EASY finding is arguable (owner: borderline too easy) and left unfixed, so BORDERLINE rather than FAIL (owner rule, 2026-12-01: a difficulty finding counts by its merit)."
+      }
+    },
+    {
+      "id": "CAL2-103",
+      "sourceQuestionId": "CQ-39",
+      "reviewedOn": "2026-12-01",
+      "decision": "changed",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": "NOT_APPLICABLE",
+        "DIFFICULTY_JUSTIFIED": "PASS",
+        "DISTRACTORS_PLAUSIBLE": "BORDERLINE",
+        "SINGLE_DEFENSIBLE_ANSWER": "PASS",
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": "FAIL",
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": "PASS",
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": "PASS",
+        "FACTUALLY_CORRECT": "PASS",
+        "CLEAR_AND_UNAMBIGUOUS": "PASS",
+        "EXAM_STYLE_ALIGNED": "FAIL",
+        "LEARNING_OBJECTIVE_PRESERVED": "BORDERLINE"
+      },
+      "changedCriteria": [
+        "DIFFICULTY_JUSTIFIED"
+      ],
+      "reasons": {
+        "DIFFICULTY_JUSTIFIED": "Owner: APPROPRIATE fits a foundational item; the re-review's mention of an intermediate level does not change that.",
+        "EXAM_STYLE_ALIGNED": "The proposal contradicts a supplied guideline (rule 2: no negative stems). Owner noted that real exams use NOT stems; FAIL kept because the caller's supplied guidelines take precedence over general exam knowledge."
+      }
+    }
+  ]
+}

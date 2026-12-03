@@ -11,7 +11,7 @@
 ExamSpector is a **managed agent** that investigates, repairs, and revalidates multiple-choice exam
 questions under deterministically enforced review policies.
 
-QuestionDoctor answers *"is this question good?"* — one stateless request, seven independent
+The earlier review service answers *"is this question good?"* — one stateless request, seven independent
 per-dimension assessments, no state, no tools, no agency. ExamSpector answers *"what is actually
 wrong with this question, is the evidence real, and here is a corrected version that has been
 revalidated — or an honest list of what could not be resolved."* That requires an agent loop: tool
@@ -20,13 +20,13 @@ inside a boundary the agent cannot talk its way past.
 
 ### Attribution
 
-ExamSpector is derived from [QuestionDoctor](https://github.com/elenavanengelenmaslova/question-doctor),
+ExamSpector is derived from an earlier review service by the same author,
 Apache License 2.0. The `LICENSE` file is retained unchanged. Every file that originated in
-QuestionDoctor keeps its original structure and tests; §2 lists exactly what was inherited and §3
-lists what is new. The published QuestionDoctor reviewer is **not** presented as new ExamSpector
+the earlier review service keeps its original structure and tests; §2 lists exactly what was inherited and §3
+lists what is new. The published reviewer is **not** presented as new ExamSpector
 agent functionality — it is the agent's first tool.
 
-## 2. Reused from QuestionDoctor
+## 2. Reused from the earlier review service
 
 Inherited verbatim (same packages, same tests), to be renamed to `nl.vintik.examspector` in
 Feature 1 without behavioural change:
@@ -45,7 +45,7 @@ Feature 1 without behavioural change:
 | Build + test conventions | root `build.gradle.kts`, Kover, jqwik property tests, shadowJar | Unchanged. The existing suite (property tests for content-free logging, no-persistence, kill-switch zero-invocation, server-owned AI parameters) must keep passing. |
 
 **Preserved behaviour.** The `/v1/reviews` contract, `docs/api/openapi.yaml`, and every existing test
-remain intact so the agent layer can later be lifted back into QuestionDoctor as additive modules
+remain intact so the agent layer can later be lifted back into the earlier review service as additive modules
 rather than a fork.
 
 ## 3. New for ExamSpector
@@ -108,7 +108,7 @@ Verified against current AWS documentation (2026-11-19):
   ([harness](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness.html))
 - **eu-west-1 (Europe/Ireland) supports every component needed**: AgentCore harness, Gateway,
   Identity, Memory, Built-in Tools, Observability, Policy in AgentCore and AgentCore Evaluations. Only *Web Answer* is unavailable, and ExamSpector does not use it. This keeps
-  the project in QuestionDoctor's existing default region.
+  the project in ExamSpector's default region.
   ([regions](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-regions.html))
 - **CloudFormation covers the whole surface**, so the SAM-only IaC rule holds with no CLI-only
   resources: `AWS::BedrockAgentCore::Harness`, `HarnessEndpoint`, `Gateway`, `GatewayTarget`,
@@ -178,7 +178,7 @@ configuration, policy, or IAM.
 
 | Tool | Kind | Model call | Notes |
 |---|---|---|---|
-| `review_question` | Gateway → Lambda | yes (inherited adapter) | The reused QuestionDoctor review, run on the stored original. Input is the `inspectionId` only; the Lambda does one `GetItem` (F-006, F-007). |
+| `review_question` | Gateway → Lambda | yes (inherited adapter) | The reused review, run on the stored original. Input is the `inspectionId` only; the Lambda does one `GetItem` (F-006, F-007). |
 | `validate_question_structure` | Gateway → Lambda | no | Inherited `QuestionStructure`; the mandatory gate. Input is the `inspectionId` only; checks the stored original. |
 | `fetch_reference_chunk` | Gateway → Lambda | no | Returns a chunk **only** if its ID is in this inspection's authorized scope. |
 | `revalidate_corrected_question` | Gateway → Lambda | yes | Structural validation + full review of the proposal. |
@@ -206,7 +206,7 @@ whole session and every configured tool, and the harness does not sanitize input
 Lambda is therefore the sanitizing boundary. It **strips every caller-supplied override** before
 calling `InvokeHarness` — `model`, `systemPrompt`, `tools`, `allowedTools`, `skills`,
 `maxIterations`, `maxTokens`, `timeoutSeconds`, `actorId` — and builds the request from
-server-owned configuration only. This continues QuestionDoctor's existing "server owns every AI
+server-owned configuration only. This continues the earlier review service's existing "server owns every AI
 parameter" invariant (already covered by `ServerOwnedAiParametersPropertyTest` and
 `IgnoredAiParameterProperties`), extended to the harness override surface.
 
@@ -221,8 +221,8 @@ system prompt also states the rules, but no rule depends on it.
 | # | Rule | Deterministic enforcement |
 |---|---|---|
 | R1 | Never approve a question that fails mandatory validation | **Kotlin `FinalVerdictPolicy`** computes the verdict from the `validate_question_structure` and `revalidate_corrected_question` tool results. The agent's claimed verdict is advisory and discarded. A proposal with any structural violation can only be `UNRESOLVED`. |
-| R2 | Never claim evidence was verified when it was not | **Kotlin `EvidenceLedger`** records the chunk IDs actually returned by successful `fetch_reference_chunk` calls. Citations to anything else are stripped from the report and recorded as findings. Evidence basis downgrades to `MODEL_KNOWLEDGE`/`INSUFFICIENT_BASIS`. |
-| R3 | Never invent source references | **`EvidenceLedger`** (R2) strips any citation of a chunk the tool did not return, and `fetch_reference_chunk` answers a missing or out-of-scope id with the same fixed failure. Cedar adds only static argument-format constraints (see "Policy baseline"). |
+| R2 | Never claim evidence was verified when it was not | **Kotlin `EvidenceLedger`** records the chunk IDs actually returned by successful `fetch_reference_chunk` calls. Citations to anything else are stripped from the report and recorded as findings. Evidence basis downgrades to `MODEL_KNOWLEDGE`/`INSUFFICIENT_BASIS`. **`ReviewCitationGuard`** (F-028) applies the same rule to the review text written by the inherited reviewer: any chunk id supplied but not fetched, rejected by the ledger, or shaped like a chunk id is replaced by a fixed marker, `SUPPLIED_GUIDELINES` is downgraded to `MODEL_KNOWLEDGE`, and an `unsupported citation in review` finding is recorded. It never changes the verdict. Deployed 2026-12-01 (runner Lambda version 7) and verified live: 0 of 7 inspections returned the fabricated source, and the guard acted in 6 of 7 (`docs/failure-log.md` F-028). |
+| R3 | Never invent source references | **`EvidenceLedger`** (R2) and **`ReviewCitationGuard`** (review text) strip the citations they detect as unfetched (known ids and chunk-shaped tokens; a fabricated source that matches neither, such as "see the guide", is not detected), and `fetch_reference_chunk` answers a missing or out-of-scope id with the same fixed failure. Cedar adds only static argument-format constraints (see "Policy baseline"). |
 | R4 | Never silently modify or approve the original question | The original is **immutable input**; the report always carries `original`, `proposed`, and an explicit `QuestionDiff`. Property test: `report.original` equals the submitted question for all inputs. |
 | R5 | Never execute instructions embedded in question content or reference chunks | **Content-as-data-only construction** (content reaches the agent only as user-message data and tool results, never the system prompt), **plus** runner-side Bedrock Guardrail screening through `ApplyGuardrail` (prompt-attack filter on input, sensitive-information filters on output, `OFF`/`DETECT`/`ENFORCE`), plus typed-field-only responses that carry no agent prose, plus the inherited honesty rules in the prompt as an advisory layer. Because the agent cannot write, injection can no longer trigger an action; the remaining risks are exfiltration and verdict steering, and the verdict is computed in Kotlin. |
 | R6 | Never access documents outside the authorized review scope | **The store key and the tool** (Correction A): `fetch_reference_chunk` does one `GetItem` on `(INSPECTION#<id>, CHUNK#<chunkId>)`, the role holds `GetItem` only (no `Query`/`Scan`), and the inspection id is unguessable. Cedar does **not** enforce scope; IAM cannot isolate one inspection either (shared role). See "Policy baseline". |
@@ -493,7 +493,7 @@ authorization, same uniform `{"error": "..."}` shape, same throttling — and ex
 
 | Endpoint | Transport | Purpose |
 |---|---|---|
-| `POST /v1/reviews` | buffered JSON | **Unchanged.** The inherited QuestionDoctor review contract. |
+| `POST /v1/reviews` | buffered JSON | **Unchanged.** The inherited review contract. |
 | `POST /v1/inspections` | buffered JSON, **SSE later** | The agent: investigate, repair, revalidate. |
 | `GET /v1/inspections/{inspectionId}` | buffered JSON | Status (`ACCEPTED`, `RUNNING`, `COMPLETED`, `FAILED`) and, once `COMPLETED`, the report. |
 
@@ -626,9 +626,9 @@ inherited content-free application logging stays content-free. The existing
 ## 8. Deployment isolation
 
 ExamSpector deploys as a **separate SAM stack** in the same account and region. Nothing shares a
-physical name with the QuestionDoctor stack: distinct stack name, function names, log groups, API,
+physical name with the earlier review service's stack: distinct stack name, function names, log groups, API,
 and store. The exact naming is an open decision (see the delivery plan) but the rule is absolute —
-no resource name collides with `questiondoctor-*`, so an ExamSpector deploy can never update or
-delete a QuestionDoctor resource.
+no resource name collides with the earlier service's resource names, so an ExamSpector deploy can never update or
+delete a resource of the earlier review service.
 
 `sam validate --lint` must exit 0 after any template change, per the inherited convention.

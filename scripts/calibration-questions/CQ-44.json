@@ -1,0 +1,32 @@
+{
+  "stem": "A company builds a customer-support application that calls foundation models in Amazon Bedrock. Under the AWS shared responsibility model, which task is the responsibility of the company?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Maintaining the physical security of the AWS data centers",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "Patching the servers that host the foundation models",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "Controlling which IAM users can invoke the models",
+      "isCorrect": true
+    },
+    {
+      "id": "d",
+      "text": "Securing the network hardware inside the AWS Regions",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified AI Practitioner",
+    "examCode": "AIF-C01",
+    "targetDifficulty": "FOUNDATIONAL",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; single-answer items have four options; multiple-response items end with '(Select TWO.)' and have five options; options are parallel in form and similar in length."
+  }
+}

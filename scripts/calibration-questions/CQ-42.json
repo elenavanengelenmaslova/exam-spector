@@ -1,0 +1,35 @@
+{
+  "stem": "A team hosts a large language model on an Amazon SageMaker real-time endpoint. The model's weights do not fit in the memory of one GPU, the instance has eight GPUs, latency must stay low, and the model must not be retrained or made smaller. Which approach lets the model serve from a single instance?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Amazon SageMaker with tensor parallelism across its GPUs",
+      "isCorrect": true,
+      "explanation": "Tensor parallelism splits each layer's weights across the GPUs of the instance, so a model larger than one GPU's memory can be served from that instance."
+    },
+    {
+      "id": "b",
+      "text": "Amazon SageMaker with endpoint auto scaling on more instances",
+      "isCorrect": false,
+      "explanation": "Adding instances adds copies of the model; each GPU still has to hold the whole model."
+    },
+    {
+      "id": "c",
+      "text": "Amazon SageMaker with serverless inference for the endpoint",
+      "isCorrect": false,
+      "explanation": "Serverless inference does not provide GPUs and has a small memory limit."
+    },
+    {
+      "id": "d",
+      "text": "Amazon SageMaker with data capture enabled on the endpoint",
+      "isCorrect": false,
+      "explanation": "Data capture records requests and responses; it does not change how much memory the model needs."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified AI Practitioner",
+    "examCode": "AIF-C01",
+    "targetDifficulty": "FOUNDATIONAL"
+  }
+}

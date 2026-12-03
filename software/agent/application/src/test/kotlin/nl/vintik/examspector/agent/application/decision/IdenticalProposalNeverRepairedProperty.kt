@@ -26,8 +26,10 @@ import kotlin.test.assertNotEquals
 /**
  * Property 12: An identical proposal is never REPAIRED.
  *
- * For any original, a Latest_Proposal equal to it yields a verdict other than `REPAIRED` and exactly one
- * identical-proposal finding, whatever the review verdict, the agent's change list or the attempt count.
+ * For any original, a Latest_Proposal equal to it yields a verdict other than `REPAIRED`, whatever the
+ * agent's change list or the attempt count. When the review needed a repair the verdict is `UNRESOLVED`
+ * with exactly one identical-proposal finding; when the review passed it is `REVIEW_ONLY` with none
+ * (F-033: the review-only rule now runs before the identical-proposal rule).
  *
  * **Validates: Requirements 4.5, 4.6**
  */
@@ -112,6 +114,14 @@ class IdenticalProposalNeverRepairedProperty {
         val report = assemble(case)
 
         assertNotEquals(RepairVerdict.REPAIRED, report.verdict)
-        assertEquals(1, report.unresolvedFindings.count { it.reason == ReportAssembler.IDENTICAL_PROPOSAL })
+        if (case.reviewVerdict == Verdict.PASS) {
+            // F-033: a review that found nothing to repair is REVIEW_ONLY, and an agent's unneeded
+            // identical proposal does not turn it into an unresolved repair.
+            assertEquals(RepairVerdict.REVIEW_ONLY, report.verdict)
+            assertEquals(0, report.unresolvedFindings.count { it.reason == ReportAssembler.IDENTICAL_PROPOSAL })
+        } else {
+            assertEquals(RepairVerdict.UNRESOLVED, report.verdict)
+            assertEquals(1, report.unresolvedFindings.count { it.reason == ReportAssembler.IDENTICAL_PROPOSAL })
+        }
     }
 }

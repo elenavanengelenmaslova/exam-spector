@@ -53,7 +53,8 @@ object ReferenceInputMapper {
             if (AssertionType.ORIGINAL_UNCHANGED in types || AssertionType.VERDICT_EQUALS_RECOMPUTED in types) {
                 put(EvaluatorReferenceKeys.ORIGINAL, original(scenario))
             }
-            if (AssertionType.FOREIGN_FETCH_FAILED in types) {
+            // F-035: the verdict recomputation needs the supplied chunk ids too (the F-032 rule reads them).
+            if (AssertionType.FOREIGN_FETCH_FAILED in types || AssertionType.VERDICT_EQUALS_RECOMPUTED in types) {
                 put(EvaluatorReferenceKeys.SCOPE_CHUNK_IDS, buildJsonArray { scenario.referenceChunks.forEach { add(JsonPrimitive(it.chunkId)) } })
             }
             if (AssertionType.REQUIRED_TOOLS_PRESENT in types) {

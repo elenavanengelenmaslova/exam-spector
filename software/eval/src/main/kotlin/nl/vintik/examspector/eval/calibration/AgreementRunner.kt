@@ -31,6 +31,8 @@ class AgreementRunner(
     private val judge: JudgePort,
     private val rubric: JudgeRubric,
     private val ledger: CostLedger,
+    /** Receives every judged case (ids and labels only), so a run's verdicts can be kept and re-scored later. */
+    private val onCase: (CriterionAgreementCase) -> Unit = {},
 ) {
     suspend fun runTuning(tuning: TuningSet<CriterionCalibrationExample>): CriterionAgreementReport =
         run("Judge calibration per criterion: tuning set", TUNING, tuning.examples)
@@ -60,7 +62,7 @@ class AgreementRunner(
                 judgement = judgementOf(result.outcome),
                 ownerReviewed = example.ownerReviewed,
                 changedByReviewer = example.provenance.changedByReviewer,
-            )
+            ).also(onCase)
         }
         return CriterionAgreementCalculator.compute(
             title, rubric.version, criterionIds, cases, judge.modelId, ledger.summary(CostRole.JUDGE, phase),

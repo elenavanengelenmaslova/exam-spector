@@ -25,8 +25,7 @@ question itself, the answer options, and the marked answer key. It always report
 
 The verdict then says how far the fix got. `REPAIRED` means the fix passed revalidation. `UNRESOLVED` means
 the suggested fix is still returned, together with what remains open. `REVIEW_ONLY` means nothing needed
-fixing. Tagline: find out what is wrong with an exam question, fix it, and
-prove the fix.
+fixing. Tagline: Catch flawed exam questions before your candidates do. Find what's wrong. Suggest a fix.
 
 **Who it is for.** Exam authors and content teams who repair draft questions before publishing,
 platforms that generate questions with AI and need an independent investigator and repairer, and
@@ -58,12 +57,12 @@ own closing message is not an input.
 **Suggest-only.** ExamSpector never approves, publishes or modifies anything. The agent has four
 read-only tools and no write tool. The caller decides, outside ExamSpector, whether to adopt a proposal.
 
-**What is inherited and what is new (H7).** ExamSpector is derived from QuestionDoctor, our earlier
+**What is inherited and what is new (H7).** ExamSpector is derived from our earlier
 published reviewer, under the same Apache License 2.0. The line between the two is kept explicit.
 
 | Component | Origin |
 |---|---|
-| Seven-dimension review (`ReviewQuestionUseCase`, review prompts, `AiReviewPort`, Bedrock adapter) | **Inherited** from QuestionDoctor, wrapped unchanged as the tool `review_question`. |
+| Seven-dimension review (`ReviewQuestionUseCase`, review prompts, `AiReviewPort`, Bedrock adapter) | **Inherited** from the earlier review service, wrapped unchanged as the tool `review_question`. |
 | `QuestionStructure` structural validation | **Inherited**, wrapped unchanged as the tool `validate_question_structure`. |
 | `POST /v1/reviews` | **Inherited**, same contract, still stateless. |
 | AgentCore Managed Harness, Gateway tool surface, Policy in AgentCore, `fetch_reference_chunk`, `revalidate_corrected_question`, repair model, Kotlin decision core, runner and inspection API, inspection store, Guardrail screening, evaluation suite | **New** in ExamSpector. |

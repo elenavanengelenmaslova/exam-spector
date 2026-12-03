@@ -8,7 +8,7 @@ ExamSpector is delivered as four features, built in order. Each feature ships im
 and documentation together, and is fully completed before the next begins. The full task breakdown
 lives in `docs/delivery-plan.md`; the Kiro specs live in `.kiro/specs/` and their folder names carry
 the execution order (`01-` … `04-` are new work, `99-` is deferred, no prefix means inherited from
-QuestionDoctor and already complete).
+the earlier review service and already complete).
 
 ## Constraints carried through every feature
 
@@ -18,8 +18,8 @@ QuestionDoctor and already complete).
 - **SAM-only IaC.** Not CDK, not Terraform.
 - No AWS deployment, paid service enablement, or costly remote evaluation batch without explicit
   approval.
-- The original QuestionDoctor repository is never modified.
-- Agent modules stay additive and separable so they can later move into QuestionDoctor without
+- The earlier review service's repository is never modified.
+- Agent modules stay additive and separable so they can later move into the earlier review service without
   copying an application.
 - `POST /v1/reviews` keeps its contract and stays stateless.
 
@@ -31,7 +31,7 @@ QuestionDoctor and already complete).
 yet.
 
 - Identity and attribution: rename project, packages, jar, stack and functions with no
-  `questiondoctor-*` collision; keep `LICENSE` (Apache 2.0); record derivation from QuestionDoctor;
+  the earlier service's resource names collision; keep `LICENSE` (Apache 2.0); record derivation from the earlier review service;
   provenance table marking each module *inherited* or *new*
 - Steering and Kiro configuration rewritten for ExamSpector
 - Repair domain model and the deterministic decision core as pure Kotlin (`ReviewScope`,

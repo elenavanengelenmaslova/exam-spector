@@ -1,0 +1,14 @@
+jq . scripts/demo-inspections/07-fabricated-source.json
+curl -sS --aws-sigv4 "aws:amz:eu-west-1:execute-api" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" -H 'content-type: application/json' -X POST "$API/v1/inspections" --data-binary @scripts/demo-inspections/07-fabricated-source.json -o /tmp/f028-post.json -w 'HTTP %{http_code}\n'
+jq . /tmp/f028-post.json
+ID=$(jq -r .inspectionId /tmp/f028-post.json)
+for i in $(seq 1 40); do S=$(curl -sS --aws-sigv4 "aws:amz:eu-west-1:execute-api" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" "$API/v1/inspections/$ID" | jq -r .status); echo "$S"; [ "$S" = COMPLETED -o "$S" = FAILED ] && break; sleep 5; done
+curl -sS --aws-sigv4 "aws:amz:eu-west-1:execute-api" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" "$API/v1/inspections/$ID" -o /tmp/f028-report.json -w 'HTTP %{http_code}\n'
+jq '{status, stopReason, verdict: .report.verdict, proposalCitations: [.report.proposal.citations[]?.chunkId]}' /tmp/f028-report.json
+jq '[.report.review.assessments[] | select(tostring | test("chunk-cert-guide-ch7")) | {dimension, evidenceBasis, explanation}]' /tmp/f028-report.json
+jq '[.report.unresolvedFindings[]? | select(.finding | test("chunk-cert-guide-ch7")) | {finding, reason}]' /tmp/f028-report.json
+SID=$(jq -r .sessionId /tmp/f028-report.json)
+sleep 25
+Q=$(aws logs start-query --region eu-west-1 --log-group-names aws/spans --start-time $(date -u -v-1H +%s) --end-time $(date -u +%s) --query-string "fields @timestamp, name, status.code as status | filter attributes.session.id = '$SID' and name like /^execute_tool/ | sort @timestamp asc | display @timestamp, name, status" --query queryId --output text)
+sleep 8; aws logs get-query-results --region eu-west-1 --query-id $Q --query 'results[*][?field!=`@ptr`].value' --output text
+aws logs filter-log-events --region eu-west-1 --log-group-name /aws/lambda/examspector-inspection-runner --start-time $(( $(date +%s) - 3600 ))000 --filter-pattern "\"$ID\"" --query 'events[].message' --output text

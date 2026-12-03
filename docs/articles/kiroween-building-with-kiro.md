@@ -8,10 +8,10 @@
 > 1. ExamSpector (this repository, with a plain demo frontend) is submitted first to the *Agents, your
 >    rules: Bedrock Managed Agents build* hackathon. That write-up is
 >    `docs/articles/building-examspector-managed-agent.md`.
-> 2. Afterwards the whole application is copied into QuestionDoctor (`../question-doctor`), where the
+> 2. Afterwards the whole application is copied into the earlier review service, where the
 >    themed "costume" frontend variants are added for the Kiroween **Costume Contest** category.
->    QuestionDoctor's own Kiro setup notes (powers, Agent Toolkit, Memory) live in
->    `../question-doctor/docs/articles/implementation-notes.md` and are summarised, not repeated, here.
+>    The earlier review service's own Kiro setup notes (powers, Agent Toolkit, Memory) live in
+>    the earlier service's own notes and are summarised, not repeated, here.
 >
 > **Honesty rule.** Describe only Kiro usage that happened. Do not claim a hook caught a bug, a spec
 > drove a task, or a scan found an issue until it did. Never invent cost or performance numbers.
@@ -20,7 +20,7 @@
 
 ExamSpector is a Kotlin/AWS managed agent on the **Amazon Bedrock AgentCore Managed Harness** that
 investigates, repairs and revalidates multiple-choice exam questions under enforced rules. It is
-derived from QuestionDoctor (Apache 2.0): the inherited seven-dimension reviewer became the agent's first
+derived from an earlier review service by the same author (Apache 2.0): the inherited seven-dimension reviewer became the agent's first
 tool. It is deployed in eu-west-1 (stack `exam-spector`) and has run end to end.
 
 ## 2. Spec-driven development
@@ -34,7 +34,7 @@ prefixes carry the execution order.
 | `02-investigative-review-and-repair` | Investigation, repair, revalidation, guardrail screening, async API | 14 / 14 |
 | `03-testing-and-evaluations` | Six evaluation pillars on AgentCore Evaluations, code-based evaluators | 15 / 16 |
 | `04-deployment-docs-and-demo` | Deploy, adversarial suite live, documentation, publication | 0 / 7 |
-| `05-scenario-runner-and-demo` | Scenario runner and demo | 1 / 15 |
+| `05-scenario-runner-and-demo` | Scenario runner and demo (dropped and removed 2026-12-01: the wrapper-script approach looked generated; demos are now pasted commands, see the `transparent-demo` skill) | 1 / 15 |
 | `99-deferred-response-streaming-sse` | SSE streaming, deliberately deferred | 0 / 5 |
 
 _Counts are top-level checklist items in each `tasks.md`, read 2026-11-26._
@@ -112,7 +112,7 @@ was respected, not worked around; the user ran the command where it was legitima
   permitted them.
 - On 2026-11-25 the guard blocked recording a terminal session after loading AWS credentials into
   environment variables, because the recording could capture them. The raw-API demo
-  (`scripts/demo-raw.sh`) was then designed so credentials are loaded outside the recording and the
+  (`scripts/demo-raw.sh`, since removed; it stays in git history) was then designed so credentials are loaded outside the recording and the
   printed commands show variable names only.
 
 An honest counter-example from the same session: an earlier manual command used shell tracing

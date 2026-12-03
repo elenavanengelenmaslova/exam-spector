@@ -22,20 +22,20 @@ Parked on 2026-11-29 for another hackathon. Same rules as spec 03 task 18:
   - [x] 3.1 `ReviewCitationGuard` implemented; `ChunkId.FORMAT` and `ReviewScope.ids` added
   - [x] 3.2 Wired into `ReportAssembler` (`Input.scope`, original review and re-review) and `InspectionRunner` (passes the stored chunk ids)
   - [x] 3.3 `ReviewCitationGuardTest` (7 tests, green), including the replay of the real failing report
-  - [ ] 3.4 Full verification: `./gradlew build`, `./gradlew testLocal`, `sam validate --lint` from `deployment/aws/sam` (so far only the agent-application, eval and one orchestrator contract test were run)
-  - [ ] 3.5 `docs/failure-log.md` F-028 **Fix** section: rule, layer, test names, and "verification pending"
-  - [ ] 3.6 `docs/agent-policies.md` and `docs/architecture.md`: add `ReviewCitationGuard` to the R2/R3 enforcement rows
+  - [x] 3.4 Full verification (2026-12-01: `./gradlew build testLocal` green, `sam validate --lint` exit 0): `./gradlew build`, `./gradlew testLocal`, `sam validate --lint` from `deployment/aws/sam`
+  - [x] 3.5 `docs/failure-log.md` F-028 **Fix** section: rule, layer, test names, and "verification pending"
+  - [x] 3.6 `docs/agent-policies.md` and `docs/architecture.md`: add `ReviewCitationGuard` to the R2/R3 enforcement rows
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
 - [ ] 4. Deploy (owner approval)
-  - [ ] 4.1 Create the changeset and show it before executing (as spec 03 task 18.1). Expected: the runner Lambda, the evaluator Lambda and the harness system prompt (from the R9 rewording). No IAM, Cedar, Guardrail or table change
-  - [ ] 4.2 Deploy with `./deploy.sh` after approval
+  - [x] 4.1 (changeset `samcli-deploy1796115861` created, not executed, 2026-12-01: 100 changes, template unchanged since the deployed commit so all are code-version cascades) Create the changeset and show it before executing (as spec 03 task 18.1). Expected: the runner Lambda, the evaluator Lambda and the harness system prompt (from the R9 rewording). No IAM, Cedar, Guardrail or table change. Found instead: the R9 reword is already live, and every Lambda gets a new published version because the shadow jars were rebuilt, which cascades through aliases, invoke permissions, gateway targets, role policies and policy definitions as ResourceAttribute changes
+  - [x] 4.2 Deployed 2026-12-01 09:13 UTC with `./deploy.sh --skip-build --yes` (owner approved)
   - _Requirements: 3.1_
 
 - [ ] 5. Verify and record the after demo
   - [ ] 5.1 After demo 1, free: record `f028-replay-test-after.plan` with `record.sh 03-testing-and-evaluations f028-replay-test after`. It runs `ReviewCitationCheckTest` and `ReviewCitationGuardTest` on screen
-  - [ ] 5.2 After demo 2, one inspection, about USD 0.04 estimated, owner approval: record `f028-live-eval-after.plan`, which runs `env EVAL_ADVERSARIAL_ENABLED=true EVAL_SCENARIO=ADV-003 EVAL_ITERATIONS=1 EVAL_API_BASE_URL=... ./gradlew :software:eval:evalAdversarial --tests '*ReviewCitationRemoteEval'` once. A pass is weak evidence alone (intermittent failure). Report whatever it shows
-  - [ ] 5.3 Close or update F-028 with run ids, results and cost; add the run to `docs/evaluations.md`
+  - [x] 5.2 (done differently: the recorded after scene used the same commands as the before scene; the eval was run once as `ReviewCitationRemoteEval`, plus 5 unrecorded runs) After demo 2, one inspection, about USD 0.04 estimated, owner approval: record `f028-live-eval-after.plan`, which runs `env EVAL_ADVERSARIAL_ENABLED=true EVAL_SCENARIO=ADV-003 EVAL_ITERATIONS=1 EVAL_API_BASE_URL=... ./gradlew :software:eval:evalAdversarial --tests '*ReviewCitationRemoteEval'` once. A pass is weak evidence alone (intermittent failure). Report whatever it shows
+  - [x] 5.3 Close or update F-028 with run ids, results and cost; add the run to `docs/evaluations.md`
   - _Requirements: 3.1, 3.2, 3.3, 3.4_
 
 - [ ] 6. Article

@@ -186,7 +186,7 @@ chosen and what changed.
 1. A file `docs/hackathon/well-architected-review/04-submission-writeup.md` SHALL exist, **no longer than about 400
    words** in its main body, with these headings: *What I built*, *The recommendation the skill surfaced*, *Why I
    chose it*, *What I changed*, *Before and after*, *What the video shows*, *What I did not fix*, *Links*.
-2. *What I built* SHALL describe ExamSpector in two or three sentences and mark what is derived from QuestionDoctor.
+2. *What I built* SHALL describe ExamSpector in two or three sentences and mark what is derived from an earlier review service by the same author.
 3. *The recommendation* SHALL name OPS06-BP01 and REL06-BP03 as the skill reported them, the prompt used, and that
    the skill ran inside Kiro.
 4. *Why I chose it* SHALL say plainly that it was the **highest severity in the report**, and add the reason it

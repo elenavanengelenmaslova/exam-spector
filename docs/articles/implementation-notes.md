@@ -8,8 +8,8 @@ store secrets here.
 Status of everything below: **nothing is deployed.** Every claim is about code, templates and local
 tests, or is explicitly marked unverified.
 
-The inherited QuestionDoctor Stage-1 notes are preserved unchanged in
-`docs/articles/archive/questiondoctor-implementation-notes.md` (see the appendix at the end).
+The inherited Stage-1 notes are preserved unchanged in
+the earlier service's notes (not included in this repository).
 
 ## 1. Decisions and trade-offs
 
@@ -52,7 +52,7 @@ The inherited QuestionDoctor Stage-1 notes are preserved unchanged in
 
 - **Decisions taken for Feature 2.** (a) **Suggest-only.** `publish_repair_proposal`, `request_repair_approval`,
   the approval route, `AWAITING_APPROVAL` and `ApprovalGate` are removed in Feature 2: there is no real
-  protected action until a QuestionDoctor/Examspresso integration exists, so the agent has four read-only
+  protected action until a integration with a question generator exists, so the agent has four read-only
   tools and the caller decides outside ExamSpector. (b) **No Dogwood temporal policies.** `InvokeHarness`
   cannot send a policy session id, so session-scoped temporal policies cannot work; plain Cedar
   default-deny remains and the Kotlin `RepairBudget` is the only retry control. (c) **Models.** Agent Nova
@@ -262,7 +262,7 @@ x3, details in `docs/evaluations.md`):
 - Verdict `UNRESOLVED` 3 of 3 (expected `REPAIRED`), attempts 1, stop reason `END_TURN`, no failed or denied call.
 - Agent (new: the harness loop), measured from the root `invoke_agent` span: 15,327 / 1,344, 15,050 / 1,159 and
   12,701 / 1,001 tokens in / out; harness latency 29,865 / 15,859 / 14,184 ms; 5 / 5 / 4 chat turns.
-- Review tools (inherited QuestionDoctor reviewer behind `review_question` and `revalidate_corrected_question`),
+- Review tools (inherited reviewer behind `review_question` and `revalidate_corrected_question`),
   measured from the adapter log lines: about 23,600 / 2,800 tokens per inspection in 20 Bedrock calls, 49% of it
   the rejected first attempts of F-009.
 - Model cost per inspection USD 0.041 to 0.044 (mean 0.043): tokens measured, price **estimated** at USD 0.80 /
@@ -294,14 +294,14 @@ Trade-off made visible by this run (F-018, open, owner decision):
 - Kiro real-project lessons: https://builder.aws.com/content/3K6miOMYmYwrUz4TudaPcMOtqKs/kiro-in-a-real-project-things-i-wish-i-knew-before-i-started
 - Testing AI apps / evals and judge calibration: https://builder.aws.com/content/3KfiN7tGSyq1cAznvcG1d8Hhg3t/testing-production-ai-applications-on-aws
 
-## Appendix — Inherited from QuestionDoctor
+## Appendix — Inherited from the earlier review service
 
 The full Stage-1 notes (Bedrock direct invocation decision, seven dimensions, evidence basis, structural
 validation, SDK pin at 1.6.92, Koin wiring, prompt rendering, powers and toolkit setup, Security Agent
 cost gating) are kept verbatim in
-[`docs/articles/archive/questiondoctor-implementation-notes.md`](archive/questiondoctor-implementation-notes.md).
+the earlier service's implementation notes (not included in this repository).
 They describe the inherited reviewer and its setup, not new ExamSpector functionality. Some of them are
-superseded here: QuestionDoctor's "Direct Bedrock, not AgentCore" decision applied to Stage 1 only, and the
+superseded here: the earlier review service's "Direct Bedrock, not AgentCore" decision applied to Stage 1 only, and the
 SDK pin has moved to 1.9.38.
 
 ## Deploy record: spec 03 task 18.1 (2026-11-28)

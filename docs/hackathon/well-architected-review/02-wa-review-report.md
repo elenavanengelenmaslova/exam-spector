@@ -23,7 +23,7 @@
 
 ## Executive Summary
 - **Date**: 2026-11-29
-- **Workload**: ExamSpector (Kotlin/JVM managed agent on Amazon Bedrock AgentCore Harness; derived from QuestionDoctor)
+- **Workload**: ExamSpector (Kotlin/JVM managed agent on Amazon Bedrock AgentCore Harness; derived from an earlier review service by the same author)
 - **Business Criticality**: Standard (hackathon-stage, suggest-only tool, ephemeral data with 24 h TTL; single Region accepted)
 - **Lens Applied**: General (no lens applied; a Generative AI lens was not part of this run)
 - **Packages Analyzed**: `deployment/aws/sam/template.yaml` (2,719 lines), `software/**` (main and test), `scripts/`, `docs/`, `.kiro/` steering, hooks and skills, `build.gradle.kts`, `deploy.sh`

@@ -34,7 +34,7 @@ The `cd ~/Kiro/exam-spector` line at the start of the after scene is a harmless 
 - A deny-only fault policy, `examspector-demo-fault` (`scripts/wa-demo/deny-harness.json`), was attached to the runner
   role so inspections fail with no model call.
 - `./deploy.sh` ran between the scenes (not shown).
-- The fault was removed afterwards.
+- The fault was **not** removed afterwards, despite what this line said until 2026-12-01. The policy `examspector-demo-fault` stayed attached to the runner role until the owner deleted it on 2026-12-01, after it made a fresh stress-test run fail on every inspection (F-031 in `docs/failure-log.md`).
 
 ## What the video does not show
 

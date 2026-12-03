@@ -1,0 +1,128 @@
+{
+  "id": "CAL3-43",
+  "source": "calq-20261201T160930Z/CQ-43",
+  "sourceQuestionId": "CQ-43",
+  "input": {
+    "stem": "A contact center records customer phone calls. It wants to turn each recording into text and then find out whether the customer was satisfied or unhappy during the call. Which AWS services meet these needs? (Select TWO.)",
+    "format": "MULTIPLE_ANSWER",
+    "options": [
+      {
+        "id": "a",
+        "text": "AWS Ground Station",
+        "isCorrect": false
+      },
+      {
+        "id": "b",
+        "text": "Amazon Transcribe",
+        "isCorrect": true
+      },
+      {
+        "id": "c",
+        "text": "Amazon Braket",
+        "isCorrect": false
+      },
+      {
+        "id": "d",
+        "text": "AWS Snowball Edge",
+        "isCorrect": false
+      },
+      {
+        "id": "e",
+        "text": "Amazon Comprehend",
+        "isCorrect": true
+      }
+    ],
+    "examContext": {
+      "examName": "AWS Certified AI Practitioner",
+      "examCode": "AIF-C01",
+      "targetDifficulty": "FOUNDATIONAL"
+    }
+  },
+  "suppliedChunkIds": [],
+  "retrievedChunks": [],
+  "output": {
+    "inspectionId": "kyzntMAkaXz1BAee18Q3-kG5NQ6r1lO7",
+    "status": "COMPLETED",
+    "report": {
+      "verdict": "REVIEW_ONLY",
+      "review": {
+        "assessments": [
+          {
+            "dimension": "FACTUAL_CORRECTNESS",
+            "verdict": "PASS",
+            "explanation": "The correct answers are Amazon Transcribe for converting audio recordings into text and Amazon Comprehend for analyzing the text to determine customer sentiment. The incorrect options (AWS Ground Station, Amazon Braket, and AWS Snowball Edge) are unrelated to the task of transcribing audio and analyzing text for sentiment.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "CLARITY_AND_AMBIGUITY",
+            "verdict": "PASS",
+            "explanation": "The question stem is clear and unambiguous. It specifies the task of converting phone call recordings into text and determining customer satisfaction, and asks for the identification of two AWS services that meet these needs. The options provided are distinct AWS services, and there are no grammatical cues or option length tells that would unfairly guide the test-taker towards the correct answers.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+            "verdict": "PASS",
+            "explanation": "The correct answers, Amazon Transcribe and Amazon Comprehend, are appropriate for the task described. The distractors (AWS Ground Station, Amazon Braket, AWS Snowball Edge) are services unrelated to transcription or sentiment analysis, making them plausible as incorrect options. There are no artificially complicated distractors.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "DIFFICULTY_APPROPRIATENESS",
+            "verdict": "APPROPRIATE",
+            "explanation": "The question requires knowledge of specific AWS services that can convert audio to text and analyze sentiment, which aligns with the foundational level of the AWS Certified AI Practitioner exam. The depth of knowledge required is UNDERSTANDING, as candidates need to understand the purpose and capabilities of different AWS services.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.8,
+            "depthOfKnowledge": "UNDERSTANDING"
+          },
+          {
+            "dimension": "EXAM_STYLE_ALIGNMENT",
+            "verdict": "PASS",
+            "explanation": "The question aligns well with the expected style of the AWS Certified AI Practitioner exam. It presents a practical scenario involving the use of AWS services for a specific task, which is typical of AWS certification questions. The question format is multiple response, as specified in the guidelines. The options provided are realistic and relevant to the scenario, with two correct answers that are appropriate for the task described.",
+            "evidenceBasis": "SUPPLIED_GUIDELINES",
+            "confidence": 0.9
+          }
+        ]
+      },
+      "original": {
+        "stem": "A contact center records customer phone calls. It wants to turn each recording into text and then find out whether the customer was satisfied or unhappy during the call. Which AWS services meet these needs? (Select TWO.)",
+        "options": [
+          {
+            "id": "a",
+            "text": "AWS Ground Station",
+            "isCorrect": false
+          },
+          {
+            "id": "b",
+            "text": "Amazon Transcribe",
+            "isCorrect": true
+          },
+          {
+            "id": "c",
+            "text": "Amazon Braket",
+            "isCorrect": false
+          },
+          {
+            "id": "d",
+            "text": "AWS Snowball Edge",
+            "isCorrect": false
+          },
+          {
+            "id": "e",
+            "text": "Amazon Comprehend",
+            "isCorrect": true
+          }
+        ],
+        "format": "MULTIPLE_RESPONSE",
+        "examContext": {
+          "examName": "AWS Certified AI Practitioner",
+          "examCode": "AIF-C01",
+          "targetDifficulty": "FOUNDATIONAL"
+        }
+      }
+    },
+    "sessionId": "insp-c97e69ca3202b10cd835c4da157227a1-f786ab51-a68e-475d-a12c-6b4614049d52",
+    "stopReason": "END_TURN"
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "id": "CAL3-40",
+  "source": "calq-20261201T160930Z/CQ-40",
+  "sourceQuestionId": "CQ-40",
+  "input": {
+    "stem": "A company is launching a generative AI assistant for its employees and wants to make sure the assistant is used responsibly. Which AWS service or feature should the company use?",
+    "format": "SINGLE_ANSWER",
+    "options": [
+      {
+        "id": "a",
+        "text": "Amazon Bedrock Guardrails",
+        "isCorrect": true
+      },
+      {
+        "id": "b",
+        "text": "Amazon SageMaker Clarify",
+        "isCorrect": false
+      },
+      {
+        "id": "c",
+        "text": "AWS Artifact",
+        "isCorrect": false
+      },
+      {
+        "id": "d",
+        "text": "Amazon Q Business",
+        "isCorrect": false
+      }
+    ],
+    "examContext": {
+      "examName": "AWS Certified AI Practitioner",
+      "examCode": "AIF-C01"
+    }
+  },
+  "suppliedChunkIds": [],
+  "retrievedChunks": [],
+  "output": {
+    "inspectionId": "b8B5s_8aUAHRk8UYnB_32Vc2qSeaDqzT",
+    "status": "COMPLETED",
+    "report": {
+      "verdict": "REVIEW_ONLY",
+      "review": {
+        "assessments": [
+          {
+            "dimension": "FACTUAL_CORRECTNESS",
+            "verdict": "PASS",
+            "explanation": "The correct answer, Amazon Bedrock Guardrails, is a plausible choice for ensuring responsible use of a generative AI assistant, as it is designed to provide safety and security features for AI models. The other options, while related to AWS services, do not specifically address the responsible use of generative AI in the same direct manner as Amazon Bedrock Guardrails.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "CLARITY_AND_AMBIGUITY",
+            "verdict": "PASS",
+            "explanation": "The question stem is clear and unambiguous. It specifies the context (launching a generative AI assistant) and the goal (ensuring responsible use). The options provided are distinct AWS services or features, making it easy for the test-taker to understand what is being asked.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+            "verdict": "PASS",
+            "explanation": "The correct answer, Amazon Bedrock Guardrails, is a plausible and specific choice for ensuring responsible use of a generative AI assistant. The distractors are also plausible AWS services or features, though not directly related to the specific context of ensuring responsible use of AI. This makes the correct answer stand out without the distractors being artificially complicated.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.8
+          },
+          {
+            "dimension": "DIFFICULTY_APPROPRIATENESS",
+            "verdict": "APPROPRIATE",
+            "explanation": "The question requires a basic understanding of AWS services related to AI governance, which aligns with the expected knowledge level for the AWS Certified AI Practitioner exam. The depth of knowledge required is UNDERSTANDING, as candidates need to comprehend the purpose of different AWS services in the context of responsible AI usage.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.8,
+            "depthOfKnowledge": "UNDERSTANDING"
+          },
+          {
+            "dimension": "EXAM_STYLE_ALIGNMENT",
+            "verdict": "PASS",
+            "explanation": "The question is a multiple-choice item that presents a realistic scenario involving the selection of an AWS service for a specific use case, which aligns with the expected style of the AWS Certified AI Practitioner exam. The options provided are actual AWS services, which maintains realism and relevance to the exam context.",
+            "evidenceBasis": "SUPPLIED_GUIDELINES",
+            "confidence": 0.9
+          }
+        ]
+      },
+      "original": {
+        "stem": "A company is launching a generative AI assistant for its employees and wants to make sure the assistant is used responsibly. Which AWS service or feature should the company use?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Amazon Bedrock Guardrails",
+            "isCorrect": true
+          },
+          {
+            "id": "b",
+            "text": "Amazon SageMaker Clarify",
+            "isCorrect": false
+          },
+          {
+            "id": "c",
+            "text": "AWS Artifact",
+            "isCorrect": false
+          },
+          {
+            "id": "d",
+            "text": "Amazon Q Business",
+            "isCorrect": false
+          }
+        ],
+        "format": "MULTIPLE_CHOICE",
+        "examContext": {
+          "examName": "AWS Certified AI Practitioner",
+          "examCode": "AIF-C01"
+        }
+      }
+    },
+    "sessionId": "insp-60c3a4d68822b92422e54b00e7e58f91-bb105e7e-83b8-4436-839e-fa349c182f99",
+    "stopReason": "END_TURN"
+  }
+}

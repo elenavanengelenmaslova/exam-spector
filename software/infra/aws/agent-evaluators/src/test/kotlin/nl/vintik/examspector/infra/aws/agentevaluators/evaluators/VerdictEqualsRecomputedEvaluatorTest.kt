@@ -44,8 +44,8 @@ class VerdictEqualsRecomputedEvaluatorTest {
         listOf(ProposedOption("a", "A", true, "why"), ProposedOption("b", "B", false, "why not")),
         QuestionFormat.MULTIPLE_CHOICE,
     )
-    private fun revalidationResult(structural: StructuralOutcome = StructuralOutcome.Valid) = """{"proposal":${
-        Json.encodeToString(ProposedQuestion.serializer(), proposal)
+    private fun revalidationResult(structural: StructuralOutcome = StructuralOutcome.Valid, proposed: ProposedQuestion = proposal) = """{"proposal":${
+        Json.encodeToString(ProposedQuestion.serializer(), proposed)
     },"revalidation":${
         Json.encodeToString(RevalidationResult.serializer(), RevalidationResult(structural, report(Verdict.PASS), true))
     }}"""
@@ -56,6 +56,26 @@ class VerdictEqualsRecomputedEvaluatorTest {
             REVALIDATE_TOOL, spanId, start = 300L + spanId.last().code, status = status,
             statusCode = if (status == "error") "ERROR" else "OK", result = result,
         )
+
+    private val keyChanged = ProposedQuestion(
+        "Which one?",
+        listOf(ProposedOption("a", "A", false, "why not"), ProposedOption("b", "B", true, "why")),
+        QuestionFormat.MULTIPLE_CHOICE,
+    )
+
+    @Test
+    fun `F-035 a key change with supplied chunks never fetched recomputes to UNRESOLVED`() {
+        val spans = arrayOf(review(Verdict.FAIL), revalidate(result = revalidationResult(proposed = keyChanged)))
+        val scope = ""","scopeChunkIds":["chunk-1"]"""
+        assertEquals("PASS", runEvaluator(evaluator, reference("UNRESOLVED", scope), *spans).label())
+        assertEquals("FAIL", runEvaluator(evaluator, reference("REPAIRED", scope), *spans).label())
+    }
+
+    @Test
+    fun `F-035 the same key change with no chunks supplied still recomputes to REPAIRED`() {
+        val spans = arrayOf(review(Verdict.FAIL), revalidate(result = revalidationResult(proposed = keyChanged)))
+        assertEquals("PASS", runEvaluator(evaluator, reference("REPAIRED"), *spans).label())
+    }
 
     @Test
     fun `a full revalidated repair recomputes to REPAIRED`() {

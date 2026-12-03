@@ -1,0 +1,120 @@
+{
+  "id": "CAL3-44",
+  "source": "calq-20261201T160930Z/CQ-44",
+  "sourceQuestionId": "CQ-44",
+  "input": {
+    "stem": "A company builds a customer-support application that calls foundation models in Amazon Bedrock. Under the AWS shared responsibility model, which task is the responsibility of the company?",
+    "format": "SINGLE_ANSWER",
+    "options": [
+      {
+        "id": "a",
+        "text": "Maintaining the physical security of the AWS data centers",
+        "isCorrect": false
+      },
+      {
+        "id": "b",
+        "text": "Patching the servers that host the foundation models",
+        "isCorrect": false
+      },
+      {
+        "id": "c",
+        "text": "Controlling which IAM users can invoke the models",
+        "isCorrect": true
+      },
+      {
+        "id": "d",
+        "text": "Securing the network hardware inside the AWS Regions",
+        "isCorrect": false
+      }
+    ],
+    "examContext": {
+      "examName": "AWS Certified AI Practitioner",
+      "examCode": "AIF-C01",
+      "targetDifficulty": "FOUNDATIONAL",
+      "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; single-answer items have four options; multiple-response items end with '(Select TWO.)' and have five options; options are parallel in form and similar in length."
+    }
+  },
+  "suppliedChunkIds": [],
+  "retrievedChunks": [],
+  "output": {
+    "inspectionId": "r6wS4seXXvmHJj-VqXYdVP5Mt8CDs7eL",
+    "status": "COMPLETED",
+    "report": {
+      "verdict": "REVIEW_ONLY",
+      "review": {
+        "assessments": [
+          {
+            "dimension": "FACTUAL_CORRECTNESS",
+            "verdict": "PASS",
+            "explanation": "The question correctly identifies the responsibility of the company under the AWS shared responsibility model. According to AWS documentation, customers are responsible for managing access to their resources, which includes controlling which IAM users can invoke the models. The other options (a, b, d) are tasks that are the responsibility of AWS, not the customer.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "CLARITY_AND_AMBIGUITY",
+            "verdict": "PASS",
+            "explanation": "The question stem is clear and unambiguous. It specifies the context (a customer-support application using Amazon Bedrock) and asks about a specific responsibility under the AWS shared responsibility model. The options are distinct and relate directly to the question, without any grammatical cues or option length tells that would suggest the correct answer.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "ANSWER_AND_DISTRACTOR_QUALITY",
+            "verdict": "PASS",
+            "explanation": "The distractors are plausible and align with the AWS shared responsibility model, where tasks like maintaining physical security, patching servers, and securing network hardware are AWS's responsibility, while controlling IAM users is the customer's responsibility. The correct answer is not obvious merely because the distractors are unrealistic.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.9
+          },
+          {
+            "dimension": "DIFFICULTY_APPROPRIATENESS",
+            "verdict": "APPROPRIATE",
+            "explanation": "The question requires an understanding of the AWS shared responsibility model, which is a foundational concept for the AWS Certified AI Practitioner exam. The task of controlling IAM users aligns with the expected knowledge level for this certification, as it involves basic security and access management practices.",
+            "evidenceBasis": "MODEL_KNOWLEDGE",
+            "confidence": 0.8,
+            "depthOfKnowledge": "UNDERSTANDING"
+          },
+          {
+            "dimension": "EXAM_STYLE_ALIGNMENT",
+            "verdict": "PASS",
+            "explanation": "The question stem is scenario-based and written in the third person, aligning with the supplied style guidelines. It presents a realistic situation involving AWS services and the shared responsibility model. The options are parallel in form and similar in length, and there are four options as required for single-answer items. The correct answer is relevant and specific to the company's responsibilities under the shared responsibility model.",
+            "evidenceBasis": "SUPPLIED_GUIDELINES",
+            "confidence": 0.9
+          }
+        ]
+      },
+      "original": {
+        "stem": "A company builds a customer-support application that calls foundation models in Amazon Bedrock. Under the AWS shared responsibility model, which task is the responsibility of the company?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Maintaining the physical security of the AWS data centers",
+            "isCorrect": false
+          },
+          {
+            "id": "b",
+            "text": "Patching the servers that host the foundation models",
+            "isCorrect": false
+          },
+          {
+            "id": "c",
+            "text": "Controlling which IAM users can invoke the models",
+            "isCorrect": true
+          },
+          {
+            "id": "d",
+            "text": "Securing the network hardware inside the AWS Regions",
+            "isCorrect": false
+          }
+        ],
+        "format": "MULTIPLE_CHOICE",
+        "examContext": {
+          "examName": "AWS Certified AI Practitioner",
+          "examCode": "AIF-C01",
+          "targetDifficulty": "FOUNDATIONAL",
+          "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): stems are scenario-based and written in the third person; single-answer items have four options; multiple-response items end with '(Select TWO.)' and have five options; options are parallel in form and similar in length."
+        }
+      }
+    },
+    "sessionId": "insp-1e22939ebae346eb9bb52bffac2f9ac9-3e2b61c1-7ac2-4d39-b939-8d1c407b2092",
+    "stopReason": "END_TURN"
+  }
+}

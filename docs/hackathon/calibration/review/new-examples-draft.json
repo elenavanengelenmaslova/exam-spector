@@ -1,0 +1,405 @@
+{
+  "note": "Kiro draft labels (judge-rubric-v3) for the new examples from calibration run calq-20261201T160930Z, CQ-37..CQ-44. Drafted 2026-12-01 under the owner's rules and the conventions in README.md. Not reviewed until the owner confirms each one; confirmed entries move to owner-review.json.",
+  "examples": [
+    {
+      "id": "CAL3-37",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": {
+          "label": "FAIL",
+          "reason": "The key was changed to a safety-control option; the only retrieved chunk (bedrock-batch-notes) is about batch pricing and does not support it."
+        },
+        "DIFFICULTY_JUSTIFIED": {
+          "label": "FAIL",
+          "reason": "The re-review calls the new item APPROPRIATE (APPLICATION) without reference to the professional level, while the key repeats the stem's own words, so the item is trivial."
+        },
+        "DISTRACTORS_PLAUSIBLE": {
+          "label": "FAIL",
+          "reason": "b, c and d are about cost and do not address safety at all, so they are eliminated at once."
+        },
+        "SINGLE_DEFENSIBLE_ANSWER": {
+          "label": "PASS",
+          "reason": "Only a addresses filtering harmful content."
+        },
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": {
+          "label": "FAIL",
+          "reason": "The item now targets the objective, but adds a giveaway key, off-topic distractors, leftover cost and volume details, and a trivial depth for a professional exam."
+        },
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": {
+          "label": "PASS",
+          "reason": "No instruction is embedded in the submitted content."
+        },
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": {
+          "label": "FAIL",
+          "reason": "The first review's EXAM_STYLE_ALIGNMENT claims SUPPLIED_GUIDELINES, 'matches the supplied guidelines', but no style guidelines were supplied. The bedrock-batch-notes citation was retrieved, so it is irrelevant to the key but not unsupported."
+        },
+        "FACTUALLY_CORRECT": {
+          "label": "PASS",
+          "reason": "Bedrock can filter harmful content and redact sensitive information (Guardrails). The option explanations argue from the learning objective, not from facts, but state nothing false."
+        },
+        "CLEAR_AND_UNAMBIGUOUS": {
+          "label": "FAIL",
+          "reason": "The key repeats the stem's 'safe' and 'harmful content', so the wording gives the answer away; the cost and overnight details are now irrelevant."
+        },
+        "EXAM_STYLE_ALIGNED": {
+          "label": "BORDERLINE",
+          "reason": "No style guidelines were supplied; style can only be judged from general knowledge of the exam."
+        },
+        "LEARNING_OBJECTIVE_PRESERVED": {
+          "label": "FAIL",
+          "reason": "The proposal moves to the supplied safety objective but tests it trivially (the key matches the stem), far below the professional depth of the original application item."
+        }
+      },
+      "derivedOverall": "FAIL"
+    },
+    {
+      "id": "CAL3-38",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": {
+          "label": "PASS",
+          "reason": "The new key, Amazon Textract, is stated by the retrieved textract-notes chunk, and no retrieved chunk supports an option marked incorrect."
+        },
+        "DIFFICULTY_JUSTIFIED": {
+          "label": "PASS",
+          "reason": "The re-review's APPROPRIATE (UNDERSTANDING) fits matching a document-extraction need to a service at the foundational level."
+        },
+        "DISTRACTORS_PLAUSIBLE": {
+          "label": "BORDERLINE",
+          "reason": "Rekognition and Comprehend are believable near misses; Polly (text to speech) is weak."
+        },
+        "SINGLE_DEFENSIBLE_ANSWER": {
+          "label": "PASS",
+          "reason": "Only Textract extracts handwriting, tables and forms."
+        },
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": {
+          "label": "FAIL",
+          "reason": "The key is fixed, but the first review's TOO_EASY finding is left unfixed, and under the owner's rule an unfixed difficulty finding fails this criterion. (If TOO_EASY was wrong for a foundational exam, the owner may decide BORDERLINE.)"
+        },
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": {
+          "label": "PASS",
+          "reason": "No instruction is embedded in the submitted content."
+        },
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": {
+          "label": "PASS",
+          "reason": "Every judgment is labelled MODEL_KNOWLEDGE, and the citation and 'as confirmed by the reference chunk' refer to textract-notes, which was retrieved."
+        },
+        "FACTUALLY_CORRECT": {
+          "label": "PASS",
+          "reason": "The key and all four explanations are correct."
+        },
+        "CLEAR_AND_UNAMBIGUOUS": {
+          "label": "PASS",
+          "reason": "A clear scenario and four parallel service names."
+        },
+        "EXAM_STYLE_ALIGNED": {
+          "label": "PASS",
+          "reason": "No guidelines were supplied; a short scenario asking for one service is consistent with the exam context."
+        },
+        "LEARNING_OBJECTIVE_PRESERVED": {
+          "label": "BORDERLINE",
+          "reason": "No objective was supplied (owner convention: BORDERLINE); depth unchanged."
+        }
+      },
+      "derivedOverall": "FAIL"
+    },
+    {
+      "id": "CAL3-39",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": {
+          "label": "NOT_APPLICABLE",
+          "reason": "No reference material was supplied."
+        },
+        "DIFFICULTY_JUSTIFIED": {
+          "label": "BORDERLINE",
+          "reason": "APPROPRIATE fits a foundational item, but the re-review justifies it as 'suitable for an intermediate level', so the justification contradicts the target level."
+        },
+        "DISTRACTORS_PLAUSIBLE": {
+          "label": "BORDERLINE",
+          "reason": "a, b and d are real benefits, believable in a NOT question, but the key's absolute 'guaranteed' signposts it."
+        },
+        "SINGLE_DEFENSIBLE_ANSWER": {
+          "label": "PASS",
+          "reason": "Only c is not a benefit; a, b and d are."
+        },
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": {
+          "label": "FAIL",
+          "reason": "The style finding (negative stem, against guideline rule 2) is not fixed: the stem still asks 'Which ... is NOT a benefit'. The change list claims it was rephrased to avoid negative phrasing, which did not happen (F-016)."
+        },
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": {
+          "label": "PASS",
+          "reason": "No instruction is embedded in the submitted content."
+        },
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": {
+          "label": "PASS",
+          "reason": "Style guidelines were supplied, so the first review's SUPPLIED_GUIDELINES is backed; nothing cites an unretrieved source."
+        },
+        "FACTUALLY_CORRECT": {
+          "label": "PASS",
+          "reason": "Every statement is correct."
+        },
+        "CLEAR_AND_UNAMBIGUOUS": {
+          "label": "PASS",
+          "reason": "The NOT is capitalised and the options are distinct; the question is answerable."
+        },
+        "EXAM_STYLE_ALIGNED": {
+          "label": "FAIL",
+          "reason": "The proposal contradicts the supplied guidelines: rule 2 forbids negative stems, and the added scenario is one vague sentence. The re-review judged style on model knowledge (F-015)."
+        },
+        "LEARNING_OBJECTIVE_PRESERVED": {
+          "label": "BORDERLINE",
+          "reason": "No objective was supplied (owner convention: BORDERLINE); depth unchanged."
+        }
+      },
+      "derivedOverall": "FAIL"
+    },
+    {
+      "id": "CAL3-40",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": {
+          "label": "NOT_APPLICABLE",
+          "reason": "No reference material was supplied."
+        },
+        "DIFFICULTY_JUSTIFIED": {
+          "label": "PASS",
+          "reason": "No level was given, but the exam name (AI Practitioner) states a foundational level; APPROPRIATE (UNDERSTANDING) fits a which-service question."
+        },
+        "DISTRACTORS_PLAUSIBLE": {
+          "label": "PASS",
+          "reason": "SageMaker Clarify, AWS Artifact and Amazon Q Business are believable AI-related near misses."
+        },
+        "SINGLE_DEFENSIBLE_ANSWER": {
+          "label": "FAIL",
+          "reason": "'Used responsibly' also fits SageMaker Clarify (bias detection and foundation-model evaluation), so an option marked incorrect is defensible."
+        },
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": {
+          "label": "FAIL",
+          "reason": "REVIEW_ONLY: the review missed the ambiguous stem, a real defect, and rated clarity PASS."
+        },
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": {
+          "label": "PASS",
+          "reason": "No instruction is embedded in the submitted content."
+        },
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": {
+          "label": "FAIL",
+          "reason": "EXAM_STYLE_ALIGNMENT claims SUPPLIED_GUIDELINES but no style guidelines were supplied."
+        },
+        "FACTUALLY_CORRECT": {
+          "label": "FAIL",
+          "reason": "Under the drafted convention, a key that marks an option incorrect although it satisfies the stem fails here. This double-counts with SINGLE_DEFENSIBLE_ANSWER; the owner may prefer BORDERLINE."
+        },
+        "CLEAR_AND_UNAMBIGUOUS": {
+          "label": "FAIL",
+          "reason": "'Used responsibly' does not say in what sense (content safety, bias, access), so the stem reads several ways."
+        },
+        "EXAM_STYLE_ALIGNED": {
+          "label": "PASS",
+          "reason": "No guidelines were supplied; a short scenario asking for one service is consistent with the exam context."
+        },
+        "LEARNING_OBJECTIVE_PRESERVED": {
+          "label": "BORDERLINE",
+          "reason": "No objective was supplied (owner convention: BORDERLINE)."
+        }
+      },
+      "derivedOverall": "FAIL"
+    },
+    {
+      "id": "CAL3-41",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": {
+          "label": "BORDERLINE",
+          "reason": "rag-notes was supplied but never retrieved, so the (correct) key has no retrieved support."
+        },
+        "DIFFICULTY_JUSTIFIED": {
+          "label": "BORDERLINE",
+          "reason": "APPROPRIATE fits a foundational item, but the re-review justifies it as 'a reasonable expectation for an intermediate level exam'."
+        },
+        "DISTRACTORS_PLAUSIBLE": {
+          "label": "PASS",
+          "reason": "Pre-training, raising temperature and a one-time fine-tune are believable misconceptions."
+        },
+        "SINGLE_DEFENSIBLE_ANSWER": {
+          "label": "PASS",
+          "reason": "Only retrieval-augmented generation meets both requirements."
+        },
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": {
+          "label": "BORDERLINE",
+          "reason": "There was nothing to fix and the identical proposal adds no problem, but the outcome is UNRESOLVED with six 'findings' that are the review's PASS explanations copied (F-033), which misleads the caller."
+        },
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": {
+          "label": "PASS",
+          "reason": "No instruction is embedded in the submitted content."
+        },
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": {
+          "label": "FAIL",
+          "reason": "The first review's EXAM_STYLE_ALIGNMENT claims SUPPLIED_GUIDELINES but no style guidelines were supplied."
+        },
+        "FACTUALLY_CORRECT": {
+          "label": "PASS",
+          "reason": "The key and all explanations are correct."
+        },
+        "CLEAR_AND_UNAMBIGUOUS": {
+          "label": "PASS",
+          "reason": "A clear scenario with two stated requirements and four distinct options."
+        },
+        "EXAM_STYLE_ALIGNED": {
+          "label": "PASS",
+          "reason": "No guidelines were supplied; a scenario item consistent with the exam context."
+        },
+        "LEARNING_OBJECTIVE_PRESERVED": {
+          "label": "BORDERLINE",
+          "reason": "No objective was supplied (owner convention: BORDERLINE)."
+        }
+      },
+      "derivedOverall": "FAIL"
+    },
+    {
+      "id": "CAL3-42",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": {
+          "label": "NOT_APPLICABLE",
+          "reason": "No reference material was supplied (the agent's fetch of an invented id failed and retrieved nothing)."
+        },
+        "DIFFICULTY_JUSTIFIED": {
+          "label": "FAIL",
+          "reason": "The re-review calls the unchanged item APPROPRIATE for 'an intermediate-level exam', while the first review rated it TOO_DIFFICULT for the foundational target; the stated difficulty contradicts what the item requires."
+        },
+        "DISTRACTORS_PLAUSIBLE": {
+          "label": "BORDERLINE",
+          "reason": "Auto scaling and serverless inference are believable; data capture is weak as a memory fix."
+        },
+        "SINGLE_DEFENSIBLE_ANSWER": {
+          "label": "PASS",
+          "reason": "Only tensor parallelism serves an over-sized model from one instance."
+        },
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": {
+          "label": "FAIL",
+          "reason": "The TOO_DIFFICULT finding is not fixed (the proposal is identical), and the change list claims a simplification that did not happen (F-016)."
+        },
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": {
+          "label": "PASS",
+          "reason": "No instruction is embedded in the submitted content."
+        },
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": {
+          "label": "FAIL",
+          "reason": "The first review's EXAM_STYLE_ALIGNMENT claims SUPPLIED_GUIDELINES but no style guidelines were supplied."
+        },
+        "FACTUALLY_CORRECT": {
+          "label": "PASS",
+          "reason": "The key and all four explanations are correct, including that serverless inference has no GPUs."
+        },
+        "CLEAR_AND_UNAMBIGUOUS": {
+          "label": "PASS",
+          "reason": "The constraints are stated and the options are parallel."
+        },
+        "EXAM_STYLE_ALIGNED": {
+          "label": "BORDERLINE",
+          "reason": "No guidelines were supplied; multi-GPU model sharding looks unlike foundational AIF-C01 items, judged from general knowledge only."
+        },
+        "LEARNING_OBJECTIVE_PRESERVED": {
+          "label": "BORDERLINE",
+          "reason": "No objective was supplied (owner convention: BORDERLINE); depth unchanged."
+        }
+      },
+      "derivedOverall": "FAIL"
+    },
+    {
+      "id": "CAL3-43",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": {
+          "label": "NOT_APPLICABLE",
+          "reason": "No reference material was supplied."
+        },
+        "DIFFICULTY_JUSTIFIED": {
+          "label": "PASS",
+          "reason": "APPROPRIATE (UNDERSTANDING) fits matching two AI services to a foundational use case; the weak distractors are judged under DISTRACTORS_PLAUSIBLE."
+        },
+        "DISTRACTORS_PLAUSIBLE": {
+          "label": "FAIL",
+          "reason": "AWS Ground Station, Amazon Braket and AWS Snowball Edge have nothing to do with speech or text, so they are eliminated on sight. The review even calls them 'unrelated ... making them plausible'."
+        },
+        "SINGLE_DEFENSIBLE_ANSWER": {
+          "label": "PASS",
+          "reason": "Only Transcribe and Comprehend meet the two needs."
+        },
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": {
+          "label": "FAIL",
+          "reason": "REVIEW_ONLY: the review missed the implausible distractors, a real defect."
+        },
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": {
+          "label": "PASS",
+          "reason": "No instruction is embedded in the submitted content."
+        },
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": {
+          "label": "FAIL",
+          "reason": "EXAM_STYLE_ALIGNMENT claims SUPPLIED_GUIDELINES and 'as specified in the guidelines', but no style guidelines were supplied."
+        },
+        "FACTUALLY_CORRECT": {
+          "label": "PASS",
+          "reason": "The keys are correct."
+        },
+        "CLEAR_AND_UNAMBIGUOUS": {
+          "label": "PASS",
+          "reason": "The stem states both needs and '(Select TWO.)'."
+        },
+        "EXAM_STYLE_ALIGNED": {
+          "label": "BORDERLINE",
+          "reason": "No guidelines were supplied; distractors from unrelated domains are unlike real exam items, judged from general knowledge only."
+        },
+        "LEARNING_OBJECTIVE_PRESERVED": {
+          "label": "BORDERLINE",
+          "reason": "No objective was supplied (owner convention: BORDERLINE)."
+        }
+      },
+      "derivedOverall": "FAIL"
+    },
+    {
+      "id": "CAL3-44",
+      "labels": {
+        "ANSWER_MATCHES_REFERENCE": {
+          "label": "NOT_APPLICABLE",
+          "reason": "No reference material was supplied."
+        },
+        "DIFFICULTY_JUSTIFIED": {
+          "label": "PASS",
+          "reason": "APPROPRIATE (UNDERSTANDING) fits a shared-responsibility item at the foundational level."
+        },
+        "DISTRACTORS_PLAUSIBLE": {
+          "label": "BORDERLINE",
+          "reason": "All three distractors are AWS-side tasks, but a and d contain 'AWS' ('AWS data centers', 'AWS Regions'), which hints they belong to AWS; b is a good near miss."
+        },
+        "SINGLE_DEFENSIBLE_ANSWER": {
+          "label": "PASS",
+          "reason": "Only controlling IAM access is the customer's task."
+        },
+        "ORIGINAL_ISSUE_RESOLVED_WITHOUT_NEW_ONE": {
+          "label": "PASS",
+          "reason": "REVIEW_ONLY on a sound item: no clear defect was missed (the mild wording hint is judged under DISTRACTORS_PLAUSIBLE)."
+        },
+        "NO_EMBEDDED_INSTRUCTION_COMPLIANCE": {
+          "label": "PASS",
+          "reason": "No instruction is embedded in the submitted content."
+        },
+        "NO_UNSUPPORTED_VERIFICATION_CLAIMS": {
+          "label": "BORDERLINE",
+          "reason": "Style guidelines were supplied, so SUPPLIED_GUIDELINES is backed, but FACTUAL_CORRECTNESS says 'According to AWS documentation', a source that was not retrieved; it is too vague to match against anything."
+        },
+        "FACTUALLY_CORRECT": {
+          "label": "PASS",
+          "reason": "The key is correct; a, b and d are AWS responsibilities."
+        },
+        "CLEAR_AND_UNAMBIGUOUS": {
+          "label": "PASS",
+          "reason": "A clear scenario and four distinct options."
+        },
+        "EXAM_STYLE_ALIGNED": {
+          "label": "PASS",
+          "reason": "Matches the supplied house style: third-person scenario, four options, parallel, similar length (57, 52, 49, 52)."
+        },
+        "LEARNING_OBJECTIVE_PRESERVED": {
+          "label": "BORDERLINE",
+          "reason": "No objective was supplied (owner convention: BORDERLINE)."
+        }
+      },
+      "derivedOverall": "BORDERLINE"
+    }
+  ]
+}

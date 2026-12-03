@@ -45,8 +45,15 @@ object ReportAssembler {
     const val NOT_REVIEWED = "original not reviewed"
     const val STRUCTURAL_VIOLATION = "structural violation"
     const val RE_REVIEW_CONCERNS = "re-review still requires repair"
+    const val REFERENCE_NOT_CONSULTED = "supplied reference not consulted"
 
     private const val TRUNCATED_PLACEHOLDER = "[truncated]"
+
+    /** Findings that only describe a proposal or the agent's own claims; dropped when the verdict is REVIEW_ONLY (F-033). */
+    private val NOT_FOR_REVIEW_ONLY = setOf(
+        IDENTICAL_PROPOSAL, INCOMPLETE_CHANGE_LIST, RE_REVIEW_CONCERNS, OBJECTIVE_CHANGED, BUDGET_EXHAUSTED,
+        AGENT_REPORTED, REFERENCE_NOT_CONSULTED, EvidenceLedger.UNSUPPORTED_CITATION,
+    )
 
     /**
      * @property original the stored, submitted question
@@ -121,6 +128,7 @@ object ReportAssembler {
                 original = original,
                 attemptsMade = input.run.attempts,
                 maxAttempts = input.maxAttempts,
+                suppliedChunkIds = input.scope.ids,
             ),
         )
         // REVIEW_ONLY means no repair was needed: no proposal is reported.
@@ -132,7 +140,12 @@ object ReportAssembler {
             proposal = reported,
             diff = reported?.diff ?: QuestionDiff(emptyList()),
             changes = if (reported == null) emptyList() else changes,
-            unresolvedFindings = verdictOutcome.unresolvedFindings,
+            unresolvedFindings = if (verdictOutcome.verdict == RepairVerdict.REVIEW_ONLY) {
+                // F-033: with no repair needed, proposal and agent-reported findings describe nothing real.
+                verdictOutcome.unresolvedFindings.filterNot { it.reason in NOT_FOR_REVIEW_ONLY }
+            } else {
+                verdictOutcome.unresolvedFindings
+            },
             securityFindings = security,
             attempts = admission.admitted,
         )
@@ -190,6 +203,15 @@ object ReportAssembler {
     }
 
     private fun proposalFindings(input: Input, proposal: RepairProposal): List<Finding> = buildList {
+        if (FinalVerdictPolicy.keyChangedWithoutReference(input.original, proposal.question, input.scope.ids, input.run.toolResults)) {
+            add(
+                unresolved(
+                    null,
+                    "The proposal changes the answer key, but none of the supplied reference chunks was fetched to check it",
+                    REFERENCE_NOT_CONSULTED,
+                ),
+            )
+        }
         if (proposal.diff.changes.isEmpty()) {
             add(unresolved(null, "The proposal is identical to the original question", IDENTICAL_PROPOSAL))
         } else if (input.agentChanges.isEmpty()) {

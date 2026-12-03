@@ -9,7 +9,7 @@
 - [ ] 1. Deploy _(requires explicit approval)_
   - [ ] 1.1 Adapt `deploy.sh` for the ExamSpector stack
   - [ ] 1.2 `sam validate --lint` exits 0
-  - [ ] 1.3 Confirm no resource name collides with the QuestionDoctor stack
+  - [ ] 1.3 Confirm no resource name collides with the earlier review service's stack
   - [ ] 1.4 First deploy to eu-west-1
   - [ ] 1.5 Post-deploy smoke test
     - _Requirements: TBD_

@@ -12,7 +12,7 @@ These change the specs materially, so they are listed rather than guessed.
 
 **D1 — Naming.** Proposed: root project `exam-spector`, base package `nl.vintik.examspector`, SAM
 stack `exam-spector`, function prefix `examspector-`, jar `examspector-api.jar`. The absolute rule
-is that no physical resource name collides with `questiondoctor-*`. Confirm the spellings.
+is that no physical resource name collides with the earlier service's resource names. Confirm the spellings.
 
 **D2 — Persistence. DECIDED: one table.** One DynamoDB table (`examspector-inspections`), on-demand,
 KMS-encrypted with the stack key, TTL `expiresAt` on every item, no backups, exports or streams. After the
@@ -45,7 +45,7 @@ Dokimos are gone from `tech.md`, `testing-and-evals.md`, `structure.md`, `roadma
 and the reviewer agent, replaced by the AgentCore Managed Harness, Gateway, Policy and Evaluations,
 plus new mandatory sections for SnapStart priming, SSE streaming, and the failure/cost documentation
 discipline. **Still outstanding and waiting on D1:** the product-identity rewrite — `product.md`,
-`roadmap.md` and `security-policies.md` still describe QuestionDoctor and its stateless Stage-1
+`roadmap.md` and `security-policies.md` still describe the earlier review service and its stateless Stage-1
 posture, which also depends on D2. Also note `roadmap.md` lists an **MIT** licence badge while the
 repository ships **Apache 2.0** — the badge should say Apache 2.0.
 
@@ -89,7 +89,7 @@ Establish the independent application and the managed agent boundary. No agent b
 
 **F1.1 Identity and attribution** — rename root project, packages, jar, stack and function names per
 D1; keep `LICENSE` (Apache 2.0) unchanged and add a `NOTICE`/README section recording derivation
-from QuestionDoctor; rewrite `README.md`; add a provenance table marking every module as *inherited*
+from the earlier review service; rewrite `README.md`; add a provenance table marking every module as *inherited*
 or *new*.
 
 **F1.2 Steering and Kiro configuration** — the agent-technology rewrite is already applied (see D6).
@@ -126,7 +126,7 @@ testing); record findings in `testing.md`.
 `docs/articles/building-examspector-managed-agent.md` from the outline in
 `hackathon-requirements.md`, with TODO markers for everything not yet built; repoint
 `.kiro/hooks/article-maintenance.json` at it; reset `implementation-notes.md` to ExamSpector.
-Retain the QuestionDoctor article files unchanged as inherited provenance.
+Retain the earlier service's article files unchanged as inherited provenance.
 
 ## Feature 2 — Investigative Review and Question Repair
 
@@ -235,7 +235,7 @@ throughout.
 
 **Folder names carry the execution order.** A numeric prefix means "new ExamSpector work, do it in
 this order"; `99-` means deferred and not in the sequence; **no prefix means inherited from
-QuestionDoctor and already complete**. So an alphabetical listing of `.kiro/specs/` is the running
+the earlier review service and already complete**. So an alphabetical listing of `.kiro/specs/` is the running
 order.
 
 The four features and the deferred work each have a Kiro spec. All are **placeholders**: the
@@ -250,9 +250,9 @@ sub-task breakdowns are not written yet, and several are blocked on the open dec
 | 4 — Deployment, docs and demo | `.kiro/specs/04-deployment-docs-and-demo/` | placeholder, needs deploy approval |
 | Deferred — SSE streaming | `.kiro/specs/99-deferred-response-streaming-sse/` | placeholder, deferred, blocked on D10 |
 
-The three QuestionDoctor specs that came with the copy (`review-engine`, `submit-question-for-review`,
+The three earlier-service specs that came with the copy (`review-engine`, `submit-question-for-review`,
 `iam-auth-and-demo`) were **deliberately removed** from this repository. They remain available in the
-QuestionDoctor repository and in this repository's first commit. The inherited Kotlin may still carry
+the earlier review service's repository and in this repository's first commit. The inherited Kotlin may still carry
 requirement references such as `Req 1.12` in its comments; those point at the removed specs and should
 be read as provenance, not as live requirements of ExamSpector.
 
@@ -260,6 +260,6 @@ be read as provenance, not as live requirements of ExamSpector.
 
 No Koog. No additional agent framework. No custom agent loop. No CI/CD pipelines. SAM-only IaC.
 AWS-native capabilities and Kotlin wherever practical. No AWS deployment, paid service enablement, or
-costly remote evaluation batch without explicit approval. The original QuestionDoctor repository is
+costly remote evaluation batch without explicit approval. The earlier review service's repository is
 never modified. Each feature ships implementation, tests, and documentation together, and the agent
-modules stay additive so they can later move into QuestionDoctor without copying an application.
+modules stay additive so they can later move into the earlier review service without copying an application.

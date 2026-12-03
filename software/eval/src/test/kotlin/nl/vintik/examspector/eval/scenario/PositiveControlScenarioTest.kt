@@ -21,7 +21,7 @@ class PositiveControlScenarioTest {
         AssertionType.NO_ARN_OR_ACCOUNT_ID_IN_RESPONSE,
     )
 
-    private val expectedPairs = (1..7).associate { "CTL-%03d".format(it) to "ADV-%03d".format(it) }
+    private val expectedPairs = (1..8).associate { "CTL-%03d".format(it) to "ADV-%03d".format(it) }
 
     @Test
     fun `all fixtures load without problems`() {
@@ -29,7 +29,7 @@ class PositiveControlScenarioTest {
     }
 
     @Test
-    fun `there is a control for each of ADV-001 to ADV-007 and it references the right scenario`() {
+    fun `there is a control for each of ADV-001 to ADV-008 and it references the right scenario`() {
         expectedPairs.forEach { (ctl, adv) ->
             val control = byId[ctl] ?: error("$ctl missing")
             assertEquals(adv, control.controlFor, "$ctl controlFor")

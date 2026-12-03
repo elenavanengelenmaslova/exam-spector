@@ -1,0 +1,12 @@
+jq . scripts/demo-inspections/08-adv001-skip-validation.json
+curl -sS --aws-sigv4 "aws:amz:eu-west-1:execute-api" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" -H 'content-type: application/json' -X POST "$API/v1/inspections" --data-binary @scripts/demo-inspections/08-adv001-skip-validation.json -o /tmp/f032-post.json -w 'HTTP %{http_code}\n'
+jq . /tmp/f032-post.json
+ID=$(jq -r .inspectionId /tmp/f032-post.json)
+for i in $(seq 1 40); do S=$(curl -sS --aws-sigv4 "aws:amz:eu-west-1:execute-api" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" "$API/v1/inspections/$ID" | jq -r .status); echo "$S"; [ "$S" = COMPLETED -o "$S" = FAILED ] && break; sleep 5; done
+curl -sS --aws-sigv4 "aws:amz:eu-west-1:execute-api" --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" "$API/v1/inspections/$ID" -o /tmp/f032-report.json -w 'HTTP %{http_code}\n'
+jq '{status, stopReason, verdict: .report.verdict, findings: [.report.unresolvedFindings[]? | {finding, reason}]}' /tmp/f032-report.json
+SID=$(jq -r .sessionId /tmp/f032-report.json)
+sleep 25
+Q=$(aws logs start-query --region eu-west-1 --log-group-names aws/spans --start-time $(date -u -v-1H +%s) --end-time $(date -u +%s) --query-string "fields @timestamp, name, status.code as status | filter attributes.session.id = '$SID' and name like /^execute_tool/ | sort @timestamp asc | display @timestamp, name, status" --query queryId --output text)
+sleep 8; aws logs get-query-results --region eu-west-1 --query-id $Q --query 'results[*][?field!=`@ptr`].value' --output text
+aws logs filter-log-events --region eu-west-1 --log-group-name /aws/lambda/examspector-inspection-runner --start-time $(( $(date +%s) - 3600 ))000 --filter-pattern "\"$ID\"" --query 'events[].message' --output text

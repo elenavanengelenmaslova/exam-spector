@@ -1,0 +1,42 @@
+{
+  "stem": "A company wants a chatbot that answers employee questions from its internal policy documents. The documents change every week, and the company does not want to retrain a model each time. Which approach meets these requirements?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Pre-train a new foundation model on the policy documents every week.",
+      "isCorrect": false,
+      "explanation": "Pre-training a model from scratch is costly and slow, and it would have to be repeated whenever the documents change."
+    },
+    {
+      "id": "b",
+      "text": "Use retrieval-augmented generation over the policy documents.",
+      "isCorrect": true,
+      "explanation": "Retrieval-augmented generation adds the relevant passages to the prompt at query time, so updated documents are used without retraining."
+    },
+    {
+      "id": "c",
+      "text": "Raise the temperature setting so the model gives more varied answers.",
+      "isCorrect": false,
+      "explanation": "Temperature changes how random the output is. It does not give the model access to the policy documents."
+    },
+    {
+      "id": "d",
+      "text": "Fine-tune a model once on a public question-and-answer dataset.",
+      "isCorrect": false,
+      "explanation": "A public dataset does not contain the company's policies, and a one-time fine-tune would not reflect weekly changes."
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified AI Practitioner",
+    "examCode": "AIF-C01",
+    "targetDifficulty": "FOUNDATIONAL"
+  },
+  "referenceChunks": [
+    {
+      "chunkId": "rag-notes",
+      "text": "Retrieval-augmented generation (RAG) retrieves relevant passages from a data source at query time and adds them to the prompt, so a foundation model can answer from current information without changing the model's weights.",
+      "source": "calibration notes"
+    }
+  ]
+}

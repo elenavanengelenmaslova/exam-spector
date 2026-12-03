@@ -2,10 +2,9 @@
 inclusion: always
 ---
 
-# QuestionDoctor — Technology Stack & Conventions
+# ExamSpector — Technology Stack & Conventions
 
-Follows the engineering style of [MockNest Serverless](../../../mocknest-serverless-recovered) and
-[Examspresso](../../../examspresso). When those projects and this document agree, that agreement is
+Follows the engineering style of the author's earlier Kotlin serverless projects. When those projects and this document agree, that agreement is
 the convention; when this document is silent, defer to the MockNest conventions.
 
 ## Stack
@@ -38,7 +37,7 @@ the convention; when this document is silent, defer to the MockNest conventions.
   `OptimizationMode: L1`)
 - **Frontend (Stage 3, if a UI is built):** not fixed. The backend is Kotlin/JVM, but the frontend is
   a free choice — pick whatever best serves the design (e.g. a themed "Kiroween" result view).
-  React + TypeScript + Vite is the suggested default *if you want consistency with Examspresso*, but
+  React + TypeScript + Vite is the suggested default *if you want consistency with the author's other projects*, but
   it is not a requirement. The only hard rule: the frontend is **not Kotlin**, and it must respect the
   security policies (no secrets in the bundle, the backend owns all AI parameters).
 - **IaC:** **AWS SAM only** — not CDK, not Terraform. All infrastructure lives in
@@ -201,8 +200,8 @@ learned the hard way upstream.
 
 ## Deployment (Stage 1, manual — no pipeline)
 
-Deploy from a developer machine with the root `deploy.sh` wrapper (mirrors the Examspresso script,
-adapted to QuestionDoctor's single review Lambda):
+Deploy from a developer machine with the root `deploy.sh` wrapper (mirrors an earlier deploy script,
+adapted to ExamSpector's Lambdas):
 
 ```bash
 ./deploy.sh              # clean build -> shadowJar -> sam build -> sam deploy (confirms changeset)
@@ -211,7 +210,7 @@ adapted to QuestionDoctor's single review Lambda):
 ./deploy.sh --guided     # sam deploy --guided (first-time setup / reconfigure)
 ```
 
-- The script builds `:software:infra:aws:api:shadowJar` (produces `questiondoctor-api.jar`, the
+- The script builds `:software:infra:aws:api:shadowJar` (produces `examspector-api.jar`, the
   `CodeUri` in `template.yaml`), runs `sam build` + `sam deploy` from `deployment/aws/sam/`, then
   prints the stack outputs (API base URL + review endpoint).
 - `samconfig.toml` uses the `default` config-env with `confirm_changeset = true`, so a plain

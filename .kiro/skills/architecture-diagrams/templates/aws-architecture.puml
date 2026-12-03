@@ -1,0 +1,47 @@
+@startuml
+' Template for an AWS architecture diagram. Copy it, rename the title, replace the example nodes and arrows.
+' Icons: awslib20 (AWS Labs aws-icons-for-plantuml, bundled in PlantUML). See SKILL.md for paths that exist.
+!include <awslib20/AWSCommon>
+!include <awslib20/General/User>
+!include <awslib20/NetworkingContentDelivery/APIGateway>
+!include <awslib20/Compute/Lambda>
+!include <awslib20/Database/DynamoDB>
+!include <awslib20/ManagementGovernance/CloudWatch>
+!include <awslib20/SecurityIdentityCompliance/KeyManagementService>
+!include <awslib20/ArtificialIntelligence/Bedrock>
+
+skinparam backgroundColor white
+skinparam defaultFontName Helvetica
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #3b4a5a
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #b0302a
+skinparam rectangle {
+  BorderColor #8c9aa8
+  FontColor #232f3e
+}
+left to right direction
+
+User(caller, "Caller", "who calls it")
+
+rectangle "AWS account, <region>" as acct #FFFFFF {
+  APIGateway(api, "API Gateway", "auth mode")
+  rectangle "Trust boundary or layer" as zone #F4F7FA {
+    Lambda(fn, "Function", "what it does")
+    rectangle "Logic you own (no icon exists)\nname the components" as core #FFF4E5
+  }
+  DynamoDB(table, "Table", "TTL, encrypted")
+  KeyManagementService(kms, "Key", "what it encrypts")
+  Bedrock(model, "Bedrock model", "model id")
+  CloudWatch(cw, "CloudWatch", "logs, alarms")
+}
+
+caller --> api : "SigV4"
+api --> fn
+fn --> core : "R? rule number on the arrow"
+core --> table : "what is stored"
+fn --> model
+fn ..> cw : "observability is dashed"
+table .. kms
+@enduml

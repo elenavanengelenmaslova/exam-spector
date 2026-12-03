@@ -57,7 +57,7 @@ Scores use a stated formula (see the report) and exclude `Not Applicable` and `C
 
 - **What I built.** ExamSpector: an agent on the Amazon Bedrock AgentCore Managed Harness that investigates,
   repairs and revalidates multiple-choice exam questions. Kotlin owns the tools, the policy and the final
-  verdict; the harness owns the loop. (Derived from QuestionDoctor; inherited and new parts are marked in the repo.)
+  verdict; the harness owns the loop. (Derived from the earlier review service; inherited and new parts are marked in the repo.)
 - **The recommendation the skill surfaced.** Candidate A: REL11-BP03 and OPS06-BP02, in the report as F-02.
 - **Why I chose it.** It is the one finding that breaks this product's own promise (a failure is never
   silent), and it can be proven without spending money.

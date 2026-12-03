@@ -1,0 +1,32 @@
+{
+  "stem": "Which of the following is NOT a benefit of using foundation models through Amazon Bedrock?",
+  "format": "SINGLE_ANSWER",
+  "options": [
+    {
+      "id": "a",
+      "text": "Access to models from several providers through one API",
+      "isCorrect": false
+    },
+    {
+      "id": "b",
+      "text": "No servers or GPUs to manage for model hosting",
+      "isCorrect": false
+    },
+    {
+      "id": "c",
+      "text": "Responses that are guaranteed to be factually correct",
+      "isCorrect": true
+    },
+    {
+      "id": "d",
+      "text": "Customizing models with the company's own data",
+      "isCorrect": false
+    }
+  ],
+  "examContext": {
+    "examName": "AWS Certified AI Practitioner",
+    "examCode": "AIF-C01",
+    "targetDifficulty": "FOUNDATIONAL",
+    "styleGuidelines": "House style for this item bank (written for this calibration set; not official AWS guidance): 1. Every stem describes a short customer scenario (who the customer is and what they need) before asking the question. 2. Do not use negative stems such as NOT, EXCEPT or LEAST. 3. Single-answer items have four options. 4. Multiple-response items state how many options to select, for example '(Select TWO.)'."
+  }
+}

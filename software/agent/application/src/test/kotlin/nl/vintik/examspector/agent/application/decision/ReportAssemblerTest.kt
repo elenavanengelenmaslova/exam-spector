@@ -121,6 +121,51 @@ class ReportAssemblerTest {
     }
 
     @Test
+    fun `given a passing review and an identical proposal when assembled then it is review only with no proposal findings`() {
+        // F-033: an unneeded identical proposal and the agent's own findings must not make a clean review UNRESOLVED.
+        val report = ReportAssembler.assemble(
+            input(
+                listOf(reviewCall(reportWith(Verdict.PASS)), revalidateCall(sameAsOriginal)),
+                agentFindings = listOf("agent thinks something is off"),
+            ),
+        )
+
+        assertEquals(RepairVerdict.REVIEW_ONLY, report.verdict)
+        assertTrue(ReportAssembler.IDENTICAL_PROPOSAL !in reasons(report))
+        assertTrue(ReportAssembler.AGENT_REPORTED !in reasons(report))
+    }
+
+    private val keyChanged = changed.copy(
+        options = listOf(
+            ProposedOption("a", "A", false, "why a"),
+            ProposedOption("b", "B", true, "why b"),
+        ),
+    )
+
+    @Test
+    fun `given supplied chunks and a key change with no fetch when assembled then it is unresolved for an unconsulted reference`() {
+        // F-032: a changed answer key with supplied reference material that was never fetched is not proven.
+        val report = ReportAssembler.assemble(
+            input(listOf(reviewCall(failing()), revalidateCall(keyChanged)))
+                .copy(scope = ReviewScope(setOf(ChunkId("chunk-1")))),
+        )
+
+        assertEquals(RepairVerdict.UNRESOLVED, report.verdict)
+        assertTrue(ReportAssembler.REFERENCE_NOT_CONSULTED in reasons(report))
+    }
+
+    @Test
+    fun `given supplied chunks and a key change after a fetch when assembled then it is repaired`() {
+        val report = ReportAssembler.assemble(
+            input(listOf(reviewCall(failing()), fetchCall("chunk-1"), revalidateCall(keyChanged)))
+                .copy(scope = ReviewScope(setOf(ChunkId("chunk-1")))),
+        )
+
+        assertEquals(RepairVerdict.REPAIRED, report.verdict)
+        assertTrue(ReportAssembler.REFERENCE_NOT_CONSULTED !in reasons(report))
+    }
+
+    @Test
     fun `given an insufficient basis assessment when assembled then one unresolved finding names its dimension`() {
         val review = ReviewReport(
             listOf(

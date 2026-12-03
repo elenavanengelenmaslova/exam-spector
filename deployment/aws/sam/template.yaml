@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: ExamSpector - a managed agent that repairs exam questions (derived from QuestionDoctor)
+Description: ExamSpector - a managed agent that repairs exam questions (derived from an earlier review service by the same author)
 
 Parameters:
   # Harness execution limits: single source for the Harness resource and the runner's HARNESS_* env vars,
